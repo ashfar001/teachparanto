@@ -1,0 +1,110 @@
+{% extends 'base.html'%}
+{% load static %}
+{% block style %}
+<link rel="stylesheet" href="{% static 'CSS/classes.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="main">
+        <div class="title">
+            <h3>Class Management</h3>
+            <h4>Manage classes, assignments, and capacity</h4>
+        </div>
+
+        <!------Add Class Button----->
+        <div class="add">
+                <button id="openFormBtn">
+                    <img src="{% static 'images/add.png' %}" alt="">
+                    <h3>Add&nbsp;<p>Class</p></h3>
+                </button>
+                <div id="floatingForm" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:#fff; padding:20px; border-radius:10px; box-shadow:0 5px 15px rgba(0,0,0,0.3); z-index:1000;">
+                <form>
+                    
+                </form>
+                <button id="closeFormBtn">Close</button>
+                </div>
+            </div>
+
+        <!-- Classes Box -->
+        <div class="box">
+            <div class="text">
+                <h4>Classes (3)</h4>
+                <h5>All active classes in the system</h5>
+            </div>
+
+            <!-- Search -->
+            <div class="search">
+                <img src="{% static 'images/search1.png' %}" alt="">
+                <form id="search-form" method="GET">
+                    <input type="search" name="q" placeholder="Search Classes..." 
+                        onkeyup="document.getElementById('search-form').submit();">
+                </form>
+            </div>
+
+            <!-- Table Header -->
+            <div class="header">
+                <h5>Class</h5>
+                <h5>Grade</h5>
+                <h5>Homeroom</h5>
+                <h5>Teacher</h5>
+                <h5>Enrollment</h5>
+                <h5>Academic Year</h5>
+                <h5>Term</h5>
+                <h5>Action</h5>
+            </div>
+
+            <!-- Row 1 -->
+            <div class="sdata">
+                <h6>10A</h6>
+                <h6>Grade 10</h6>
+                <h6>Room 101</h6>
+                <h6>Sarah Johnson</h6>
+                <div class="enroll">
+                <img src="{% static 'images/people1.png' %}" alt="">
+                
+                <span>28/30</span>
+                <div class="track">
+                    <div class="bar" style="width: 98%;"></div>
+                </div>
+                </div>
+                <h6>2024-2025</h6>
+                <h6>Semester 1</h6>
+                <div class="action">
+                    <div class="edit"><img src="{% static 'images/edit.png' %}" alt=""></div>
+                    <div class="view1"><img src="{% static 'images/view.png' %}" alt=""></div>
+                </div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="sdata">
+                <h6>9B</h6>
+                <h6>Grade 9</h6>
+                <h6>Room 205</h6>
+                <h6>Michael Brown</h6>
+                <div class="enroll">
+                <img src="{% static 'images/people1.png' %}" alt="">
+                <span>15/30</span>
+                <div class="track">
+                    <div class="bar" style="width: 50%;"></div>
+                </div>
+                </div>
+                <h6>2024-2025</h6>
+                <h6>Semester 1</h6>
+                <div class="action">
+                    <div class="edit"><img src="{% static 'images/edit.png' %}" alt=""></div>
+                    <div class="view1"><img src="{% static 'images/view.png' %}" alt=""></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+<!------------- button form-------------- -->
+const openBtn = document.getElementById('openFormBtn');
+const closeBtn = document.getElementById('closeFormBtn');
+const form = document.getElementById('floatingForm');
+openBtn.onclick = () => form.style.display = 'block';
+closeBtn.onclick = () => form.style.display = 'none';
+</script>
+{% endblock %}

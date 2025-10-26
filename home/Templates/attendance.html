@@ -1,0 +1,74 @@
+{% extends 'base.html'%}
+{% load static %}
+{% block style %}
+    <link rel="stylesheet" href="{% static 'CSS/attendance.css' %}">
+{% endblock %}
+
+{% block content %}
+
+
+<div class="main">
+    <h2>Attendance Management</h2>
+    <p class="subtitle">Track and manage student attendance</p>
+
+    <div class="top-section">
+        <div class="card">
+            <h3>Take Attendance</h3>
+            <p>Record attendance for today's classes</p>
+
+            <div class="filters">
+                <input type="date" value="{{ selected_date }}">
+                <select>
+                    <option>All Classes</option>
+                    {% for c in classes %}
+                        <option>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+                <select>
+                    <option>All Subjects</option>
+                    {% for s in subjects %}
+                        <option>{{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="students-list">
+                {% for s in students %}
+                <div class="student-row">
+                    <div class="avatar">{{ s.name|slice:":1" }}</div>
+                    <div class="info">
+                        <h4>{{ s.name }}</h4>
+                        <span>{{ s.student_class.name }}</span>
+                    </div>
+                    <div class="actions">
+                        <button class="present">✔ Present</button>
+                        <button class="late">⚠ Late</button>
+                        <button class="absent">✖ Absent</button>
+                        <button class="excused">🕊 Excused</button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card summary">
+            <h3>Attendance Summary</h3>
+            <p>Today's attendance overview</p>
+            <ul>
+                <li class="present">✔ Present <span>{{ present }}</span></li>
+                <li class="late">⚠ Late <span>{{ late }}</span></li>
+                <li class="absent">✖ Absent <span>{{ absent }}</span></li>
+                <li class="excused">🕊 Excused <span>{{ excused }}</span></li>
+            </ul>
+            <div class="rate">Attendance Rate <b>{{ attendance_rate }}%</b></div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+{% endblock %}
+

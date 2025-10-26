@@ -1,0 +1,136 @@
+
+{% extends 'base.html'%}
+{% load static %}
+{%  block style%}
+<link rel="stylesheet" href="{% static 'CSS/teachers.css' %}">
+{% endblock%}
+
+{% block content %}
+
+<div class="main1">
+     <div class="title">
+            <h3>Student Management</h3>
+            <h4>Manage student information and&nbsp;<p> enrollment</p></h4>
+        </div>
+        <div class="add">
+            <button id="openFormBtn">
+                <img src="{% static 'images/add.png' %}" alt="">
+                <h3>Add&nbsp;<p>Student</p></h3>
+            </button>
+            <div id="floatingForm" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:#fff; padding:20px; border-radius:10px; box-shadow:0 5px 15px rgba(0,0,0,0.3); z-index:1000;">
+            <form>
+                
+            </form>
+            <button id="closeFormBtn">Close</button>
+            </div>
+        </div>
+        <div class="box">
+            <div class="text">
+                <h4>Students (3)</h4>
+                <h5>All registered students in the system</h5>
+            </div>
+
+            <!-- Search Box -->
+            <div class="search">
+                <img src="{% static 'images/search1.png' %}" alt="">
+                <input type="text" placeholder="Search Teachers...">
+            </div>
+
+            <!-- Header Row -->
+            <div class="header">
+                <h5>Name</h5>
+                <h5>Email</h5>
+                <h5>Grade</h5>
+                <h5>Class</h5>
+                <h5>Enrollment Date</h5>
+                <h5>Status</h5>
+                <h5>Action</h5>
+            </div>
+
+            <!-- Data Rows -->
+            <div class="sdata">
+                <h6>Rahul Sadeesh</h6>
+                <h6>rahul@gmail.com</h6>
+                <h6>Grade 11</h6>
+                <h6>S1C</h6>
+                <h6>21-10-2025</h6>
+                <span class="active">Active</span>
+                <div class="action">
+                    <div class="edit"><img src="{% static 'images/edit.png' %}" alt=""></div>
+                    <div class="view1"><img src="{% static 'images/view.png' %}" alt=""></div>
+                </div>
+            </div>
+
+            <div class="sdata">
+                <h6>Ashfar</h6>
+                <h6>ashfar@gmail.com</h6>
+                <h6>Grade 11</h6>
+                <h6>11C</h6>
+                <h6>21-10-2025</h6>
+                <span class="active">Active</span>
+                <div class="action">
+                    <div class="edit"><img src="{% static 'images/edit.png' %}" alt=""></div>
+                    <div class="view1"><img src="{% static 'images/view.png' %}" alt=""></div>
+                </div>
+            </div>
+
+            <div class="sdata">
+                <h6>John Mathew</h6>
+                <h6>john@gmail.com</h6>
+                <h6>Grade 12</h6>
+                <h6>S2B</h6>
+                <h6>20-12-2025</h6>
+                <span class="inactive">Inactive</span>
+                <div class="action">
+                    <div class="edit"><img src="{% static 'images/edit.png' %}" alt=""></div>
+                    <div class="view1"><img src="{% static 'images/view.png' %}" alt=""></div>
+                </div>
+            </div>
+        </div>
+
+                </div>
+                <hr class="hhr1">
+                </div>
+
+
+
+
+
+
+<script>
+<!------------- button form-------------- -->
+const openBtn = document.getElementById('openFormBtn');
+const closeBtn = document.getElementById('closeFormBtn');
+const form = document.getElementById('floatingForm');
+openBtn.onclick = () => form.style.display = 'block';
+closeBtn.onclick = () => form.style.display = 'none';
+
+</script>
+{% endblock content %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

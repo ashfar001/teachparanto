@@ -1,0 +1,415 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  text-decoration: none; 
+
+}
+
+
+.main{
+    border-radius: 10px;
+    margin: 10px;
+    background-color: #f7f7f7;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 213vh;
+    /* min-height: auto; */
+    object-fit: cover; 
+    z-index: -100;
+    /* max-width: 190vh; */
+    height: 100vh;
+
+    margin-left:  100px;
+    margin-right: -10px;
+    overflow: auto;
+    
+}
+
+/* ---------------title-------------------- */
+
+.title h3{
+     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 25px;
+    font-style: normal;
+    font-variant: normal;
+    font-weight: 400;
+    line-height: 15.4px;
+    font-weight: 550;
+
+    margin-top: 50px;
+    margin-left: 30px;
+    margin-bottom: -30px;
+}
+
+.title h4{
+    margin-left: 30px;
+    margin-top: 40px;
+    color: #6f6f6f;
+    display: flex;
+    margin-bottom: -50px;
+    font-weight: 500;
+
+}
+
+.title p{
+    color: rgb(255, 128, 10) !important;
+    font-weight: 600;
+}
+/* ---------------------------------- */
+/* ----addbutton----------- */
+
+
+.add button{
+    width: 120px;
+    height: 30px;
+    margin-left: 30px;
+    margin-top: 80px;
+    border-radius: 5px;
+    background-color: black;
+    border: none;
+    display: flex;
+  transition: all 0.35s ease;
+
+
+}
+
+.add button h3{
+     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 600;
+    color: #f7f7f7;
+    /* margin-left: ; */
+    /* margin-bottom: 50px; */
+    font-size: 12px;
+    margin-top: 8px;
+    margin-left: 10px;
+    display: flex;
+
+}
+
+.add p{
+     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: rgb(255, 128, 10) !important;
+    font-weight: 600;
+}
+
+.add button img{
+    width: 17px;
+    height: 17px;
+    margin-top: 6px;
+    margin-left: 10px;
+    filter: brightness(1) ;
+}
+
+.add button:hover{
+    transform: scale(1.1);
+    transition: all 0.35s ease;
+     background-color: rgb(255, 128, 10) !important;
+}
+
+.add button:hover img{
+    filter: brightness(0) invert(1);
+}
+
+.add button:hover h3{
+    color: black;
+}
+
+.add button:hover p{
+    color: white !important;
+}
+/* ---------------------------------- */
+/* ------------list box------------------- */
+
+
+.box{
+    width: 1110px;
+    height: auto;
+    background: rgba(255, 255, 255, 0.12); 
+    margin-top: 30px;
+    margin-bottom: 50px;
+    margin-left: 30px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    backdrop-filter: blur(14px) saturate(200%);
+    -webkit-backdrop-filter: blur(14px) saturate(200%);
+    box-shadow: 
+        inset 2px 2px 8px rgba(255, 255, 255, 0.4),
+        inset -2px -2px 8px rgba(0, 0, 0, 0.15),
+        0 8px 25px rgba(0, 0, 0, 0.3);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.35s ease;
+}
+
+.text{
+
+}
+
+.text h4{
+    margin-top: 20px;
+    margin-left: 30px;
+    margin-top: 20px; margin-left: 20px; font-weight: 600; 
+     /* text-shadow: 0 1px 2px rgba(0,0,0,0.3); */
+    display: flex;
+    color: #1d1d1d;
+
+}
+
+.text h5{
+    color: #6f6f6f;
+    margin-left: 20px;
+    margin-top: 3px;
+}
+/* ---------------------------- */
+/* ------search box------------- */
+
+.search{
+    display: flex;
+    margin:20px;
+}
+
+.search img{
+ width: 20px;
+ height: 20px;
+ /* margin-left: 20px; */
+ margin-top: 5px;
+}
+
+
+
+
+.search input{
+    /* margin: 10px; */
+    width: 250px;
+    height: 30px;
+    margin-left: 10px;
+    border-radius: 5px;
+    border: none;
+    background-color: #e6e6e6;
+    padding: 10px 15px;
+}
+
+/* -------------------end--------------- */
+/* ------------header---------------- */
+
+.header{
+    display: flex;
+    flex-wrap: wrap;
+    margin-left: 20px;
+    margin: 20px;
+    margin-top: 40px;
+    font-weight: 400;
+    margin-bottom: 10px;
+
+}
+
+.header h5{
+    font-weight: 550;
+    color: rgba(0, 0, 0, 0.829) !important;
+
+    
+
+}
+
+.h1{
+    gap: 150px;
+    display: flex;
+    font-weight: 400;
+    margin-left: 20px;
+
+}
+
+.h2{
+    margin-left: 170px;
+    display: flex;
+    gap: 80px;
+    font-weight: 400;
+    
+
+}
+
+.hhr{
+    width: 1060px;
+    margin-top: 10px;
+    /* margin-left: -7px; */
+    /* background-color: black; */
+    border: none;
+    height: 1px;
+    background-color: rgba(0, 0, 0, 0.211);
+    opacity: 50%;
+}
+
+/* ---------------ennd------------------ */
+/* -------------Student Data----------------- */
+
+
+.sdata{
+    display: flex;
+    flex-wrap: wrap;
+    margin: 20px;
+    width: 1060px;
+    height: 50px;
+    padding-top: 18px;
+    margin-top: -8px;
+    transition: all 0.35s ease;
+
+}
+
+.sdata h6{
+    font-weight: 500;
+}
+
+
+.sdata:hover{
+
+    background-color: rgba(0, 0, 0, 0.163) !important;
+    transition: all 0.35s ease;   
+}
+
+
+.s1{
+    gap: 150px;
+    display: flex;
+    margin-left: 20px;
+}
+
+.s2{
+    margin-left: 121px;
+    display: flex;
+    gap: 100px;
+    margin-top: 0px;
+
+}
+
+.s2-2{
+    margin-left: -18px;
+}
+
+.s2-3{
+    margin-left: 13px;
+}
+
+.s2-4{
+    margin-left: 8px;
+    margin-top: 4px;
+}
+
+
+.active{
+    width: 45px;
+    height: 20px;
+    background-color: rgba(0, 128, 0, 0.372);
+    color: green;
+    align-items: center;
+    border-radius: 15px;
+    margin-left: 6px;
+    margin-top: -3px;
+    
+    
+}
+
+.action{
+    display: flex;
+    gap: 10px;
+    margin-left: 75px;
+    margin-top: -7px;
+}
+
+
+.edit{
+    width: 25px;
+    height: 25px;
+    border: solid 0.1px rgba(0, 0, 0, 0.151);
+    border-radius: 5px;
+    align-items: center;
+         background-color: rgb(255, 128, 10) !important;
+    transition: all 0.35s ease;
+
+
+}
+
+
+.edit img{
+    width: 16px;
+    height: 16px;
+    margin-left: 4px;
+    margin-top: 4px;
+    filter: brightness(0) invert(1);
+
+}
+
+.edit:hover{
+    transform: scale(1.2);
+    transition: all 0.35s ease;
+     background-color: rgb(0, 0, 0) !important;
+    
+
+
+}
+.edit:hover img{
+    transform: rotate(-5deg);
+    transition: all 0.35s ease;
+    filter: none;
+
+
+}
+
+.view{
+    width: 25px;
+    height: 25px;
+    border: solid 0.1px rgba(0, 0, 0, 0.151);
+    border-radius: 5px;
+    align-items: center;
+     background-color: rgb(255, 128, 10) !important;
+    transition: all 0.35s ease;
+
+
+    
+
+}
+
+.view img{
+    width: 15px;
+    height: 15px;
+    margin-left: 4px;
+    margin-top: 4px;
+    filter:brightness(0) invert(1);
+
+}
+
+.view:hover{
+    transform: scale(1.2);
+    transition: all 0.35s ease;
+    /* background-color: rgba(0, 0, 0, 0.905) !important; */
+     background-color: rgb(0, 0, 0) !important;
+
+
+}
+.view:hover img{
+    transform: rotate(-5deg);
+    transition: all 0.35s ease;
+    filter:none;
+
+
+}
+
+.hhr1{
+    width: 1060px;
+    margin-top: 20px;
+    border: none;
+    height: 1px;
+    background-color: rgba(0, 0, 0, 0.211);
+    opacity: 50%;
+}
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,273 @@
+/* ---------------------------------------------------
+   GLOBAL RESET & BASE STYLES
+--------------------------------------------------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Inter", sans-serif;
+}
+
+html, body {
+  height: 100%;
+  background-color: #000;
+  display: flex;
+}
+
+/* ---------------------------------------------------
+   MAIN CONTENT
+--------------------------------------------------- */
+.main {
+  margin-top: 5px;
+  margin-left: 90px;
+  width: calc(100% - 95px);
+  min-height: 99vh;
+  border-radius: 10px;
+  background-color: #f7f7f7;
+  overflow: auto;
+  z-index: 1;
+  transition: margin-left 0.25s ease, width 0.25s ease;
+}
+
+.navbar.expanded ~ .main {
+  margin-left: 230px;
+  width: calc(100% - 225px);
+}
+
+/* ---------------------------------------------------
+   NAVBAR - GLASSMORPHISM CORE
+--------------------------------------------------- */
+.navbar {
+  width: 80px;
+  height: 99vh;
+  margin: 5px;
+  padding: 20px 10px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 24px;
+  box-shadow:
+    inset 1px 1px 4px rgba(255,255,255,0.3),
+    inset -1px -1px 4px rgba(0,0,0,0.15),
+    0 8px 24px rgba(0,0,0,0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  position: fixed;
+  transition: all 0.25s ease-in-out;
+  z-index: 999;
+  overflow: hidden;
+}
+
+/* Shimmer effect */
+.navbar::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    120deg,
+    rgba(255,255,255,0.12) 0%,
+    rgba(255,255,255,0.03) 50%,
+    rgba(255,255,255,0.12) 100%
+  );
+  transform: rotate(25deg);
+  pointer-events: none;
+  transition: all 0.6s ease;
+  opacity: 0.4;
+}
+
+.navbar:hover::before {
+  transform: rotate(0deg) scale(1.2);
+  opacity: 0.7;
+}
+
+/* Expanded state */
+.navbar.expanded {
+  width: 220px;
+}
+
+/* ---------------------------------------------------
+   LOGO SECTION
+--------------------------------------------------- */
+.logo {
+  display: flex;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.logo img {
+  width: 40px;
+  height: 40px;
+}
+
+.logo:hover {
+  transform: scale(1.2);
+  filter: brightness(0) invert(1);
+  transition: 0.2s;
+}
+
+/* ---------------------------------------------------
+   MENU CONTAINER SECTIONS
+--------------------------------------------------- */
+.section_main {
+  flex: 1;
+  overflow-y: auto;
+  width: 100%;
+  margin-top: 40px;
+  padding: 0 6px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.section_main::-webkit-scrollbar {
+  display: none;
+}
+
+.bottom_section {
+  margin-top: auto;
+  padding-bottom: 100px;
+  height: 43px;
+}
+
+/* ---------------------------------------------------
+   MENU ITEM DESIGN
+--------------------------------------------------- */
+.menu-item {
+ width: 100%;
+ border: 1px solid rgba(255, 255, 255, 0.15); /* KEEP THIS BASE BORDER */
+ border-radius: 12px;
+ transition: all 0.25s ease;
+ background: rgba(255, 255, 255, 0.05);
+ backdrop-filter: blur(10px);
+ margin-top: 10px;
+}
+
+.menu-item + .menu-item {
+  margin-top: 10px;
+}
+
+.menu-item a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  text-decoration: none;
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 12px;
+  transition: all 0.25s ease;
+}
+
+.menu-item img {
+  width: 22px;
+  height: 22px;
+  filter: brightness(0) invert(1);
+  flex-shrink: 0;
+  margin-left: -2px;
+  /* align-items: center; */
+}
+
+.menu-item span {
+  display: none;
+  font-size: 0.95em;
+  font-weight: 500;
+  color: #fff;
+  white-space: nowrap;
+}
+
+
+.view{
+  height: 43px;
+  display: flex;
+}
+
+.view span{
+  display: none;
+  font-size: 0.95em;
+  font-weight: 500;
+  color: #fff;
+  white-space: nowrap;
+}
+
+
+.view .menu-item img{
+  margin-top: 3px;
+  margin-bottom: 3px;
+  width: 24px;
+  height: 24px;
+}
+
+.navbar.expanded .view{
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.navbar.expanded .view span {
+  display: inline;
+  
+}
+.navbar.expanded view.active{
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  
+}
+
+
+
+/* Expanded menu shows text */
+.navbar.expanded .menu-item span {
+  display: inline;
+  color: rgb(255, 128, 10);
+}
+
+.navbar.expanded .menu-item a {
+  color: #fff;
+}
+
+
+
+/* ---------------------------------------------------
+   HOVER / ACTIVE STATE
+--------------------------------------------------- */
+.menu-item:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 5 5 10px rgba(255, 128, 10, 0.2);
+  transform: scale(1.05);
+
+
+}
+
+.menu-item.active {
+  border-color: rgb(255, 128, 10);
+  background: rgba(255, 128, 10, 0.15);
+  box-shadow: 0 0 12px rgba(255, 128, 10, 0.4);
+
+
+}
+
+.menu-item.active a span {
+  color: rgb(255, 128, 10);
+}
+
+.menu-item:hover img{
+      filter: brightness(0) invert(1);
+}
+
+
+
+/* ---------------------------------------------------
+   UTILITY
+--------------------------------------------------- */
+.fade-out {
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}

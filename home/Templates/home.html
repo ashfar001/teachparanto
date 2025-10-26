@@ -1,0 +1,178 @@
+{% extends 'base.html'%}
+{% load static %}
+{%  block style%}
+<link rel="stylesheet" href="{% static 'CSS/home.css' %}">
+{% endblock%}
+
+{% block content %}
+  
+    
+    <div class="main1">
+        <!-- <video autoplay muted loop playsinline class="bg-video">
+        <source src="{% static 'video/bg1.mp4' %}" type="video/mp4">
+         -->
+        <!-- <img class="bg-video" src="{% static 'images/bg.jpeg' %}" alt=""> -->
+    </video>
+        <div class="title">
+            <h3>Dashboard</h3>
+            <h4>Welcome to&nbsp;<p>TeachParanto</p></h4>
+        </div>
+        <div class="box">
+            <div class="box_1">
+                <h5>Total Students</h5>
+                <img src="{% static 'images/students.png' %}" alt="">
+                <h2>1,256</h2>
+                <h6>Active Students This Year</h6>
+            </div>
+            <div class="box_2">
+                <h5>Faculty</h5>
+                <img src="{% static 'images/classes.png' %}" alt="">
+                <h2>85</h2>
+                <h6>Active Faculty</h6>
+            </div>
+            <div class="box_3">
+                <h5>Classes</h5>
+                <img src="{% static 'images/book.png' %}" alt="">
+                <h2>30</h2>
+                <h6>Active Classes</h6>
+            </div>
+            <div class="box_4">
+                <h5>Academic Year</h5>
+                <img src="{% static 'images/calender.png' %}" alt="">
+                <h2>2025-2026</h2>
+                <h6>Current academic year</h6>
+
+            </div>
+        </div>
+            <div class="quick">
+            <div class="text">
+                <h4>Quick&nbsp;<p>Actions</p></h4>
+                <h5>Common tasks and shortcuts</h5>
+            </div>
+
+            <div class="quickbox">
+                <!-- Student -->
+                <a href="#" onclick="openModal('studentModal')">
+                <div class="addstudent">
+                    <img src="{% static 'images/students.png' %}" alt="">
+                    <h5>Add New&nbsp;<p>Student</p></h5>
+                </div>
+                </a>
+
+                <!-- Teacher -->
+                <a href="#" onclick="openModal('teacherModal')">
+                <div class="addteacher">
+                    <img src="{% static 'images/classes.png' %}" alt="">
+                    <h5>Add New&nbsp;<p>Teacher</p></h5>
+                </div>
+                </a>
+
+                <!-- Class -->
+                <a href="#" onclick="openModal('classModal')">
+                <div class="addclass">
+                    <img src="{% static 'images/book.png' %}" alt="">
+                    <h5>Add New&nbsp;<p>Class</p></h5>
+                </div>
+                </a>
+            </div>
+            </div>
+
+            <!-- Modal Student -->
+            <div id="studentModal" class="modal-backdrop hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                <h3>Add New Student</h3>
+                <span class="close-btn" onclick="closeModal('studentModal')">&times;</span>
+                </div>
+                <div class="modal-body">
+                <form>
+                    <input type="text" class="modal-input" placeholder="Full Name" required>
+                    <input type="email" class="modal-input" placeholder="Email" required>
+                    <input type="text" class="modal-input" placeholder="Roll No." required>
+                    <button type="submit" class="modal-submit-btn">Save Student</button>
+                </form>
+                </div>
+            </div>
+            </div>
+
+            <!-- Modal Teacher -->
+            <div id="teacherModal" class="modal-backdrop hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                <h3>Add New Teacher</h3>
+                <span class="close-btn" onclick="closeModal('teacherModal')">&times;</span>
+                </div>
+                <div class="modal-body">
+                <form>
+                    <input type="text" class="modal-input" placeholder="Full Name" required>
+                    <input type="email" class="modal-input" placeholder="Email" required>
+                    <input type="text" class="modal-input" placeholder="Subject" required>
+                    <button type="submit" class="modal-submit-btn">Save Teacher</button>
+                </form>
+                </div>
+            </div>
+            </div>
+
+            <!-- Modal Class -->
+            <div id="classModal" class="modal-backdrop hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                <h3>Add New Class</h3>
+                <span class="close-btn" onclick="closeModal('classModal')">&times;</span>
+                </div>
+                <div class="modal-body">
+                <form>
+                    <input type="text" class="modal-input" placeholder="Class Name" required>
+                    <input type="text" class="modal-input" placeholder="Section" required>
+                    <input type="number" class="modal-input" placeholder="Capacity" required>
+                    <button type="submit" class="modal-submit-btn">Save Class</button>
+                </form>
+                </div>
+            </div>
+            </div>
+
+
+        <div class="quick2">
+            <div class="text">
+                <h4>Quick&nbsp;<p>View</p></h4>
+                <h5>Common tasks and shortcuts</h5>
+            </div>
+            <div class="quickbox">
+                <a href="{% url 'students' %}">
+                    <div class="addstudent">
+                        <img src="{% static 'images/students.png' %}" alt="">
+                        <h5>View&nbsp;<p>Students</p></h5>
+                    </div>
+                </a>
+                <a href="{% url 'teachers' %}">
+                    <div class="addteacher">
+                        <img src="{% static 'images/classes.png' %}" alt="">
+                        <h5>View&nbsp;<p>Teachers</p></h5>
+                    </div>
+                </a>
+                <a href="{% url 'classes' %}">
+                    <div class="addclass">
+                        <img src="{% static 'images/book.png' %}" alt="">
+                        <h5>View&nbsp;<p>Classes</p></h5>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+
+    </div>
+    
+
+<script>
+function openModal(id) {
+  document.getElementById(id).classList.remove("hidden");
+  document.getElementById(id).classList.add("visible");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("visible");
+  document.getElementById(id).classList.add("hidden");
+}
+</script>
+
+{% endblock content %}

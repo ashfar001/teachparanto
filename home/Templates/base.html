@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>{% block style%}
+  {% endblock%}
+  <link rel="stylesheet" href="{% static 'CSS/base.css' %}">
+</head>
+<body>
+<div class="navbar">
+  <div class="logo">
+    <img src="{% static 'images/menue.png' %}" alt="Logo">
+  </div>
+
+      <div class="section_main">
+        <div class="menu-item">
+          <a href="{% url 'home' %}">
+            <img src="{% static 'images/dashboard1.png' %}" alt="">
+            <span>Dashboard</span>
+          </a>
+        </div>
+        
+        
+
+    
+      
+      <div class="menu-item view">
+        <a href="{% url 'students' %}">
+          <img src="{% static 'images/students.png' %}" alt="">
+          <span>Students</span>
+        </a>
+      </div>
+
+      <div class="menu-item view">
+        <a href="{% url 'teachers' %}">
+          <img src="{% static 'images/classes.png' %}" alt="">
+          <span>Teachers</span>
+        </a>
+      </div>
+
+      <div class="menu-item view">
+        <a href="{% url 'classes' %}">
+          <img src="{% static 'images/book1.png' %}" alt="">
+          <span>Classes</span>
+        </a>
+      </div>
+
+
+
+
+
+    <div class="menu-item">
+      <a href="{% url 'reports' %}">
+        <img src="{% static 'images/reports.png' %}" alt="">
+        <span>Reports</span>
+      </a>
+    </div>
+
+    <div class="menu-item">
+      <a href="">
+        <img src="{% static 'images/notification1.png' %}" alt="">
+        <span>Notifications</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="bottom_section">
+    <div class="menu-item">
+      <a href="#">
+        <img src="{% static 'images/about.png' %}" alt="">
+        <span>About</span>
+      </a>
+    </div>
+    <div class="menu-item">
+      <a href="#">
+        <img src="{% static 'images/settings.png' %}" alt="">
+        <span>Settings</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+    {% block content %}
+    {% endblock content %}
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const navBar = document.querySelector(".navbar");
+  const logo = document.querySelector(".logo");
+  const navLinks = document.querySelectorAll(".menu-item a");
+
+  logo.addEventListener("click", () => {
+    navBar.classList.toggle("expanded");
+  });
+
+  const currentPath = window.location.pathname;
+  navLinks.forEach(link => {
+    const item = link.closest(".menu-item");
+    if (link.getAttribute("href") === currentPath) {
+      item.classList.add("active");
+    }
+  });
+  document.querySelector(".menu-toggle").addEventListener("click", function() {
+    document.body.classList.toggle("menu-expanded");
+  });
+
+
+  navLinks.forEach(link => {
+    link.addEventListener("click", e => {
+      e.preventDefault();
+      const targetUrl = link.getAttribute("href");
+      navBar.classList.remove("expanded");
+      setTimeout(() => {
+        window.location.href = targetUrl;
+      }, 300);
+    });
+  });
+});
+</script>
+
+
+
+
+
+</body>
+</html>
