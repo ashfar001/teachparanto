@@ -329,3 +329,120 @@
 .edit:hover img, .view:hover img,.view1:hover img {
     filter: none;
 }
+
+/* ---------------- Shared page header & add button ---------------- */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 20px 30px;
+}
+
+.header-info h1 {
+    font-size: 1.6rem;
+    color: #1d1d1d;
+    margin: 0;
+}
+
+.header-info p {
+    margin: 3px 0 0 0;
+    color: #6f6f6f;
+}
+
+.add-class-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: #f8f9fa;
+    color: #333;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.add-class-btn img { width: 18px; height: 18px; }
+
+/* ---------------- Modal / floating form ---------------- */
+#floatingForm, #addClassForm {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+    z-index: 1000;
+    width: 90%;
+    max-width: 800px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.form-header h2, .form-header h1 {
+    color: #333;
+    margin: 0 0 16px 0;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.form-group { margin-bottom: 15px; }
+.form-group.full-width { grid-column: span 2; }
+.form-group label { display:block; margin-bottom:6px; color:#555; font-weight:500; }
+.form-group input, .form-group select, .form-group textarea { width:100%; padding:8px 12px; border:1px solid #ddd; border-radius:6px; font-size:14px; }
+.form-group select[multiple] { height:120px; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline:none; border-color:#ff800a; }
+
+.form-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:20px; }
+.btn-save, .btn-cancel { padding:10px 20px; border-radius:6px; font-weight:600; cursor:pointer; border:none; }
+.btn-save { background:#ff800a; color:#fff; }
+.btn-cancel { background:#f1f1f1; color:#333; }
+.btn-save:hover { background:#000; transform:scale(1.03); }
+.btn-cancel:hover { background:#e1e1e1; }
+
+@media (max-width:768px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .form-group.full-width { grid-column: auto; }
+    .form-actions { flex-direction: column; }
+    .btn-save, .btn-cancel { width:100%; }
+}
+
+/* ---------------- Data table (shared) ---------------- */
+.data-table { width:100%; border-collapse:separate; border-spacing:0; margin-top:20px; }
+.data-table thead th { background:#f8f9fa; color:#333; font-weight:600; text-align:left; padding:12px 15px; border-bottom:2px solid #ddd; }
+.data-table th:first-child { border-top-left-radius:8px; }
+.data-table th:last-child { border-top-right-radius:8px; }
+.data-table td { padding:12px 15px; border-bottom:1px solid rgba(0,0,0,0.08); }
+.data-table tbody tr:hover { background-color:#f8f9fa; }
+
+@media (max-width:768px) { .data-table { display:block; overflow-x:auto; white-space:nowrap; } }
+
+/* ---------------- Class view shared cards & layout ---------------- */
+.class-view { background:white; border-radius:15px; padding:30px; box-shadow:0 0 20px rgba(0,0,0,0.1); margin:20px; }
+.class-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:30px; }
+.class-info h1 { color:#333; margin-bottom:10px; font-size:2em; }
+.class-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:20px; margin-bottom:30px; }
+.stat-card { background:#f8f9fa; padding:20px; border-radius:10px; text-align:center; }
+.stat-card h3 { color:#555; font-size:0.9em; margin-bottom:5px; }
+.stat-card p { color:#333; font-size:1.5em; font-weight:600; }
+.students-section { margin-top:30px; }
+.section-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+.search-sort { display:flex; gap:15px; }
+.search-box { position:relative; display:flex; align-items:center; }
+.search-box input { padding:8px 12px 8px 35px; border:1px solid #ddd; border-radius:6px; font-size:14px; width:250px; }
+.search-box img { position:absolute; left:10px; width:16px; height:16px; opacity:0.5; }
+.sort-box select { padding:8px 12px; border:1px solid #ddd; border-radius:6px; font-size:14px; background:white; }
+.student-status { padding:4px 8px; border-radius:12px; font-size:12px; font-weight:600; }
+.status-active { background:rgba(0,128,0,0.1); color:green; }
+.btn { padding:8px 16px; border-radius:6px; font-weight:600; cursor:pointer; transition:all 0.3s ease; border:none; text-decoration:none; }
+.btn-edit { background:#f8f9fa; color:#333; }
+.btn-edit:hover { background:#e9ecef; transform:scale(1.05); }

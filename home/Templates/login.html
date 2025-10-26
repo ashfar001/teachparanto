@@ -5,20 +5,30 @@
 <head>
   <meta charset="UTF-8">
   <title>SchoolConnect Login</title>
-  <link rel="stylesheet" href="{% static 'CSS/login.css' %}">
+  <link rel="stylesheet" href="{% static 'CSS/auth.css' %}">
 </head>
-<body>
-  <div class="login-container">
-    <h2>Welcome Back 👋</h2>
+<body class="auth-page">
+  <div class="auth-box">
+    <h2>Welcome Back</h2>
     <form method="POST">
       {% csrf_token %}
-      <div class="input-box">
-        <input type="text" name="username" placeholder="Username or Email" required>
+      {% for field in form %}
+      <div class="form-group">
+        {{ field.label_tag }}
+        {{ field }}
+        {% if field.help_text %}
+        <span class="helptext">{{ field.help_text }}</span>
+        {% endif %}
+        {% if field.errors %}
+        <ul class="errorlist">
+          {% for error in field.errors %}
+          <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
       </div>
-      <div class="input-box">
-        <input type="password" name="password" placeholder="Password" required>
-      </div>
-      <button type="submit" class="login-btn">Login</button>
+      {% endfor %}
+      <button type="submit">Log In</button>
 
       {% if messages %}
       <div class="error-messages">
@@ -28,6 +38,9 @@
       </div>
       {% endif %}
     </form>
+    <div class="bottom-text">
+      <p>Don't have an account? <a href="{% url 'register' %}">Register</a></p>
+    </div>
   </div>
 </body>
 </html>

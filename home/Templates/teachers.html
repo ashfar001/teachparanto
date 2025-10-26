@@ -8,84 +8,108 @@
 {% block content %}
 
 <div class="main">
-     <div class="title">
-            <h3>Teacher Management</h3>
-            <h4>Manage teaching staff information and&nbsp;<p>assignments</p></h4>
+    <div class="page-header">
+        <div class="header-info">
+            <h1>Teacher Management</h1>
+            <p>Manage teaching staff information and assignments</p>
         </div>
+        <!-- add button remains below; styled with .add-class-btn -->
+    </div>
         <div class="add">
-            <button id="openFormBtn">
+            <button id="openFormBtn" class="add-class-btn">
                 <img src="{% static 'images/add.png' %}" alt="">
-                <h3>Add&nbsp;<p>Teacher</p></h3>
+                <span class="add-label">Add Teacher</span>
             </button>
-            <div id="floatingForm" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:#fff; padding:20px; border-radius:10px; box-shadow:0 5px 15px rgba(0,0,0,0.3); z-index:1000;">
-            <form>
-                
-            </form>
-            <button id="closeFormBtn">Close</button>
+            <div id="floatingForm">
+                <div class="form-header">
+                    <h2 class="form-title">Add New Teacher</h2>
+                </div>
+                <form method="post" class="add-form">
+                    {% csrf_token %}
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="id_name">Name</label>
+                            {{ form.name }}
+                        </div>
+                        <div class="form-group">
+                            <label for="id_email">Email</label>
+                            {{ form.email }}
+                        </div>
+                        <div class="form-group">
+                            <label for="id_phone">Phone</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="form-group">
+                            <label for="id_department">Department</label>
+                            {{ form.department }}
+                        </div>
+                        <div class="form-group">
+                            <label for="id_subject_specialization">Subject Specialization</label>
+                            {{ form.subject_specialization }}
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="id_subjects">Subjects Teaching</label>
+                            {{ form.subjects }}
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save">Add Teacher</button>
+                        <button type="button" id="closeFormBtn" class="btn-cancel">Cancel</button>
+                    </div>
+                </form>
             </div>
+            <!-- form styles moved to Static/CSS/teachers.css -->
         </div>
         <div class="box">
             <div class="text">
-                <h4>Teachers (3)</h4>
+                <h4>Teachers ({{ teachers|length }})</h4>
                 <h5>All registered teaching staff and assignments</h5>
             </div>
 
             <!-- Search Box -->
             <div class="search">
                 <img src="{% static 'images/search1.png' %}" alt="">
-                <input type="text" placeholder="Search Teachers...">
+                <input type="text" id="teacherSearch" placeholder="Search Teachers...">
             </div>
 
-            <!-- Header Row -->
-            <div class="header">
-                <h5>Name</h5>
-                <h5>Email</h5>
-                <h5>Subject</h5>
-                <h5>Role</h5>
-                <h5>Department</h5>
-                <h5>Status</h5>
-                <h5>Action</h5>
-            </div>
+            <!-- Table Header -->
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Specialization</th>
+                        <th>Class Teacher</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
 
-            <!-- Data Rows -->
+            <!-- table styles moved to Static/CSS/teachers.css -->
+            {% for teacher in teachers %}
             <div class="sdata">
-                <h6>Rahul Sadeesh</h6>
-                <h6>rahul@gmail.com</h6>
-                <h6>Mathematics</h6>
-                <h6>S1C</h6>
-                <h6>Science</h6>
+                <h6>{{ teacher.name }}</h6>
+                <h6>{{ teacher.email }}</h6>
+                <h6>{{ teacher.subject_specialization|default:"Not specified" }}</h6>
+                <h6>{{ teacher.class_in_charge.name|default:"N/A" }}</h6>
+                <h6>{{ teacher.department|default:"Not assigned" }}</h6>
                 <span class="active">Active</span>
                 <div class="action">
-                    <div class="edit"><img src="{% static 'images/edit.png' %}" alt=""></div>
-                    <div class="view1"><img src="{% static 'images/view.png' %}" alt=""></div>
+                    <a href="{% url 'teacher_edit' teacher.id %}" class="edit">
+                        <img src="{% static 'images/edit.png' %}" alt="Edit">
+                    </a>
+                    <a href="{% url 'teacher_view' teacher.id %}" class="view1">
+                        <img src="{% static 'images/view.png' %}" alt="View">
+                    </a>
                 </div>
             </div>
-
-            <div class="sdata">
-                <h6>Ashfar</h6>
-                <h6>ashfar@gmail.com</h6>
-                <h6>Grade 11</h6>
-                <h6>11C</h6>
-                <h6>Science</h6>
-                <span class="active">Active</span>
-                <div class="action">
-                    <div class="edit"><img src="{% static 'images/edit.png' %}" alt=""></div>
-                    <div class="view1"><img src="{% static 'images/view.png' %}" alt=""></div>
-                </div>
+            {% empty %}
+            <div class="sdata no-data">
+                <h6>No teachers found</h6>
             </div>
-
-            <div class="sdata">
-                <h6>John Mathew</h6>
-                <h6>john@gmail.com</h6>
-                <h6>Physics</h6>
-                <h6>S2B</h6>
-                <h6>Science</h6>
-                <span class="inactive">Inactive</span>
-                <div class="action">
-                    <div class="edit"><img src="{% static 'images/edit.png' %}" alt=""></div>
-                    <div class="view1"><img src="{% static 'images/view.png' %}" alt=""></div>
-                </div>
-            </div>
+            {% endfor %}
         </div>
 
                 </div>
@@ -104,5 +128,16 @@ const closeBtn = document.getElementById('closeFormBtn');
 const form = document.getElementById('floatingForm');
 openBtn.onclick = () => form.style.display = 'block';
 closeBtn.onclick = () => form.style.display = 'none';
+
+// Search functionality
+document.getElementById('teacherSearch').addEventListener('input', function(e) {
+    const searchText = e.target.value.toLowerCase();
+    const rows = document.querySelectorAll('.sdata');
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(searchText) ? '' : 'none';
+    });
+});
 </script>
 {% endblock content %}

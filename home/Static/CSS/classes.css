@@ -395,3 +395,9 @@
 .edit:hover img, .view:hover img,.view1:hover img {
     filter: none;
 }
+
+/* Shared additions: modal, add button label, no-data center */
+#floatingForm { display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:#fff; padding:30px; border-radius:15px; box-shadow:0 5px 25px rgba(0,0,0,0.2); z-index:1000; width:90%; max-width:800px; max-height:90vh; overflow-y:auto; }
+.add-class-btn { padding:8px 14px; border-radius:8px; background:#f8f9fa; color:#333; border:none; display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; }
+.add-label { font-weight:600; }
+.no-data { text-align:center; grid-column: 1 / -1; }
