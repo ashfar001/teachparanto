@@ -1,6 +1,69 @@
 {% extends 'base.html'%}
 {% load static %}
 {% block style %}
+<link rel="stylesheet" href="{% static 'CSS/teacherandstudend_view.css' %}">
+
+{% endblock %}
+{% block content %}
+
+<div class="main">
+  <div class="page-header small">
+    <div class="header-info">
+      <h1>Teacher Details</h1>
+      <p>Profile, classes and contact</p>
+    </div>
+    <div class="header-actions">
+      {% if request.user.is_authenticated %}
+        <a href="{% url 'teacher_edit' teacher.id %}" class="btn btn-edit">Edit</a>
+      {% endif %}
+      <a href="{% url 'teachers' %}" class="btn btn-secondary">Back</a>
+    </div>
+  </div>
+
+  <div class="box detail-box">
+    <div class="detail-grid">
+      <div class="card profile-card">
+        <div class="avatar">{{ teacher.name|slice:":1" }}</div>
+        <h3>{{ teacher.name }}</h3>
+        <p class="muted">{{ teacher.email }}</p>
+        <p class="muted">Department: {{ teacher.department|default:'-' }}</p>
+      </div>
+
+      <div class="card info-card">
+        <h4>Details</h4>
+        <dl>
+          <dt>Phone</dt><dd>{{ teacher.phone|default:'-' }}</dd>
+          <dt>Specialization</dt><dd>{{ teacher.subject_specialization|default:'-' }}</dd>
+          <dt>Subjects</dt><dd>{% for s in teacher.subjects.all %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</dd>
+          <dt>Class In Charge</dt><dd>{% if teacher.class_in_charge %}<a href="{% url 'class_view' class_id=teacher.class_in_charge.id %}">{{ teacher.class_in_charge.name }}</a>{% else %}-{% endif %}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="text">
+      <h4>Assigned Classes</h4>
+      <h5>Classes where this teacher is homeroom teacher</h5>
+    </div>
+    {% if teacher.class_in_charge %}
+      <div class="sdata">
+        <h6>{{ teacher.class_in_charge.name }}</h6>
+        <h6>{{ teacher.class_in_charge.grade }}</h6>
+        <h6>{{ teacher.class_in_charge.room }}</h6>
+        <h6>{{ teacher.class_in_charge.academic_year }}</h6>
+        <a href="{% url 'class_view' class_id=teacher.class_in_charge.id %}" class="btn btn-edit">Open</a>
+      </div>
+    {% else %}
+      <div class="no-data">No assigned classes.</div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock content %}
+{% extends 'base.html'%}
+{% load static %}
+{% block style %}
 <link rel="stylesheet" href="{% static 'CSS/teacherandstudent_view.css' %}">
 
 {% endblock %}

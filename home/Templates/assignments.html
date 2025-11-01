@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<link rel="stylesheet" href="{% static 'CSS/assignments.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Assignments</h1>
+    
+    {% if user.is_staff or user.profile.role == 'teacher' %}
+    <div class="add-assignment-section">
+        <h2>Create New Assignment</h2>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn">Create Assignment</button>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="assignments-list">
+        <h2>Current Assignments</h2>
+        {% if assignments %}
+            {% for assignment in assignments %}
+            <div class="assignment-card">
+                <h3>{{ assignment.title }}</h3>
+                <p><strong>Subject:</strong> {{ assignment.subject.name }}</p>
+                <p><strong>Due Date:</strong> {{ assignment.due_date }}</p>
+                <p>{{ assignment.description }}</p>
+                {% if assignment.file %}
+                    <a href="{{ assignment.file.url }}" class="btn" download>Download Attachment</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>No assignments available.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

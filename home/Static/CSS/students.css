@@ -28,6 +28,10 @@
 }
 
 /* ---------------title-------------------- */
+.header{
+    margin-top: 30px !important;
+}
+
 
 .title h3{
      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -199,7 +203,6 @@
     flex-wrap: wrap;
     margin-left: 20px;
     margin: 20px;
-    margin-top: 40px;
     font-weight: 400;
     margin-bottom: 10px;
 
@@ -404,7 +407,16 @@
     opacity: 50%;
 }
 
-
+.page-header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 22px;
+    margin: 22px 18px 8px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    backdrop-filter: blur(8px);
+}
 
 
 

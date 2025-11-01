@@ -1,0 +1,74 @@
+/* Clean, professional theme for view pages */
+:root{
+  --accent: #ff800a;
+  --glass-bg: rgba(255,255,255,0.06);
+  --muted: #7a7a7a;
+  --panel-border: rgba(255,255,255,0.06);
+}
+
+* {
+
+  padding: 0;
+  box-sizing: border-box;
+  text-decoration: none; 
+  margin: 10px;
+
+}
+
+
+.main{
+    border-radius: 10px;
+    margin: 10px;
+    background-color: #f7f7f7;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 213vh;
+    /* min-height: auto; */
+    object-fit: cover; 
+    z-index: -100;
+    /* max-width: 190vh; */
+    height: 100vh;
+    /* margin-left:  100px; */
+    margin-right: -10px;
+    overflow: auto;
+    
+}
+
+.page-header.small{
+  display:flex;justify-content:space-between;align-items:center;padding:24px 22px;margin:22px 18px 8px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));backdrop-filter: blur(8px);
+}
+.page-header.small .header-info h1{margin:0;font-size:24px;color:#222;font-weight:600}
+.page-header.small .header-info p{margin:6px 0 0;color:var(--muted);font-size:0.95rem}
+.page-header.small .header-actions{display:flex;gap:10px}
+
+.detail-box{margin:18px;border-radius:12px;padding:18px;background:var(--glass-bg);border:1px solid var(--panel-border)}
+.detail-grid{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start}
+
+.profile-card{padding:18px;border-radius:10px;text-align:center;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));}
+.profile-card img{width:120px;height:120px;border-radius:10px;object-fit:cover;margin:0 auto 12px;display:block}
+.avatar{width:120px;height:120px;border-radius:10px;background:rgba(0,0,0,0.06);display:flex;align-items:center;justify-content:center;font-size:36px;color:var(--accent);margin:0 auto 12px}
+.profile-card h3{margin:6px 0 6px;font-size:1.25rem}
+.muted{color:var(--muted);font-size:0.95rem}
+.status-pill{display:inline-block;padding:6px 10px;border-radius:999px;font-weight:700}
+.status-pill.active{background:rgba(0,128,0,0.12);color:green}
+.status-pill.inactive{background:rgba(255,0,0,0.12);color:#d00}
+
+.info-card{padding:16px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));}
+.info-card h4{margin-top:0;font-size:1.05rem}
+.info-card dl{display:grid;grid-template-columns:170px 1fr;gap:8px 14px}
+.info-card dt{color:var(--muted);font-weight:700}
+.info-card dd{margin:0;color:#222}
+
+.box{margin:18px;border-radius:12px;padding:14px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));border:1px solid var(--panel-border)}
+.no-data{padding:20px;text-align:center;color:var(--muted)}
+
+.btn{display:inline-block;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:600}
+.btn-edit{background:var(--accent);color:#fff}
+.btn-secondary{background:#f3f3f3;color:#222}
+
+/* Responsive */
+@media(max-width:900px){
+  .detail-grid{grid-template-columns:1fr}
+  .page-header.small{flex-direction:column;align-items:flex-start;gap:12px}
+}

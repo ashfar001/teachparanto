@@ -1,12 +1,64 @@
 {% extends 'base.html'%}
 {% load static %}
 {% block style %}
-<link rel="stylesheet" href="{% static 'CSS/teacherandstudent_view.css' %}">
+<link rel="stylesheet" href="{% static 'CSS/teacherandstudend_view.css' %}">
 {% endblock %}
 {% block content %}
 
+<div class="main">
+  <div class="page-header small">
+    <div class="header-info">
+      <h1>Student Details</h1>
+      <p>Profile and enrollment information</p>
+    </div>
+    <div class="header-actions">
+      {% if request.user.is_authenticated %}
+        <a href="{% url 'student_edit' student.id %}" class="btn btn-edit">Edit</a>
+      {% endif %}
+      <a href="{% url 'students' %}" class="btn btn-secondary">Back</a>
+    </div>
+  </div>
+
+  <div class="box detail-box">
+    <div class="detail-grid">
+      <div class="card profile-card">
+        {% if student.student_photo %}
+          <img src="{{ student.student_photo.url }}" alt="{{ student.name }}">
+        {% else %}
+          <div class="avatar">{{ student.name|slice:":1" }}</div>
+        {% endif %}
+        <h3>{{ student.name }}</h3>
+        <p class="muted">Admission #: {{ student.admission_number|default:'N/A' }}</p>
+        <p class="muted">Roll #: {{ student.roll_no }}</p>
+        <p class="muted">Status: <span class="status-pill {{ student.status }}">{{ student.status|title }}</span></p>
+      </div>
+
+      <div class="card info-card">
+        <h4>Details</h4>
+        <dl>
+          <dt>Email</dt><dd>{{ student.student_email|default:'N/A' }}</dd>
+          <dt>Class</dt><dd>{% if student.student_class %}<a href="{% url 'class_view' class_id=student.student_class.id %}">{{ student.student_class.name }}</a>{% else %}-{% endif %}</dd>
+          <dt>Grade</dt><dd>{{ student.student_class.grade|default:'-' }}</dd>
+          <dt>DOB</dt><dd>{{ student.date_of_birth|date:'d-m-Y'|default:'-' }}</dd>
+          <dt>Parent Contact</dt><dd>{{ student.parent_contact|default:'-' }}</dd>
+          <dt>Guardian</dt><dd>{{ student.guardian_name|default:'-' }} ({{ student.guardian_email|default:'-' }})</dd>
+          <dt>Address</dt><dd>{{ student.student_address|default:'-' }}</dd>
+          <dt>Notes</dt><dd>{{ student.notes|default:'-' }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="text">
+      <h4>Activity</h4>
+      <h5>Attendance, assignments and recent notes</h5>
+    </div>
+    <div class="no-data">No activity to show.</div>
+  </div>
+</div>
 
 
 
-    
+
 {% endblock content %}

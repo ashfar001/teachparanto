@@ -8,10 +8,10 @@
 {% block content %}
 
 <div class="main">
-    <div class="page-header">
+    <div class="title">
         <div class="header-info">
-            <h1>Teacher Management</h1>
-            <p>Manage teaching staff information and assignments</p>
+            <h3>Teacher Management</h3>
+            <h4>Manage teaching staff information and assignments</h4>
         </div>
         <!-- add button remains below; styled with .add-class-btn -->
     </div>
@@ -72,20 +72,15 @@
                 <input type="text" id="teacherSearch" placeholder="Search Teachers...">
             </div>
 
-            <!-- Table Header -->
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Specialization</th>
-                        <th>Class Teacher</th>
-                        <th>Department</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
+                      <div class="header">
+                <h5>Name</h5>
+                <h5>Email</h5>
+                <h5>Specialization</h5>
+                <h5>Class Teacher</h5>
+                <h5>Teacher</h5>
+                <h5>Status</h5>
+                <h5>Action</h5>
+            </div>
 
             <!-- table styles moved to Static/CSS/teachers.css -->
             {% for teacher in teachers %}

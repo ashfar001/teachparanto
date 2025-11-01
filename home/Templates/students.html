@@ -8,12 +8,11 @@
 {% block content %}
 
 <div class="main1">
-    <div class="page-header">
+    <div class="title">
         <div class="header-info">
-            <h1>Student Management</h1>
-            <p>Manage student information and enrollment</p>
+            <h3>Student Management</h3>
+            <h4>Manage student information and enrollment</h4>
         </div>
-        <!-- add button remains below; styled with .add-class-btn -->
     </div>
         <div class="add">
             <button id="openFormBtn" class="add-class-btn">
@@ -109,19 +108,15 @@
             </div>
 
             <!-- Table Header -->
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Grade</th>
-                        <th>Class</th>
-                        <th>Enrollment Date</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
+           <div class="header">
+                <h5>Name</h5>
+                <h5>Email</h5>
+                <h5>Grade</h5>
+                <h5>Class</h5>
+                <h5>Enrollment Date</h5>
+                <h5>Status</h5>
+                <h5>Action</h5>
+            </div>
 
             <!-- table styles moved to Static/CSS/teachers.css -->
             {% for student in students %}

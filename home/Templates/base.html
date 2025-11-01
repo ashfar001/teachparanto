@@ -55,15 +55,20 @@
       </a>
     </div>
 
-    <div class="menu-item">
-      <a href="">
-        <img src="{% static 'images/notification1.png' %}" alt="">
-        <span>Notifications</span>
-      </a>
-    </div>
-  </div>
+      <div class="menu-item">
+        <a href="{% url 'assignments' %}">
+          <img src="{% static 'images/Assignment.png' %}" alt="">
+          <span>Assignments</span>
+        </a>
+      </div>
 
-  <div class="bottom_section">
+      <div class="menu-item">
+        <a href="{% url 'announcements' %}">
+          <img src="{% static 'images/notification1.png' %}" alt="">
+          <span>Announcements</span>
+        </a>
+      </div>
+    </div>  <div class="bottom_section">
     <div class="menu-item">
       <a href="#">
         <img src="{% static 'images/about.png' %}" alt="">

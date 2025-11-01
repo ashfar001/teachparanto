@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Profile, Teacher, Student, Class
+from .models import Profile, Teacher, Student, Class ,Subject
 
 
 @admin.register(Profile)
@@ -24,3 +24,8 @@ class StudentAdmin(admin.ModelAdmin):
 class ClassAdmin(admin.ModelAdmin):
 	list_display = ('name', 'grade', 'room', 'capacity', 'class_teacher')
 	search_fields = ('name', 'grade')
+
+@admin.register(Subject)
+class SubjectAdmin(admin.ModelAdmin):
+	list_display = ('name', 'assigned_class')
+	search_fields = ('name',)

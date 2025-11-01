@@ -1,8 +1,9 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from .models import Student, Class, Subject, Attendance, Teacher
+from .models import Student, Class, Subject, Attendance, Teacher, Assignment, Announcement
 from datetime import date
 from django.contrib import messages
-from .forms import StudentForm, TeacherForm, ClassForm
+from .forms import StudentForm, TeacherForm, ClassForm, AssignmentForm, AnnouncementForm
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from .forms import RegistrationForm
@@ -253,3 +254,44 @@ def logout_view(request):
     logout(request)
     messages.info(request, 'You have been logged out.')
     return redirect('home')
+
+@login_required
+def assignments_view(request):
+    assignments = Assignment.objects.all().select_related('subject')
+    if request.method == 'POST' and (request.user.is_staff or request.user.profile.role == 'teacher'):
+        form = AssignmentForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Assignment created successfully!')
+            return redirect('assignments')
+    else:
+        form = AssignmentForm()
+    
+    return render(request, 'assignments.html', {
+        'assignments': assignments,
+        'form': form
+    })
+
+@login_required
+def announcements_view(request):
+    announcements = Announcement.objects.all().select_related('created_by')
+    if request.method == 'POST' and (request.user.is_staff or request.user.profile.role == 'teacher'):
+        form = AnnouncementForm(request.POST, request.FILES)
+        if form.is_valid():
+            announcement = form.save(commit=False)
+            # Try to find the corresponding Teacher object for the user
+            try:
+                teacher = Teacher.objects.get(email=request.user.email)
+                announcement.created_by = teacher
+            except Teacher.DoesNotExist:
+                messages.warning(request, 'Could not link announcement to teacher profile')
+            announcement.save()
+            messages.success(request, 'Announcement posted successfully!')
+            return redirect('announcements')
+    else:
+        form = AnnouncementForm()
+    
+    return render(request, 'announcements.html', {
+        'announcements': announcements,
+        'form': form
+    })

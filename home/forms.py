@@ -1,5 +1,5 @@
 from django import forms
-from .models import Student, Teacher, Class
+from .models import Student, Teacher, Class, Assignment, Announcement
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 from .models import Profile
@@ -36,6 +36,13 @@ class StudentForm(forms.ModelForm):
             'date_of_birth': forms.DateInput(attrs={'type': 'date'}),
             'status': forms.Select(choices=[('active', 'Active'), ('inactive', 'Inactive')]),
             'gender': forms.Select(choices=[('M', 'Male'), ('F', 'Female'), ('O', 'Other')]),
+            'blood_group': forms.Select(choices=[
+                ('', 'Select blood group'),
+                ('A+', 'A+'), ('A-', 'A-'),
+                ('B+', 'B+'), ('B-', 'B-'),
+                ('O+', 'O+'), ('O-', 'O-'),
+                ('AB+', 'AB+'), ('AB-', 'AB-'),
+            ]),
             'student_address': forms.Textarea(attrs={'rows': 3}),
             'notes': forms.Textarea(attrs={'rows': 3}),
         }
@@ -56,4 +63,21 @@ class ClassForm(forms.ModelForm):
         widgets = {
             'capacity': forms.NumberInput(attrs={'min': '1', 'max': '100'}),
             'academic_year': forms.TextInput(attrs={'placeholder': 'e.g., 2025-2026'}),
+        }
+
+class AssignmentForm(forms.ModelForm):
+    class Meta:
+        model = Assignment
+        fields = ['title', 'description', 'subject', 'due_date', 'file']
+        widgets = {
+            'due_date': forms.DateInput(attrs={'type': 'date'}),
+            'description': forms.Textarea(attrs={'rows': 4}),
+        }
+
+class AnnouncementForm(forms.ModelForm):
+    class Meta:
+        model = Announcement
+        fields = ['title', 'message', 'image', 'image1', 'image2']
+        widgets = {
+            'message': forms.Textarea(attrs={'rows': 4}),
         }

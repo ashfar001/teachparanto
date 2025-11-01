@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<link rel="stylesheet" href="{% static 'CSS/announcements.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Announcements</h1>
+    
+    {% if user.is_staff or user.profile.role == 'teacher' %}
+    <div class="add-announcement-section">
+        <h2>Create New Announcement</h2>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn">Post Announcement</button>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="announcements-list">
+        <h2>Latest Announcements</h2>
+        {% if announcements %}
+            {% for announcement in announcements %}
+            <div class="announcement-card">
+                <h3>{{ announcement.title }}</h3>
+                <p class="meta">Posted by {{ announcement.created_by.name }} on {{ announcement.created_at|date:"F d, Y" }}</p>
+                <p class="message">{{ announcement.message }}</p>
+                {% if announcement.image %}
+                    <img src="{{ announcement.image.url }}" alt="Announcement image">
+                {% endif %}
+                {% if announcement.image1 %}
+                    <img src="{{ announcement.image1.url }}" alt="Additional image 1">
+                {% endif %}
+                {% if announcement.image2 %}
+                    <img src="{{ announcement.image2.url }}" alt="Additional image 2">
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>No announcements available.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
