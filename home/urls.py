@@ -23,4 +23,9 @@ urlpatterns = [
     path('accounts/logout/', views.logout_view, name='logout'),
     path('assignments/', views.assignments_view, name='assignments'),
     path('announcements/', views.announcements_view, name='announcements'),
+    path('marks/', views.marks_view, name='marks'),
+    path('marks/download/', views.download_marksheet, name='download_marksheet'),
+    path('marks/export/', views.export_marks, name='export_marks'),
+    path('marks/import/', views.import_marks, name='import_marks'),
+    path('marks/template/', views.download_template, name='download_template'),
 ]

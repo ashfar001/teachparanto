@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<link rel="stylesheet" href="{% static 'CSS/marks.css' %}">
+<!-- Add Select2 for better dropdowns -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+<script>
+    $(document).ready(function() {
+        // Initialize Select2 for better dropdowns
+        $('.filter-group select').select2({
+            width: '100%',
+            placeholder: 'Select an option'
+        });
+
+        // Auto-calculate total when entering marks
+        $('.marks-field').on('input', function() {
+            var totalMarks = parseFloat($('#id_total_marks').val()) || 0;
+            var marksObtained = parseFloat($(this).val()) || 0;
+            if (marksObtained > totalMarks) {
+                alert('Marks obtained cannot be greater than total marks');
+                $(this).val(totalMarks);
+            }
+        });
+    });
+</script>
+    <div class="title">
+        <h3>Mark Management</h3>
+        <h4>Dashboard / <p>Marks</p></h4>
+    </div>
+
+    {% if user.is_staff or user.profile.role == 'teacher' %}
+    <div class="filters-section">
+        <form method="get" class="filters-form">
+            <div class="filter-group">
+                <label for="class">Class</label>
+                <select name="class" id="class" onchange="this.form.submit()">
+                    <option value="">Select Class</option>
+                    {% for class in classes %}
+                    <option value="{{ class.id }}" {% if selected_class|stringformat:"s" == class.id|stringformat:"s" %}selected{% endif %}>
+                        {{ class.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="subject">Subject</label>
+                <select name="subject" id="subject" onchange="this.form.submit()">
+                    <option value="">Select Subject</option>
+                    {% for subject in subjects %}
+                    <option value="{{ subject.id }}" {% if selected_subject|stringformat:"s" == subject.id|stringformat:"s" %}selected{% endif %}>
+                        {{ subject.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+    </div>
+
+    {% if selected_class and selected_subject %}
+    <div class="mark-input-section">
+        <div class="box">
+            <div class="text">
+                <h4>Input Marks</h4>
+                <h5>{{ selected_class_name }} - {{ selected_subject_name }}</h5>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="import-export-buttons">
+                <button type="button" class="import-btn" onclick="document.getElementById('importExcel').click()">
+                    <i class="fas fa-file-upload"></i> Import from Excel
+                </button>
+                <a href="{% url 'export_marks' %}?class={{ selected_class }}&subject={{ selected_subject }}" class="export-btn">
+                    <i class="fas fa-file-download"></i> Export to Excel
+                </a>
+                <a href="{% url 'download_template' %}" class="template-download">
+                    Download Excel Template
+                </a>
+            </div>
+
+            <!-- Bulk Upload Form -->
+            <form method="post" enctype="multipart/form-data" id="uploadForm" style="display: none;">
+                {% csrf_token %}
+                <input type="file" id="importExcel" name="excel_file" accept=".xlsx,.xls" 
+                       onchange="document.getElementById('uploadForm').submit()">
+            </form>
+
+            <!-- Manual Entry Form -->
+            <form method="post" class="mark-form">
+                {% csrf_token %}
+                <div class="form-header">
+                    {{ bulk_form.as_p }}
+                </div>
+
+                <div class="students-marks-grid">
+                    <div class="header">
+                        <h5>Student</h5>
+                        <h5>Roll No</h5>
+                        <h5>Marks Obtained</h5>
+                        <h5>Remarks</h5>
+                    </div>
+
+                    {% for student in students %}
+                    <div class="sdata">
+                        <h6>{{ student.name }}</h6>
+                        <h6>{{ student.roll_no }}</h6>
+                        <div class="mark-input">
+                            <input type="number" name="marks_{{ student.id }}" step="0.5" min="0" required
+                                   value="{{ student.existing_mark }}" class="marks-field">
+                        </div>
+                        <div class="remarks-input">
+                            <input type="text" name="remarks_{{ student.id }}" class="remarks-field"
+                                   value="{{ student.existing_remarks }}">
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn">Save Marks</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+    {% endif %}
+
+    {% if user.profile.role == 'student' %}
+    <div class="marks-view-section">
+        <div class="box">
+            <div class="text">
+                <h4>My Marks</h4>
+                <h5>Academic Performance Report</h5>
+            </div>
+
+            <div class="marks-table">
+                <div class="header">
+                    <h5>Subject</h5>
+                    <h5>Exam Type</h5>
+                    <h5>Marks</h5>
+                    <h5>Grade</h5>
+                    <h5>Remarks</h5>
+                </div>
+
+                {% for mark in student_marks %}
+                <div class="sdata">
+                    <h6>{{ mark.subject.name }}</h6>
+                    <h6>{{ mark.get_exam_type_display }}</h6>
+                    <h6>{{ mark.marks_obtained }}/{{ mark.total_marks }}</h6>
+                    <div class="grade grade-{{ mark.grade|lower }}">{{ mark.grade }}</div>
+                    <h6>{{ mark.remarks|default:"-" }}</h6>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="download-section">
+                <a href="{% url 'download_marksheet' %}" class="btn">
+                    <img src="{% static 'images/download.png' %}" alt="Download">
+                    Download Marksheet
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

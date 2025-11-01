@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils import timezone
+from datetime import timedelta
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.db.models.signals import post_save
@@ -161,6 +162,48 @@ class Announcement(models.Model):
     def __str__(self):
         return self.title
 
+
+# ----------------------------- Marks -----------------------------
+class Mark(models.Model):
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='marks')
+    subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
+    exam_type = models.CharField(max_length=50, choices=[
+        ('unit_test', 'Unit Test'),
+        ('mid_term', 'Mid Term'),
+        ('final', 'Final Exam')
+    ])
+    marks_obtained = models.DecimalField(max_digits=5, decimal_places=2)
+    total_marks = models.DecimalField(max_digits=5, decimal_places=2)
+    date = models.DateField(default=timezone.now)
+    remarks = models.TextField(blank=True, null=True)
+    added_by = models.ForeignKey(Teacher, on_delete=models.SET_NULL, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('student', 'subject', 'exam_type')
+        ordering = ['-date']
+
+    def __str__(self):
+        return f"{self.student.name} - {self.subject.name} ({self.exam_type})"
+
+    def percentage(self):
+        return (self.marks_obtained / self.total_marks * 100) if self.total_marks else 0
+
+    def grade(self):
+        percentage = self.percentage()
+        if percentage >= 90:
+            return 'A+'
+        elif percentage >= 80:
+            return 'A'
+        elif percentage >= 70:
+            return 'B+'
+        elif percentage >= 60:
+            return 'B'
+        elif percentage >= 50:
+            return 'C'
+        else:
+            return 'F'
 
 # ----------------------------- User Profile (roles) -----------------------------
 class Profile(models.Model):

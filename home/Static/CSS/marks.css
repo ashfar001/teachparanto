@@ -1,0 +1,266 @@
+* {
+    padding: 0;
+    box-sizing: border-box;
+    text-decoration: none; 
+    margin: 0;
+}
+
+body {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background-color: #f5f5f5;
+    color: #333;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.navbar.expanded ~ .main {
+    margin-left: 230px;
+    width: calc(100% - 225px);
+}
+
+/* Title Section */
+.title h3 {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 25px;
+    font-style: normal;
+    font-variant: normal;
+    font-weight: 400;
+    line-height: 15.4px;
+    margin-top: 50px;
+    margin-left: 30px;
+    margin-bottom: -30px;
+}
+
+.title h4 {
+    margin-left: 30px;
+    margin-top: 40px;
+    color: #6f6f6f;
+    display: flex;
+    margin-bottom: -50px;
+    font-weight: 500;
+}
+
+.title p {
+    color: rgb(255, 128, 10) !important;
+    font-weight: 600;
+}
+
+/* Box Styling */
+.box {
+    width: 1110px;
+    height: auto;
+    background: rgba(255, 255, 255, 0.12);
+    margin: 30px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    backdrop-filter: blur(14px) saturate(200%);
+    -webkit-backdrop-filter: blur(14px) saturate(200%);
+    box-shadow: 
+        inset 2px 2px 8px rgba(255, 255, 255, 0.4),
+        inset -2px -2px 8px rgba(0, 0, 0, 0.15),
+        0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.text h4 {
+    margin: 20px;
+    font-weight: 600;
+    color: #1d1d1d;
+}
+
+.text h5 {
+    color: #6f6f6f;
+    margin-left: 20px;
+    margin-top: 3px;
+}
+
+/* Filters Section */
+.filters-section {
+    margin: 30px;
+}
+
+.filters-form {
+    display: flex;
+    gap: 20px;
+    align-items: flex-end;
+}
+
+.filter-group {
+    flex: 1;
+}
+
+.filter-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #555;
+    font-weight: 500;
+}
+
+.filter-group select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    background: white;
+}
+
+/* Mark Input Grid */
+.students-marks-grid {
+    margin: 20px;
+}
+
+.header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 2fr;
+    padding: 15px 20px;
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 8px;
+}
+
+.header h5 {
+    font-weight: 550;
+    color: rgba(0, 0, 0, 0.829);
+}
+
+.sdata {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 2fr;
+    padding: 15px 20px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    align-items: center;
+}
+
+.sdata:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+/* Form Inputs */
+.marks-field {
+    width: 100px;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.remarks-field {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin: 20px;
+}
+
+.btn {
+    width: 120px;
+    height: 36px;
+    border-radius: 5px;
+    background-color: rgb(255, 128, 10);
+    border: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.35s ease;
+    gap: 8px;
+}
+
+.btn:hover {
+    transform: scale(1.1);
+    background-color: black;
+}
+
+.btn img {
+    width: 16px;
+    height: 16px;
+    filter: brightness(0) invert(1);
+}
+
+/* Grade Styling */
+.grade {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    width: 40px;
+}
+
+.grade-a {
+    background: rgba(46, 204, 113, 0.15);
+    color: #27ae60;
+}
+
+.grade-b {
+    background: rgba(52, 152, 219, 0.15);
+    color: #2980b9;
+}
+
+.grade-c {
+    background: rgba(241, 196, 15, 0.15);
+    color: #f39c12;
+}
+
+.grade-f {
+    background: rgba(231, 76, 60, 0.15);
+    color: #c0392b;
+}
+
+/* Download Section */
+.download-section {
+    margin: 20px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* Form Header */
+.form-header {
+    margin: 20px;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.02);
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.form-header p {
+    margin: 10px 0;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .box {
+        width: calc(100% - 60px);
+    }
+    
+    .filters-form {
+        flex-direction: column;
+    }
+    
+    .students-marks-grid {
+        overflow-x: auto;
+    }
+}
+
+@media (max-width: 768px) {
+    .header, .sdata {
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+    }
+    
+    .remarks-field {
+        width: 100%;
+    }
+}

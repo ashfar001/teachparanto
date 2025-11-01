@@ -1,5 +1,5 @@
 from django import forms
-from .models import Student, Teacher, Class, Assignment, Announcement
+from .models import Student, Teacher, Class, Assignment, Announcement, Mark
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 from .models import Profile
@@ -81,3 +81,19 @@ class AnnouncementForm(forms.ModelForm):
         widgets = {
             'message': forms.Textarea(attrs={'rows': 4}),
         }
+
+class MarkForm(forms.ModelForm):
+    class Meta:
+        model = Mark
+        fields = ['marks_obtained', 'total_marks', 'exam_type', 'remarks']
+        widgets = {
+            'marks_obtained': forms.NumberInput(attrs={'step': '0.5', 'min': '0'}),
+            'total_marks': forms.NumberInput(attrs={'step': '0.5', 'min': '0'}),
+            'exam_type': forms.Select(),
+            'remarks': forms.Textarea(attrs={'rows': 2}),
+        }
+
+class BulkMarkForm(forms.Form):
+    exam_type = forms.ChoiceField(choices=Mark._meta.get_field('exam_type').choices)
+    total_marks = forms.DecimalField(max_digits=5, decimal_places=2, min_value=0,
+                                   widget=forms.NumberInput(attrs={'step': '0.5'}))

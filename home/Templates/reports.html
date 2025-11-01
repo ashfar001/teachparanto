@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<link rel="stylesheet" href="{% static 'CSS/reports.css' %}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="title">
+        <h3>Reports & Analytics</h3>
+        <h4>Dashboard / <p>Reports</p></h4>
+    </div>
+
+
+    <!-- Filters Section -->
+    <div class="filters-section">
+        <form method="get" class="filters-form">
+            <div class="filter-group">
+                <label for="class">Class</label>
+                <select name="class" id="class">
+                    <option value="">All Classes</option>
+                    {% for class in classes %}
+                    <option value="{{ class.id }}" {% if selected_class == class.id %}selected{% endif %}>
+                        {{ class.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="date_range">Date Range</label>
+                <select name="date_range" id="date_range">
+                    <option value="week">Last Week</option>
+                    <option value="month">Last Month</option>
+                    <option value="quarter">Last Quarter</option>
+                    <option value="year">Last Year</option>
+                </select>
+            </div>
+
+            <button type="submit" class="filter-btn">Apply Filters</button>
+        </form>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon"> <img src="{% static 'images/students.png' %}" alt=""></div>
+            <div class="stat-content">
+                <h4>Total Students</h4>
+                <p>{{ total_students }}</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"> <img src="{% static 'images/book.png' %}" alt=""></div>
+            <div class="stat-content">
+                <h4>Total Classes</h4>
+                <p>{{ total_classes }}</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"> <img src="{% static 'images/teachers.png' %}" alt=""></div>
+            <div class="stat-content">
+                <h4>Total Teachers</h4>
+                <p>{{ total_teachers }}</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-content">
+                <h4>Average Attendance</h4>
+                <p>{{ avg_attendance }}%</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-grid">
+        <!-- Attendance Trends -->
+        <div class="chart-card">
+            <h3>Attendance Trends</h3>
+            <canvas id="attendanceChart"></canvas>
+        </div>
+
+        <!-- Grade Distribution -->
+        <div class="chart-card">
+            <h3>Grade Distribution</h3>
+            <canvas id="gradeChart"></canvas>
+        </div>
+
+        <!-- Student Performance -->
+        <div class="chart-card wide">
+            <h3>Student Performance Overview</h3>
+            <canvas id="performanceChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Detailed Stats Section -->
+    <div class="detailed-stats">
+        <div class="box">
+            <div class="text">
+                <h4>Detailed Statistics</h4>
+                <h5>Comprehensive view of class performance and attendance</h5>
+            </div>
+
+            <div class="stats-table">
+                <div class="header">
+                    <h5>Class</h5>
+                    <h5>Total Students</h5>
+                    <h5>Attendance Rate</h5>
+                    <h5>Average Grade</h5>
+                    <h5>Performance Trend</h5>
+                </div>
+                {% for stat in class_stats %}
+                <div class="sdata">
+                    <h6>{{ stat.class_name }}</h6>
+                    <h6>{{ stat.total_students }}</h6>
+                    <h6>{{ stat.attendance_rate }}%</h6>
+                    <h6>{{ stat.avg_grade }}</h6>
+                    <div class="trend-indicator {% if stat.trend > 0 %}positive{% elif stat.trend < 0 %}negative{% endif %}">
+                        {% if stat.trend > 0 %}↑{% elif stat.trend < 0 %}↓{% else %}−{% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Parse data from Django template
+    const attendanceLabels = JSON.parse('{{ attendance_labels|escapejs }}');
+    const attendanceData = JSON.parse('{{ attendance_data|escapejs }}');
+    const gradeDistribution = JSON.parse('{{ grade_distribution|escapejs }}');
+    const performanceData = JSON.parse('{{ performance_data|escapejs }}');
+
+    // Attendance Chart
+    const attendanceCtx = document.getElementById('attendanceChart').getContext('2d');
+    new Chart(attendanceCtx, {
+        type: 'line',
+        data: {
+            labels: attendanceLabels,
+            datasets: [{
+                label: 'Attendance Rate',
+                data: attendanceData,
+                borderColor: 'rgb(255, 128, 10)',
+                tension: 0.3,
+                fill: false
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+
+    // Grade Distribution Chart
+    const gradeCtx = document.getElementById('gradeChart').getContext('2d');
+    new Chart(gradeCtx, {
+        type: 'bar',
+        data: {
+            labels: ['A', 'B', 'C', 'D', 'F'],
+            datasets: [{
+                label: 'Number of Students',
+                data: gradeDistribution,
+                backgroundColor: 'rgba(255, 128, 10, 0.7)',
+                borderColor: 'rgb(255, 128, 10)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Performance Chart
+    const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+    new Chart(performanceCtx, {
+        type: 'radar',
+        data: {
+            labels: ['Attendance', 'Assignments', 'Class Participation', 'Tests', 'Projects'],
+            datasets: performanceData
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            },
+            scales: {
+                r: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
