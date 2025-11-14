@@ -3,6 +3,10 @@
 <html lang="en">
 <head>{% block style%}
   {% endblock%}
+<!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1"> -->
+  <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script> -->
+
   <link rel="stylesheet" href="{% static 'CSS/base.css' %}">
 </head>
 <body>
@@ -11,7 +15,7 @@
     <img src="{% static 'images/menue.png' %}" alt="Logo">
   </div>
 
-      <div class="section_main">
+  <div class="section_main">
         <div class="menu-item">
           <a href="{% url 'home' %}">
             <img src="{% static 'images/dashboard1.png' %}" alt="">
@@ -23,13 +27,14 @@
 
     
       
+  {% if user.is_authenticated and user.is_staff or user.is_authenticated and user.profile.role == 'teacher' %}
       <div class="menu-item view">
         <a href="{% url 'students' %}">
           <img src="{% static 'images/students.png' %}" alt="">
           <span>Students</span>
         </a>
       </div>
-
+      
       <div class="menu-item view">
         <a href="{% url 'teachers' %}">
           <img src="{% static 'images/classes.png' %}" alt="">
@@ -43,6 +48,7 @@
           <span>Classes</span>
         </a>
       </div>
+      {% endif %}
 
 
 
@@ -88,8 +94,55 @@
         <span>Settings</span>
       </a>
     </div>
+        {% if user.is_authenticated %}
+        <div class="menu-item">
+          <a href="{% url 'logout' %}">
+            <img src="{% static 'images/settings.png' %}" alt="">
+            <span>Logout</span>
+          </a>
+        </div>
+        {% else %}
+        <div class="menu-item">
+          <a href="{% url 'login' %}">
+            <img src="{% static 'images/home.png' %}" alt="">
+            <span>Login</span>
+          </a>
+        </div>
+        <div class="menu-item">
+          <a href="{% url 'register' %}">
+            <img src="{% static 'images/add.png' %}" alt="">
+            <span>Register</span>
+          </a>
+        </div>
+        {% endif %}
   </div>
 </div>
+
+
+<!-- Mobile Glass Navigation (Lamp-Light Style) -->
+<!-- <div class="mobile-nav">
+  <a href="{% url 'home' %}" class="{% if request.path == '/' %}active{% endif %}">
+    <img src="{% static 'icons/home.png' %}" alt="Home">
+    <span>Home</span>
+  </a>
+  <a href="{% url 'students' %}" class="{% if '/students' in request.path %}active{% endif %}">
+    <img src="{% static 'icons/students.png' %}" alt="Students">
+    <span>Students</span>
+  </a>
+  <a href="{% url 'teachers' %}" class="{% if '/teachers' in request.path %}active{% endif %}">
+    <img src="{% static 'icons/teachers.png' %}" alt="Teachers">
+    <span>Teachers</span>
+  </a>
+  <a href="{% url 'classes' %}" class="{% if '/classes' in request.path %}active{% endif %}">
+    <img src="{% static 'icons/classes.png' %}" alt="Classes">
+    <span>Classes</span>
+  </a>
+  <a href="{% url 'reports' %}" class="{% if '/reports' in request.path %}active{% endif %}">
+    <img src="{% static 'icons/reports.png' %}" alt="Reports">
+    <span>Reports</span>
+  </a>
+</div> -->
+
 
 <div class="main">
     {% block content %}
@@ -98,6 +151,20 @@
 
 
 <script>
+  let lastScrollY = window.scrollY;
+  const nav = document.querySelector('.mobile-nav');
+
+  window.addEventListener('scroll', () => {
+    const currentScroll = window.scrollY;
+    if (currentScroll > lastScrollY + 10) {
+      nav.classList.add('hidden');
+    } else if (currentScroll < lastScrollY - 10) {
+      nav.classList.remove('hidden');
+    }
+    lastScrollY = currentScroll <= 0 ? 0 : currentScroll;
+  });
+
+
 document.addEventListener("DOMContentLoaded", () => {
   const navBar = document.querySelector(".navbar");
   const logo = document.querySelector(".logo");

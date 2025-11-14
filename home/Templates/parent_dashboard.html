@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block style %}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+    <link rel="stylesheet" href="{% static 'CSS/parent_dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>Parent Dashboard</h1>
+        <p class="muted">Overview of your child(ren)'s recent performance and attendance.</p>
+    </div>
+
+    {% if not children %}
+        <div class="card">
+            <div class="card-body">
+                <p>No children are linked to your account yet. Please contact school administration to link your child.</p>
+            </div>
+        </div>
+    {% else %}
+        <div class="students-grid">
+            {% for s in student_summaries %}
+                <div class="student-card card">
+                    <div class="card-body">
+                        <div class="student-header">
+                            <h3>{{ s.student.name }}</h3>
+                            <small>{{ s.student.student_class.name }} • Roll: {{ s.student.roll_no }}</small>
+                        </div>
+
+                        <div class="stats">
+                            <div class="stat">
+                                <div class="label">Attendance (30d)</div>
+                                <div class="value">{{ s.attendance_pct|default:'N/A' }}{% if s.attendance_pct %}%{% endif %}</div>
+                            </div>
+                            <div class="stat">
+                                <div class="label">Avg Marks</div>
+                                <div class="value">{{ s.avg_pct|default:'N/A' }}{% if s.avg_pct %}%{% endif %}</div>
+                            </div>
+                        </div>
+
+                        <div class="recent-marks">
+                            <h4>Recent Marks</h4>
+                            {% if s.recent_marks %}
+                                <ul>
+                                    {% for m in s.recent_marks %}
+                                        <li>{{ m.subject.name }} — {{ m.marks_obtained }}/{{ m.total_marks }} ({{ m.exam_type }})</li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p class="muted">No marks available yet.</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="actions">
+                            <a class="btn" href="{% url 'student_view' s.student.id %}">View profile</a>
+                            <a class="btn ghost" href="{% url 'parent_download_marksheet' s.student.id %}">Download PDF</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="announcements">
+            <h3>Recent Announcements</h3>
+            {% for a in announcements %}
+                <div class="announcement card">
+                    <div class="card-body">
+                        <h4>{{ a.title }}</h4>
+                        <p class="muted small">{{ a.created_at|date:"M d, Y" }}</p>
+                        <p>{{ a.message|truncatechars:180 }}</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

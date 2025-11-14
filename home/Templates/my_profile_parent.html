@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+
+{% block content %}
+<div class="page-container">
+  <h2>Your linked children</h2>
+  {% for child in children %}
+    <div class="card">
+      <div class="card-body">
+        <h3>{{ child.name }}</h3>
+        <p>Class: {{ child.student_class.name }}</p>
+        <p>Roll: {{ child.roll_no }}</p>
+        <a class="btn" href="{% url 'student_view' child.id %}">View</a>
+        <a class="btn ghost" href="{% url 'student_edit' child.id %}">Edit</a>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

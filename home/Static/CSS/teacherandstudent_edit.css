@@ -1,0 +1,61 @@
+/* Clean, professional edit form styles that match site theme */
+:root{
+  --accent: #ff800a;
+  --panel-bg: rgba(255,255,255,0.04);
+  --muted: #7a7a7a;
+}
+
+* {
+
+  padding: 0;
+  box-sizing: border-box;
+  text-decoration: none; 
+  margin: 10px;
+
+}
+
+
+.main{
+    border-radius: 10px;
+    margin: 10px;
+    background-color: #f7f7f7;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 213vh;
+    /* min-height: auto; */
+    object-fit: cover; 
+    z-index: -100;
+    /* max-width: 190vh; */
+    height: 100vh;
+    /* margin-left:  100px; */
+    margin-right: -10px;
+    overflow: auto;
+    
+}
+.box{
+  margin-left: 22px;
+}
+.page-header.small{
+  display:flex;justify-content:space-between;align-items:center;padding:24px 22px;margin:22px 18px 8px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));backdrop-filter: blur(8px);
+}
+.page-header.small .header-info h1{margin:0;font-size:24px;color:#222;font-weight:600}
+.page-header.small .header-info p{margin:6px 0 0;color:var(--muted);font-size:0.95rem}
+.page-header.small .header-actions{display:flex;gap:10px}
+
+.edit-form, .add-form{display:block}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.form-group{display:flex;flex-direction:column}
+.form-group.full-width{grid-column:1 / -1}
+.form-group label{font-weight:600;margin-bottom:6px;color:#222}
+.form-group input,.form-group select,.form-group textarea{padding:10px 12px;border-radius:8px;border:1px solid rgba(0,0,0,0.06);background:rgba(255,255,255,0.02);color:#111}
+.form-actions{margin-top:18px;display:flex;gap:12px;align-items:center}
+.form-actions .btn{padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:700}
+.btn-primary{background:var(--accent);color:#fff;border:none}
+.btn-secondary{background:#f3f3f3;color:#222;border:none}
+.helptext{color:var(--muted);font-size:0.9rem;margin-top:6px}
+.errorlist{color:#ff3b30;list-style:none;padding:0;margin:6px 0 0}
+
+.detail-box{background:var(--panel-bg);border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,0.03)}
+
+@media(max-width:900px){.form-grid{grid-template-columns:1fr}}

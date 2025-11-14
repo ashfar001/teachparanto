@@ -1,12 +1,11 @@
-{% extends 'base.html'%}
+{% extends 'base.html' %}
 {% load static %}
 {% block style %}
-<link rel="stylesheet" href="{% static 'CSS/teacherandstudend_view.css' %}">
-
+<link rel="stylesheet" href="{% static 'CSS/teacherandstudent_view.css' %}">
 {% endblock %}
-{% block content %}
 
-<div class="main">
+{% block content %}
+<div class="main page-container">
   <div class="page-header small">
     <div class="header-info">
       <h1>Teacher Details</h1>
@@ -60,17 +59,4 @@
   </div>
 </div>
 
-{% endblock content %}
-{% extends 'base.html'%}
-{% load static %}
-{% block style %}
-<link rel="stylesheet" href="{% static 'CSS/teacherandstudent_view.css' %}">
-
-{% endblock %}
-{% block content %}
-
-
-
-
-    
 {% endblock content %}

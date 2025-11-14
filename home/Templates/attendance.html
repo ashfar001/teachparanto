@@ -7,62 +7,88 @@
 {% block content %}
 
 
-<div class="main">
-    <h2>Attendance Management</h2>
-    <p class="subtitle">Track and manage student attendance</p>
-
-    <div class="top-section">
-        <div class="card">
-            <h3>Take Attendance</h3>
-            <p>Record attendance for today's classes</p>
-
-            <div class="filters">
-                <input type="date" value="{{ selected_date }}">
-                <select>
-                    <option>All Classes</option>
-                    {% for c in classes %}
-                        <option>{{ c.name }}</option>
-                    {% endfor %}
-                </select>
-                <select>
-                    <option>All Subjects</option>
-                    {% for s in subjects %}
-                        <option>{{ s.name }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="students-list">
-                {% for s in students %}
-                <div class="student-row">
-                    <div class="avatar">{{ s.name|slice:":1" }}</div>
-                    <div class="info">
-                        <h4>{{ s.name }}</h4>
-                        <span>{{ s.student_class.name }}</span>
-                    </div>
-                    <div class="actions">
-                        <button class="present">✔ Present</button>
-                        <button class="late">⚠ Late</button>
-                        <button class="absent">✖ Absent</button>
-                        <button class="excused">🕊 Excused</button>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-
-        <div class="card summary">
-            <h3>Attendance Summary</h3>
-            <p>Today's attendance overview</p>
-            <ul>
-                <li class="present">✔ Present <span>{{ present }}</span></li>
-                <li class="late">⚠ Late <span>{{ late }}</span></li>
-                <li class="absent">✖ Absent <span>{{ absent }}</span></li>
-                <li class="excused">🕊 Excused <span>{{ excused }}</span></li>
-            </ul>
-            <div class="rate">Attendance Rate <b>{{ attendance_rate }}%</b></div>
+<div class="page-container">
+    <div class="page-header">
+        <div class="header-info">
+            <h1>Attendance</h1>
+            <p class="muted">Record attendance for each class. Select a class and date, then mark each student.</p>
         </div>
     </div>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="filters-card card">
+        <form method="get" class="filters">
+            <label for="class">Class</label>
+            <select name="class" id="class" onchange="this.form.submit()">
+                <option value="">-- Select class --</option>
+                {% for c in classes %}
+                    <option value="{{ c.id }}" {% if selected_class|stringformat:'s' == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="date">Date</label>
+            <input type="date" id="date" name="date" value="{{ selected_date }}" onchange="this.form.submit()">
+        </form>
+    </div>
+
+    <div class="stats-cards">
+        <div class="stat-card"> <h4>Present</h4><p>{{ present }}</p></div>
+        <div class="stat-card"> <h4>Late</h4><p>{{ late }}</p></div>
+        <div class="stat-card"> <h4>Absent</h4><p>{{ absent }}</p></div>
+        <div class="stat-card"> <h4>Excused</h4><p>{{ excused }}</p></div>
+        <div class="stat-card"> <h4>Attendance %</h4><p>{{ attendance_rate }}%</p></div>
+    </div>
+
+    <div class="attendance-card card">
+        {% if selected_class %}
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="class" value="{{ selected_class }}">
+                <input type="hidden" name="date" value="{{ selected_date }}">
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Roll</th>
+                            <th>Student</th>
+                            <th>Status</th>
+                            <th>Reason</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in students %}
+                        <tr>
+                            <td>{{ s.roll_no }}</td>
+                            <td>{{ s.name }}</td>
+                            <td>
+                                <label><input type="radio" name="status_{{ s.id }}" value="present" checked> Present</label>
+                                <label><input type="radio" name="status_{{ s.id }}" value="late"> Late</label>
+                                <label><input type="radio" name="status_{{ s.id }}" value="absent"> Absent</label>
+                                <label><input type="radio" name="status_{{ s.id }}" value="excused"> Excused</label>
+                            </td>
+                            <td><input type="text" name="reason_{{ s.id }}" placeholder="Optional reason"></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <div class="form-actions">
+                    <button class="btn-save" type="submit">Save Attendance</button>
+                    <a class="btn-cancel" href="{% url 'attendance' %}">Cancel</a>
+                </div>
+            </form>
+        {% else %}
+            <p class="muted">Choose a class above to load students and record attendance.</p>
+        {% endif %}
+    </div>
+
 </div>
 
 

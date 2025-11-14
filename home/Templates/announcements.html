@@ -25,18 +25,34 @@
         {% if announcements %}
             {% for announcement in announcements %}
             <div class="announcement-card">
-                <h3>{{ announcement.title }}</h3>
-                <p class="meta">Posted by {{ announcement.created_by.name }} on {{ announcement.created_at|date:"F d, Y" }}</p>
+                <div class="announcement-header">
+                    <h3>{{ announcement.title }}</h3>
+                    <div class="controls">
+                        <p class="meta">Posted by {{ announcement.created_by.name }} on {{ announcement.created_at|date:"F d, Y" }}</p>
+                        {% if user.is_staff or user.profile.role == 'teacher' %}
+                        <a href="{% url 'announcement_delete' announcement.id %}" class="btn btn-danger" onclick="return confirm('Delete this announcement?')">Delete</a>
+                        {% endif %}
+                    </div>
+                </div>
                 <p class="message">{{ announcement.message }}</p>
-                {% if announcement.image %}
-                    <img src="{{ announcement.image.url }}" alt="Announcement image">
-                {% endif %}
-                {% if announcement.image1 %}
-                    <img src="{{ announcement.image1.url }}" alt="Additional image 1">
-                {% endif %}
-                {% if announcement.image2 %}
-                    <img src="{{ announcement.image2.url }}" alt="Additional image 2">
-                {% endif %}
+
+                <div class="slider" data-id="ann-{{ announcement.id }}">
+                    <div class="slides">
+                        {% if announcement.image %}
+                            <div class="slide"><img src="{{ announcement.image.url }}" alt="Announcement image"></div>
+                        {% endif %}
+                        {% if announcement.image1 %}
+                            <div class="slide"><img src="{{ announcement.image1.url }}" alt="Additional image 1"></div>
+                        {% endif %}
+                        {% if announcement.image2 %}
+                            <div class="slide"><img src="{{ announcement.image2.url }}" alt="Additional image 2"></div>
+                        {% endif %}
+                    </div>
+                    {% if announcement.image or announcement.image1 or announcement.image2 %}
+                    <button class="prev" aria-label="previous">‹</button>
+                    <button class="next" aria-label="next">›</button>
+                    {% endif %}
+                </div>
             </div>
             {% endfor %}
         {% else %}
@@ -44,4 +60,20 @@
         {% endif %}
     </div>
 </div>
+<script>
+// Simple slider logic for announcement sliders
+document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('.slider').forEach(function(slider){
+        const slides = slider.querySelectorAll('.slide');
+        if(slides.length <= 1) return; // no need
+        let idx = 0;
+        const show = (i)=>{
+            slides.forEach((s, j)=> s.style.display = (j===i)?'block':'none');
+        }
+        show(idx);
+        slider.querySelector('.prev').addEventListener('click', ()=>{ idx = (idx -1 + slides.length)%slides.length; show(idx); });
+        slider.querySelector('.next').addEventListener('click', ()=>{ idx = (idx +1)%slides.length; show(idx); });
+    });
+});
+</script>
 {% endblock %}

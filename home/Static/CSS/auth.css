@@ -1,167 +1,174 @@
-/* Auth pages shared styles */
-body.auth-page {
-    background: url('../images/bg.jpg') center/cover no-repeat fixed;
-    min-height: 100vh;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+/* --- Global Reset --- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
 }
 
-.auth-box {
-    width: 90%;
-    max-width: 420px;
-    padding: 2.5rem;
-    background: rgba(255, 255, 255, 0.12);
-    border-radius: 18px;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    backdrop-filter: blur(14px) saturate(200%);
-    -webkit-backdrop-filter: blur(14px) saturate(200%);
-    box-shadow: 
-        inset 2px 2px 8px rgba(255, 255, 255, 0.4),
-        inset -2px -2px 8px rgba(0, 0, 0, 0.15),
-        0 8px 25px rgba(0, 0, 0, 0.3);
+body {
+  background: radial-gradient(circle at 20% 20%, #111 0%, #000 100%);
+  color: #f2f2f2;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 
-.auth-box h2 {
-    color: #fff;
-    text-align: center;
-    margin-bottom: 2rem;
+/* --- Main Wrapper --- */
+.login-wrapper {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+/* --- Glass Card --- */
+.login-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  border-radius: 20px;
+  padding: 3rem 2.5rem;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 8px 25px rgba(255, 140, 0, 0.2);
+  animation: fadeIn 1s ease-out;
+  transition: all 0.3s ease;
+}
+
+.login-card:hover {
+  transform: scale(1.02);
+  box-shadow: 0 12px 40px rgba(255, 140, 0, 0.3);
+}
+
+/* --- Brand --- */
+.brand {
+  font-size: 2.2rem;
+  letter-spacing: 1px;
+  color: #fff;
+  text-align: center;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.brand span {
+  color: #ff6600;
+}
+
+/* --- Headings --- */
+h2 {
+  text-align: center;
+  color: #f9f9f9;
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.muted {
+  text-align: center;
+  color: #aaa;
+  font-size: 0.9rem;
+  margin-bottom: 2rem;
+}
+
+/* --- Form --- */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.9rem;
+  color: #ddd;
+  margin-bottom: 0.4rem;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 0.75rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 1rem;
+  outline: none;
+  transition: 0.3s ease;
+}
+
+.form-group input:focus {
+  border-color: #ff6600;
+  box-shadow: 0 0 8px #ff6600;
+}
+
+/* --- Button --- */
+.btn-primary {
+  background: linear-gradient(90deg, #ff6600, #ff8800);
+  color: #fff;
+  padding: 0.8rem;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: 0.3s;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(90deg, #ff8800, #ffaa33);
+  transform: scale(1.03);
+}
+
+/* --- Links --- */
+.bottom-text {
+  text-align: center;
+  margin-top: 2rem;
+  font-size: 0.9rem;
+}
+
+.bottom-text a {
+  color: #ff6600;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.bottom-text a:hover {
+  color: #ffaa33;
+}
+
+.bottom-text span {
+  color: #777;
+  margin: 0 5px;
+}
+
+/* --- Messages --- */
+.messages {
+  background: rgba(255, 100, 0, 0.1);
+  border-left: 3px solid #ff6600;
+  padding: 0.8rem;
+  border-radius: 10px;
+  margin-bottom: 1rem;
+  color: #fff;
+  font-size: 0.85rem;
+}
+
+/* --- Animations --- */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Responsive --- */
+@media (max-width: 480px) {
+  .login-card {
+    padding: 2rem;
+    max-width: 90%;
+  }
+
+  .brand {
     font-size: 1.8rem;
-    font-weight: 500;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
-}
-
-.auth-box form {
-    display: flex;
-    flex-direction: column;
-    gap: 1.2rem;
-}
-
-.auth-box .form-group {
-    position: relative;
-}
-
-.auth-box input {
-    width: 100%;
-    padding: 12px 15px;
-    border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 8px;
-    background: rgba(255,255,255,0.1);
-    color: #fff;
-    font-size: 0.95rem;
-    transition: all 0.3s ease;
-}
-
-.auth-box input:focus {
-    outline: none;
-    border-color: rgb(255, 128, 10);
-    background: rgba(255,255,255,0.15);
-}
-
-.auth-box input::placeholder {
-    color: rgba(255,255,255,0.7);
-}
-
-.auth-box label {
-    display: block;
-    color: #fff;
-    margin-bottom: 0.5rem;
-    font-size: 0.9rem;
-    font-weight: 500;
-}
-
-.auth-box select {
-    width: 100%;
-    padding: 12px 15px;
-    border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 8px;
-    background: rgba(255,255,255,0.1);
-    color: #fff;
-    font-size: 0.95rem;
-    appearance: none;
-    cursor: pointer;
-}
-
-.auth-box select option {
-    background: #2c2c2c;
-    color: #fff;
-}
-
-.auth-box button {
-    background: rgb(255, 128, 10);
-    color: #fff;
-    border: none;
-    padding: 12px;
-    border-radius: 8px;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    margin-top: 1rem;
-}
-
-.auth-box button:hover {
-    background: #000;
-    transform: translateY(-2px);
-}
-
-.auth-box .bottom-text {
-    text-align: center;
-    margin-top: 1.5rem;
-    color: #fff;
-    font-size: 0.9rem;
-}
-
-.auth-box .bottom-text a {
-    color: rgb(255, 128, 10);
-    text-decoration: none;
-    font-weight: 600;
-}
-
-.auth-box .bottom-text a:hover {
-    text-decoration: underline;
-}
-
-.error-messages {
-    background: rgba(255,59,48,0.1);
-    border: 1px solid rgba(255,59,48,0.3);
-    color: #fff;
-    padding: 12px;
-    border-radius: 8px;
-    margin-top: 1rem;
-    font-size: 0.9rem;
-}
-
-.error-messages p {
-    margin: 0;
-    padding: 0;
-}
-
-/* Improve form error styling */
-.auth-box .errorlist {
-    color: #ff3b30;
-    list-style: none;
-    padding: 0;
-    margin: 4px 0 0;
-    font-size: 0.85rem;
-}
-
-/* Make help text subtle but readable */
-.auth-box .helptext {
-    color: rgba(255,255,255,0.7);
-    font-size: 0.8rem;
-    margin-top: 4px;
-    display: block;
-}
-
-/* Success messages */
-.auth-box .messages .success {
-    background: rgba(52,199,89,0.1);
-    border: 1px solid rgba(52,199,89,0.3);
-    color: #fff;
-    padding: 12px;
-    border-radius: 8px;
-    margin-bottom: 1rem;
+  }
 }
