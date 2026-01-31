@@ -208,3 +208,27 @@ h1, h2 {
         padding: 15px;
     }
 }
+/* ========== RESPONSIVE DESIGN ========== */
+
+@media (max-width: 1024px) {
+  .container { padding: 1.5rem; }
+  .announcement-card { padding: 1.2rem; }
+}
+
+@media (max-width: 768px) {
+  .container { width: 100%; padding: 1rem; margin: 0; }
+  .announcement-card { padding: 1rem; margin-bottom: 1rem; }
+  .slider .prev, .slider .next { width: 32px; height: 32px; font-size: 18px; }
+  form input, form textarea { font-size: 0.95rem; }
+  h1, h2 { font-size: 1.5rem; margin-left: 1rem; }
+}
+
+@media (max-width: 480px) {
+  .container { padding: 0.8rem; }
+  .announcement-card { padding: 0.8rem; margin-bottom: 0.8rem; }
+  .slider .prev, .slider .next { width: 28px; height: 28px; font-size: 16px; left: 5px; right: 5px; }
+  form input, form textarea { font-size: 16px; padding: 0.6rem; }
+  .btn { padding: 0.5rem 1rem; font-size: 0.85rem; width: auto; }
+  h1, h2 { font-size: 1.3rem; margin-left: 0.8rem; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+}

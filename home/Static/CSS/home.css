@@ -640,3 +640,189 @@
 
 
 
+/* ========== RESPONSIVE DESIGN ========== */
+
+@media (max-width: 1200px) {
+  .box {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+  
+  .container, .box {
+    width: 100% !important;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 1024px) {
+  .box {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  
+  .box_1, .box_2, .box_3, .box_4 {
+    min-width: 100%;
+    height: auto;
+    margin: 0 !important;
+  }
+  
+  .quick, .quick2 {
+    width: 100% !important;
+    max-width: 100%;
+    margin-left: 20px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .box {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+    width: 100%;
+  }
+  
+  .box_1, .box_2, .box_3, .box_4 {
+    width: 100%;
+    min-width: 100%;
+    padding: 1rem;
+    margin: 0.5rem 0 !important;
+  }
+  
+  .quick, .quick2 {
+    width: calc(100% - 2rem);
+    max-width: none;
+    margin: 1rem !important;
+    height: auto;
+  }
+  
+  .search-box input, .search input {
+    width: 100%;
+  }
+  
+  .header, .sdata {
+    font-size: 0.9rem;
+    padding: 0.8rem;
+  }
+  
+  .data-table {
+    font-size: 0.85rem;
+  }
+  
+  h1, h2 {
+    font-size: 1.5rem;
+  }
+  
+  h3 {
+    font-size: 1.2rem;
+  }
+  
+  .title h3, .title h4 {
+    margin-left: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  * {
+    margin: 5px;
+  }
+  
+  .box {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    width: 100%;
+  }
+  
+  .box_1, .box_2, .box_3, .box_4 {
+    width: 100%;
+    margin: 0.3rem 0 !important;
+    padding: 0.8rem;
+    min-height: 100px;
+  }
+  
+  .box_1 h2, .box_2 h2, .box_3 h2, .box_4 h2 {
+    font-size: 1.2rem;
+  }
+  
+  .quick, .quick2 {
+    width: calc(100% - 1rem);
+    margin: 0.5rem auto !important;
+    padding: 0.8rem !important;
+    max-width: none;
+  }
+  
+  .search-box input, .search input {
+    width: 100%;
+    font-size: 16px;
+  }
+  
+  .add button {
+    width: 100px;
+    padding: 0.4rem 0.8rem;
+    margin: 1rem 0.5rem;
+  }
+  
+  .header, .sdata {
+    font-size: 0.75rem;
+    padding: 0.6rem;
+  }
+  
+  .data-table {
+    font-size: 0.7rem;
+    display: block;
+    overflow-x: auto;
+  }
+  
+  .container {
+    width: 100%;
+    margin: 0.5rem 0;
+  }
+  
+  h1, h2 {
+    font-size: 1.3rem;
+  }
+  
+  h3 {
+    font-size: 1.1rem;
+  }
+  
+  .title h3, .title h4 {
+    margin-left: 0.8rem;
+    font-size: 1.1rem;
+  }
+  
+  .addstudent, .addteacher, .addclass {
+    max-width: calc(100% - 1rem);
+  }
+}
+/* ========== RESPONSIVE DESIGN ========== */
+
+@media (max-width: 1200px) {
+  .box { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .container, .box { width: 100% !important; }
+}
+
+@media (max-width: 1024px) {
+  .box { grid-template-columns: repeat(2, 1fr); }
+  .box_1, .box_2, .box_3, .box_4 { width: 100%; height: auto; margin: 0 !important; }
+  .quick, .quick2 { width: 100% !important; margin-left: 20px !important; }
+}
+
+@media (max-width: 768px) {
+  .box { grid-template-columns: 1fr; width: 100%; }
+  .box_1, .box_2, .box_3, .box_4 { width: 100%; padding: 1rem; }
+  .quick, .quick2 { width: calc(100% - 2rem); margin: 1rem !important; }
+  .search-box input, .search input { width: 100%; }
+  .header, .sdata { font-size: 0.9rem; }
+  h1, h2 { font-size: 1.5rem; }
+  .title h3 { margin-left: 1rem; }
+}
+
+@media (max-width: 480px) {
+  * { margin: 5px; }
+  .box { grid-template-columns: 1fr; }
+  .box_1, .box_2, .box_3, .box_4 { padding: 0.8rem; }
+  .quick, .quick2 { width: calc(100% - 1rem); margin: 0.5rem auto !important; }
+  .search-box input { font-size: 16px; }
+  .add button { width: 100px; padding: 0.4rem 0.8rem; }
+  h1, h2 { font-size: 1.3rem; }
+  .title h3 { margin-left: 0.8rem; }
+}

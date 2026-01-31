@@ -1,12 +1,11 @@
 
-{% extends 'base.html'%}
+{% extends 'base.html' %}
 {% load static %}
-{%  block style%}
+{% block style %}
 <link rel="stylesheet" href="{% static 'CSS/class_view_edit.css' %}">
-{% endblock%}
+{% endblock %}
 {% block content %}
-<div class="main">
-<div class="class-view page-container">
+<div class="page-container">
     <div class="class-header">
         <div class="class-info">
             <h1>{{ class.name }}</h1>
@@ -83,7 +82,6 @@
             </tbody>
         </table>
     </div>
-</div>
 </div>
 
 <script>

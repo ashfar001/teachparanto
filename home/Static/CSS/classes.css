@@ -400,3 +400,27 @@
 .add-class-btn { padding:8px 14px; border-radius:8px; background:#f8f9fa; color:#333; border:none; display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; }
 .add-label { font-weight:600; }
 .no-data { text-align:center; grid-column: 1 / -1; }
+/* ========== RESPONSIVE DESIGN ========== */
+
+@media (max-width: 1024px) {
+  .box { width: 100%; max-width: 100%; }
+  .add button { width: auto; }
+}
+
+@media (max-width: 768px) {
+  .search-box input { width: 100%; }
+  .header, .sdata { font-size: 0.9rem; padding: 0.8rem; }
+  .data-table { font-size: 0.85rem; }
+  h1, h2 { font-size: 1.5rem; }
+  .title h3 { margin-left: 1rem; }
+}
+
+@media (max-width: 480px) {
+  .box { width: 100%; }
+  .search-box input { width: 100%; font-size: 16px; }
+  .header, .sdata { font-size: 0.75rem; padding: 0.6rem; }
+  .data-table { font-size: 0.7rem; display: block; overflow-x: auto; }
+  .add button { width: 100px; padding: 0.4rem 0.8rem; }
+  h1, h2 { font-size: 1.3rem; }
+  .title h3 { margin-left: 0.8rem; }
+}
