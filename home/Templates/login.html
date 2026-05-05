@@ -3,44 +3,32 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Aldra | Login</title>
-  <link rel="stylesheet" href="{% static 'CSS/auth.css' %}">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aldra | Sign In</title>
+  <link rel="stylesheet" href="{% static 'CSS/aldra-mobile.css' %}">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 </head>
 <body>
-  <div class="login-wrapper">
-    <div class="login-card">
-      <h1 class="brand">Aldra<span>.</span></h1>
-      <h2>Sign In</h2>
-      <p class="muted">Welcome back — continue your smart journey 🚀</p>
-
-      {% if messages %}
-        <div class="messages">
-          {% for message in messages %}
-            <div class="{{ message.tags }}">{{ message }}</div>
-          {% endfor %}
-        </div>
-      {% endif %}
-
-      <form method="post">
-        {% csrf_token %}
-        <div class="form-group">
-          {{ form.username.label_tag }}
-          {{ form.username }}
-        </div>
-        <div class="form-group">
-          {{ form.password.label_tag }}
-          {{ form.password }}
-        </div>
-        <button type="submit" class="btn-primary">Sign In</button>
-      </form>
-
-      <div class="bottom-text">
-        <a href="{% url 'register' %}">Create Account</a>
-        <span>•</span>
-        <a href="{% url 'home' %}">Back to Site</a>
-      </div>
+  <main class="aldra-auth">
+    <div class="aldra-top" style="margin-top:8px;">
+      <a href="{% url 'school_login' %}" class="aldra-round-btn" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div style="width:46px;"></div>
     </div>
-  </div>
+
+    <section style="margin-top:34px;">
+      <img src="/media/Brand/logo%20png.png" alt="Aldra" style="width:62px;height:54px;object-fit:contain;margin-bottom:30px;">
+      <h1 class="aldra-title" style="font-size:30px;">Sign in to school</h1>
+      <p class="aldra-subtitle" style="font-size:14px;max-width:310px;">Use your school code first. Then select your role to continue.</p>
+    </section>
+
+    <form method="post" action="{% url 'school_login' %}" style="display:grid;gap:14px;margin-top:30px;">
+      {% csrf_token %}
+      <input class="aldra-input" type="text" name="school_code" placeholder="School code" autocomplete="organization" required>
+      <input class="aldra-input" type="password" name="school_password" placeholder="School password" required>
+      <button class="aldra-primary" type="submit">Continue to Role Selector</button>
+      <a class="aldra-secondary" href="{% url 'register' %}">Create account</a>
+    </form>
+  </main>
 </body>
 </html>

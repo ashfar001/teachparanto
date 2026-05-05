@@ -2,41 +2,300 @@
 {% load static %}
 
 {% block style %}
-<link rel="stylesheet" href="{% static 'CSS/assignments.css' %}">
+<title>Aldra — Assignments</title>
+<style>
+.as-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.as-header { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+.as-back-btn {
+  width: 40px; height: 40px; border-radius: 14px;
+  background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; margin-top: 2px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.as-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.as-header-text { flex: 1; min-width: 0; }
+.as-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; line-height: 1.1; }
+.as-subtitle { font-size: 13px; color: #7A7A7A; font-weight: 450; line-height: 1.45; margin-top: 4px; max-width: 240px; }
+.as-fab {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00);
+  border: none; color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 20px rgba(255,93,0,.28);
+  cursor: pointer; flex-shrink: 0; text-decoration: none;
+}
+.as-fab svg { width: 20px; height: 20px; stroke-width: 2.5; }
+
+.as-search-row { display: flex; align-items: center; gap: 10px; padding: 18px 20px 0; }
+.as-search {
+  flex: 1; display: flex; align-items: center; gap: 10px;
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 12px 16px; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.as-search svg { width: 17px; height: 17px; stroke: #9A9A9A; stroke-width: 2; flex-shrink: 0; }
+.as-search input { flex: 1; border: none; outline: none; background: transparent; font-family: inherit; font-size: 14px; color: #333; }
+.as-search input::placeholder { color: #AAAAAA; }
+.as-filter-btn {
+  width: 48px; height: 48px; border-radius: 16px; background: #FFF;
+  border: 1px solid #EAEAEA; display: inline-flex; align-items: center;
+  justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,.05); cursor: pointer; color: #333; flex-shrink: 0;
+}
+.as-filter-btn svg { width: 18px; height: 18px; stroke-width: 2; }
+
+/* Status chips */
+.as-chips { display: flex; gap: 8px; padding: 14px 20px 0; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.as-chips::-webkit-scrollbar { display: none; }
+.as-chip {
+  flex-shrink: 0; padding: 6px 14px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; border: 1px solid #EAEAEA;
+  background: #FFF; color: #555; cursor: pointer; white-space: nowrap; transition: all .15s;
+}
+.as-chip.active { background: #1A1A1A; color: #FFF; border-color: #1A1A1A; }
+
+/* Stats */
+.as-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 14px 20px 0; }
+.as-stat {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 14px 12px; display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.as-stat-icon { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.as-stat-icon.orange { background: #FFF0E6; color: #FF7A00; }
+.as-stat-icon.green  { background: #E8F9EF; color: #12994A; }
+.as-stat-icon.red    { background: #FFE4E4; color: #CC2B2B; }
+.as-stat-icon svg { width: 15px; height: 15px; stroke-width: 2; }
+.as-stat-num { font-size: 16px; font-weight: 800; color: #1A1A1A; line-height: 1; letter-spacing: -.3px; }
+.as-stat-label { font-size: 10px; color: #7A7A7A; font-weight: 500; margin-top: 2px; line-height: 1; }
+
+/* Assignment cards */
+.as-list { margin: 14px 20px 0; display: flex; flex-direction: column; gap: 12px; }
+
+.as-card {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 20px;
+  padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+  text-decoration: none; color: inherit; display: block; transition: transform .15s;
+}
+.as-card:active { transform: scale(.98); }
+
+.as-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.as-card-title { font-size: 15px; font-weight: 700; color: #1A1A1A; line-height: 1.3; flex: 1; min-width: 0; }
+.as-pill { padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+.as-pill.active   { background: #EDF9F0; color: #15803D; border: 1px solid rgba(21,128,61,.12); }
+.as-pill.pending  { background: #FFF0E6; color: #FF7A00; border: 1px solid rgba(255,122,0,.15); }
+.as-pill.overdue  { background: #FFE4E4; color: #CC2B2B; border: 1px solid rgba(204,43,43,.12); }
+.as-pill.draft    { background: #F4F4F4; color: #888; }
+
+.as-card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.as-meta-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 999px;
+  background: #F7F7F7; color: #555;
+  font-size: 11px; font-weight: 600;
+}
+.as-meta-tag svg { width: 11px; height: 11px; stroke-width: 2.5; }
+
+/* Progress bar */
+.as-progress-wrap { margin-top: 12px; }
+.as-progress-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.as-progress-label { font-size: 11px; font-weight: 600; color: #AAAAAA; }
+.as-progress-count { font-size: 11px; font-weight: 700; color: #1A1A1A; }
+.as-progress-bar { height: 5px; background: #F0F0F0; border-radius: 99px; overflow: hidden; }
+.as-progress-fill { height: 100%; background: #FF7A00; border-radius: 99px; transition: width .6s; }
+.as-progress-fill.green { background: #12994A; }
+
+.as-empty { padding: 48px 20px; text-align: center; color: #9A9A9A; background: #FFF; border: 1px solid #EAEAEA; border-radius: 22px; }
+.as-empty-title { font-size: 15px; font-weight: 700; color: #333; margin-bottom: 6px; }
+.as-empty-sub { font-size: 13px; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
 {% endblock %}
 
 {% block content %}
-<div class="container">
-    <h1>Assignments</h1>
-    
-    {% if user.is_staff or user.profile.role == 'teacher' %}
-    <div class="add-assignment-section">
-        <h2>Create New Assignment</h2>
-        <form method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit" class="btn">Create Assignment</button>
-        </form>
-    </div>
-    {% endif %}
+<div class="as-page">
 
-    <div class="assignments-list">
-        <h2>Current Assignments</h2>
-        {% if assignments %}
-            {% for assignment in assignments %}
-            <div class="assignment-card">
-                <h3>{{ assignment.title }}</h3>
-                <p><strong>Subject:</strong> {{ assignment.subject.name }}</p>
-                <p><strong>Due Date:</strong> {{ assignment.due_date }}</p>
-                <p>{{ assignment.description }}</p>
-                {% if assignment.file %}
-                    <a href="{{ assignment.file.url }}" class="btn" download>Download Attachment</a>
-                {% endif %}
-            </div>
-            {% endfor %}
-        {% else %}
-            <p>No assignments available.</p>
-        {% endif %}
+  <header class="as-header">
+    <a href="{% url 'home' %}" class="as-back-btn" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </a>
+    <div class="as-header-text">
+      <div class="as-title">Assignments</div>
+      <div class="as-subtitle">Track and manage class assignments</div>
     </div>
+    <a href="{% url 'lms_assignments' %}" class="as-fab" aria-label="New assignment">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+    </a>
+  </header>
+
+  <div class="as-search-row">
+    <label class="as-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input id="asSearch" type="search" placeholder="Search assignments..." autocomplete="off">
+    </label>
+    <button class="as-filter-btn" aria-label="Filter">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 6h16M7 12h10M10 18h4"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="as-chips">
+    <div class="as-chip active">All</div>
+    <div class="as-chip">Active</div>
+    <div class="as-chip">Overdue</div>
+    <div class="as-chip">Submitted</div>
+    <div class="as-chip">Draft</div>
+  </div>
+
+  <div class="as-stats">
+    <div class="as-stat">
+      <div class="as-stat-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="as-stat-num">{{ assignments|length }}</div>
+        <div class="as-stat-label">Total</div>
+      </div>
+    </div>
+    <div class="as-stat">
+      <div class="as-stat-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <div>
+        <div class="as-stat-num">{{ active_count|default:"—" }}</div>
+        <div class="as-stat-label">Active</div>
+      </div>
+    </div>
+    <div class="as-stat">
+      <div class="as-stat-icon red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <div>
+        <div class="as-stat-num">{{ overdue_count|default:"—" }}</div>
+        <div class="as-stat-label">Overdue</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="as-list" id="assignmentList">
+    {% for assignment in assignments %}
+    <a href="#" class="as-card as-item">
+      <div class="as-card-head">
+        <div class="as-card-title">{{ assignment.title }}</div>
+        <span class="as-pill active">Active</span>
+      </div>
+      <div class="as-card-meta">
+        <span class="as-meta-tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+          {{ assignment.assigned_class.name|default:"All Classes" }}
+        </span>
+        <span class="as-meta-tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          Due {{ assignment.due_date|date:"M d" }}
+        </span>
+        <span class="as-meta-tag">{{ assignment.subject.name|default:"General" }}</span>
+      </div>
+      <div class="as-progress-wrap">
+        <div class="as-progress-head">
+          <span class="as-progress-label">Submissions</span>
+          <span class="as-progress-count">{{ assignment.submission_count|default:"0" }}/{{ assignment.total_students|default:"—" }}</span>
+        </div>
+        <div class="as-progress-bar">
+          <div class="as-progress-fill" style="width:60%"></div>
+        </div>
+      </div>
+    </a>
+    {% empty %}
+    <a href="#" class="as-card as-item">
+      <div class="as-card-head">
+        <div class="as-card-title">Chapter 5 — Fractions Worksheet</div>
+        <span class="as-pill active">Active</span>
+      </div>
+      <div class="as-card-meta">
+        <span class="as-meta-tag">Class 6-A</span>
+        <span class="as-meta-tag">Due May 10</span>
+        <span class="as-meta-tag">Mathematics</span>
+      </div>
+      <div class="as-progress-wrap">
+        <div class="as-progress-head"><span class="as-progress-label">Submissions</span><span class="as-progress-count">18/32</span></div>
+        <div class="as-progress-bar"><div class="as-progress-fill" style="width:56%"></div></div>
+      </div>
+    </a>
+    <a href="#" class="as-card as-item">
+      <div class="as-card-head">
+        <div class="as-card-title">Essay — My Favourite Season</div>
+        <span class="as-pill overdue">Overdue</span>
+      </div>
+      <div class="as-card-meta">
+        <span class="as-meta-tag">Class 7-B</span>
+        <span class="as-meta-tag">Due May 2</span>
+        <span class="as-meta-tag">English</span>
+      </div>
+      <div class="as-progress-wrap">
+        <div class="as-progress-head"><span class="as-progress-label">Submissions</span><span class="as-progress-count">28/35</span></div>
+        <div class="as-progress-bar"><div class="as-progress-fill green" style="width:80%"></div></div>
+      </div>
+    </a>
+    <a href="#" class="as-card as-item">
+      <div class="as-card-head">
+        <div class="as-card-title">Science Lab Report — Photosynthesis</div>
+        <span class="as-pill pending">Pending</span>
+      </div>
+      <div class="as-card-meta">
+        <span class="as-meta-tag">Class 8-A</span>
+        <span class="as-meta-tag">Due May 15</span>
+        <span class="as-meta-tag">Science</span>
+      </div>
+      <div class="as-progress-wrap">
+        <div class="as-progress-head"><span class="as-progress-label">Submissions</span><span class="as-progress-count">5/38</span></div>
+        <div class="as-progress-bar"><div class="as-progress-fill" style="width:13%"></div></div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
 </div>
+
+<script>
+  document.getElementById('asSearch')?.addEventListener('input', e => {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.as-item').forEach(r => {
+      r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+  document.querySelectorAll('.as-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.as-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+</script>
 {% endblock %}

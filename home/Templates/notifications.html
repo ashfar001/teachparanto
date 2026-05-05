@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<title>Aldra — Notifications</title>
+<style>
+.nf-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.nf-header { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+.nf-back-btn {
+  width: 40px; height: 40px; border-radius: 14px; background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; margin-top: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.nf-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.nf-header-text { flex: 1; min-width: 0; }
+.nf-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; line-height: 1.1; }
+.nf-subtitle { font-size: 13px; color: #7A7A7A; font-weight: 450; margin-top: 4px; max-width: 240px; line-height: 1.45; }
+.nf-clear-btn {
+  padding: 10px 16px; border-radius: 14px; background: #F7F7F7;
+  border: 1px solid #EAEAEA; font-family: inherit; font-size: 12px; font-weight: 600;
+  color: #555; cursor: pointer; flex-shrink: 0; margin-top: 2px;
+}
+
+.nf-chips { display: flex; gap: 8px; padding: 18px 20px 0; overflow-x: auto; scrollbar-width: none; }
+.nf-chips::-webkit-scrollbar { display: none; }
+.nf-chip {
+  flex-shrink: 0; padding: 6px 14px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; border: 1px solid #EAEAEA;
+  background: #FFF; color: #555; cursor: pointer; white-space: nowrap; transition: all .15s;
+}
+.nf-chip.active { background: #1A1A1A; color: #FFF; border-color: #1A1A1A; }
+
+.nf-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 14px 20px 0; }
+.nf-stat {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 14px 12px; display: flex; align-items: center; gap: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.nf-stat-icon { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.nf-stat-icon.orange { background: #FFF0E6; color: #FF7A00; }
+.nf-stat-icon.red    { background: #FFE4E4; color: #CC2B2B; }
+.nf-stat-icon.green  { background: #E8F9EF; color: #12994A; }
+.nf-stat-icon svg { width: 15px; height: 15px; stroke-width: 2; }
+.nf-stat-num { font-size: 16px; font-weight: 800; color: #1A1A1A; line-height: 1; letter-spacing: -.3px; }
+.nf-stat-label { font-size: 10px; color: #7A7A7A; font-weight: 500; margin-top: 2px; line-height: 1; }
+
+.nf-section { padding: 18px 20px 8px; font-size: 11px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; }
+
+.nf-list-card {
+  margin: 0 20px; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 22px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.nf-item {
+  display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #F5F5F5; transition: background .12s;
+}
+.nf-item:last-child { border-bottom: none; }
+.nf-item.unread { background: #FFFBF7; }
+.nf-item:active { background: #FAFAFA; }
+
+.nf-icon {
+  width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.nf-icon.orange { background: #FFF0E6; }
+.nf-icon.blue   { background: #EEF3FF; }
+.nf-icon.green  { background: #E8F9EF; }
+.nf-icon.red    { background: #FFE4E4; }
+.nf-icon.purple { background: #F1EDFF; }
+.nf-icon svg { width: 18px; height: 18px; stroke-width: 2; }
+.nf-icon.orange svg { stroke: #FF7A00; }
+.nf-icon.blue   svg { stroke: #3B6DDB; }
+.nf-icon.green  svg { stroke: #12994A; }
+.nf-icon.red    svg { stroke: #CC2B2B; }
+.nf-icon.purple svg { stroke: #6B3BE8; }
+
+.nf-info { flex: 1; min-width: 0; }
+.nf-item-title { font-size: 13.5px; font-weight: 600; color: #1A1A1A; line-height: 1.3; }
+.nf-item.unread .nf-item-title { font-weight: 700; }
+.nf-item-body { font-size: 12px; color: #7A7A7A; margin-top: 3px; line-height: 1.5; }
+.nf-item-time { font-size: 10.5px; color: #BBBBBB; margin-top: 5px; font-weight: 500; }
+
+.nf-dot { width: 8px; height: 8px; border-radius: 50%; background: #FF7A00; flex-shrink: 0; margin-top: 6px; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="nf-page">
+
+  <header class="nf-header">
+    <a href="{% url 'home' %}" class="nf-back-btn" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </a>
+    <div class="nf-header-text">
+      <div class="nf-title">Notifications</div>
+      <div class="nf-subtitle">Important updates, alerts and reminders</div>
+    </div>
+    <button class="nf-clear-btn">Mark all read</button>
+  </header>
+
+  <div class="nf-chips">
+    <div class="nf-chip active">All</div>
+    <div class="nf-chip">Unread</div>
+    <div class="nf-chip">Attendance</div>
+    <div class="nf-chip">Fees</div>
+    <div class="nf-chip">Academic</div>
+    <div class="nf-chip">System</div>
+  </div>
+
+  <div class="nf-stats">
+    <div class="nf-stat">
+      <div class="nf-stat-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+      </div>
+      <div>
+        <div class="nf-stat-num">{{ notifications|length|default:"24" }}</div>
+        <div class="nf-stat-label">Total</div>
+      </div>
+    </div>
+    <div class="nf-stat">
+      <div class="nf-stat-icon red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <div>
+        <div class="nf-stat-num">{{ unread_count|default:"7" }}</div>
+        <div class="nf-stat-label">Unread</div>
+      </div>
+    </div>
+    <div class="nf-stat">
+      <div class="nf-stat-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+      </div>
+      <div>
+        <div class="nf-stat-num">{{ today_count|default:"3" }}</div>
+        <div class="nf-stat-label">Today</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nf-section">Today</div>
+
+  <div class="nf-list-card">
+    {% for notification in notifications %}
+    <div class="nf-item {% if not notification.read %}unread{% endif %}">
+      <div class="nf-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        </svg>
+      </div>
+      <div class="nf-info">
+        <div class="nf-item-title">{{ notification.title }}</div>
+        <div class="nf-item-body">{{ notification.message|truncatechars:80 }}</div>
+        <div class="nf-item-time">{{ notification.created_at|timesince }} ago</div>
+      </div>
+      {% if not notification.read %}<div class="nf-dot"></div>{% endif %}
+    </div>
+    {% empty %}
+    <div class="nf-item unread">
+      <div class="nf-icon red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <div class="nf-info">
+        <div class="nf-item-title">Absent alert — Arjun Mehta (Class 8-A)</div>
+        <div class="nf-item-body">Student has been absent for 3 consecutive days. Parent not notified yet.</div>
+        <div class="nf-item-time">10 min ago</div>
+      </div>
+      <div class="nf-dot"></div>
+    </div>
+    <div class="nf-item unread">
+      <div class="nf-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+      </div>
+      <div class="nf-info">
+        <div class="nf-item-title">Fee payment received — ₹12,500</div>
+        <div class="nf-item-body">Priya Sharma's Q2 fee has been received and receipt generated.</div>
+        <div class="nf-item-time">42 min ago</div>
+      </div>
+      <div class="nf-dot"></div>
+    </div>
+    <div class="nf-item">
+      <div class="nf-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+      </div>
+      <div class="nf-info">
+        <div class="nf-item-title">Assignment submitted — Science lab report</div>
+        <div class="nf-item-body">Class 8-A: 32 of 38 students submitted the lab report on time.</div>
+        <div class="nf-item-time">2h ago</div>
+      </div>
+    </div>
+    <div class="nf-item">
+      <div class="nf-icon purple">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+        </svg>
+      </div>
+      <div class="nf-info">
+        <div class="nf-item-title">AI Insight — Attendance trending up</div>
+        <div class="nf-item-body">School-wide attendance improved by 8% this week.</div>
+        <div class="nf-item-time">3h ago</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="nf-section">Earlier</div>
+
+  <div class="nf-list-card" style="margin-bottom:0">
+    <div class="nf-item">
+      <div class="nf-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+      </div>
+      <div class="nf-info">
+        <div class="nf-item-title">PTA meeting confirmed for May 15</div>
+        <div class="nf-item-body">120 parents have confirmed attendance via the app.</div>
+        <div class="nf-item-time">Yesterday</div>
+      </div>
+    </div>
+    <div class="nf-item">
+      <div class="nf-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <div class="nf-info">
+        <div class="nf-item-title">Monthly report generated</div>
+        <div class="nf-item-body">April attendance and marks report is ready to download.</div>
+        <div class="nf-item-time">2 days ago</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  document.querySelectorAll('.nf-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.nf-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+</script>
+{% endblock %}

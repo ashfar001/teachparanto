@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<title>Aldra — Exam Results</title>
+<style>
+.er-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.er-header { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+.er-back-btn {
+  width: 40px; height: 40px; border-radius: 14px; background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; margin-top: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.er-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.er-header-text { flex: 1; }
+.er-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; }
+.er-subtitle { font-size: 13px; color: #7A7A7A; margin-top: 4px; }
+
+.er-score-card {
+  margin: 16px 20px 0; background: linear-gradient(135deg, #1A1A1A, #2D2D2D);
+  border-radius: 24px; padding: 24px; position: relative; overflow: hidden; text-align: center;
+}
+.er-score-card::before {
+  content: ''; position: absolute; top: -50px; right: -50px;
+  width: 160px; height: 160px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,122,0,.3) 0%, transparent 70%);
+}
+.er-score-label { font-size: 11px; color: rgba(255,255,255,.45); font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
+.er-score-num { font-size: 52px; font-weight: 900; color: #FFF; letter-spacing: -2px; line-height: 1.1; margin-top: 4px; }
+.er-score-pct { font-size: 20px; color: rgba(255,255,255,.55); }
+.er-grade-badge {
+  display: inline-block; margin-top: 10px; padding: 6px 18px; border-radius: 999px;
+  background: rgba(255,122,0,.3); color: #FF9A40; font-size: 13px; font-weight: 800;
+}
+.er-rank { font-size: 12px; color: rgba(255,255,255,.4); margin-top: 8px; }
+
+.er-chips { display: flex; gap: 8px; padding: 14px 20px 0; overflow-x: auto; scrollbar-width: none; }
+.er-chips::-webkit-scrollbar { display: none; }
+.er-chip {
+  flex-shrink: 0; padding: 6px 14px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; border: 1px solid #EAEAEA;
+  background: #FFF; color: #555; cursor: pointer; transition: all .15s;
+}
+.er-chip.active { background: #1A1A1A; color: #FFF; border-color: #1A1A1A; }
+
+.er-section { padding: 18px 20px 8px; font-size: 11px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; }
+
+.er-list-card {
+  margin: 0 20px; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 22px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.er-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #F5F5F5; }
+.er-row:last-child { border-bottom: none; }
+.er-av { width: 40px; height: 40px; border-radius: 13px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #FFF; }
+.er-av:nth-child(1) { background: #FF7A00; }
+.er-row:nth-child(1) .er-av { background: #FF7A00; }
+.er-row:nth-child(2) .er-av { background: #3B6DDB; }
+.er-row:nth-child(3) .er-av { background: #12994A; }
+.er-row:nth-child(4) .er-av { background: #6B3BE8; }
+.er-row:nth-child(5) .er-av { background: #CC2B2B; }
+.er-info { flex: 1; }
+.er-subject { font-size: 13.5px; font-weight: 600; color: #1A1A1A; }
+.er-exam-name { font-size: 12px; color: #7A7A7A; margin-top: 2px; }
+.er-marks { font-size: 15px; font-weight: 800; color: #1A1A1A; }
+.er-grade { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; margin-top: 4px; }
+.er-grade.aplus  { background: #E8F9EF; color: #12994A; }
+.er-grade.a      { background: #EEF3FF; color: #3B6DDB; }
+.er-grade.b      { background: #FFF0E6; color: #FF7A00; }
+.er-grade.c      { background: #F7F7F7; color: #777; }
+.er-grade.f      { background: #FFE4E4; color: #CC2B2B; }
+
+.er-report-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin: 14px 20px 0; width: calc(100% - 40px);
+  padding: 14px; border-radius: 16px;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00); color: #FFF;
+  font-size: 14px; font-weight: 700; border: none; font-family: inherit;
+  cursor: pointer; box-shadow: 0 4px 14px rgba(255,122,0,.35); text-decoration: none;
+}
+.er-report-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="er-page">
+
+  <header class="er-header">
+    <a href="{% url 'parent_dashboard' %}" class="er-back-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div class="er-header-text">
+      <div class="er-title">Results</div>
+      <div class="er-subtitle">Exam scores and grades</div>
+    </div>
+  </header>
+
+  <div class="er-score-card">
+    <div class="er-score-label">Overall Score</div>
+    <div class="er-score-num">{{ overall_score|default:"87" }}<span class="er-score-pct">%</span></div>
+    <div class="er-grade-badge">{{ overall_grade|default:"A Grade" }}</div>
+    <div class="er-rank">Top {{ rank_percent|default:"15" }}% of class</div>
+  </div>
+
+  <div class="er-chips">
+    <div class="er-chip active">Term 2</div>
+    <div class="er-chip">Term 1</div>
+    <div class="er-chip">Unit Tests</div>
+    <div class="er-chip">Quarterly</div>
+  </div>
+
+  <div class="er-section">Subject Scores</div>
+
+  <div class="er-list-card">
+    {% for result in results %}
+    <div class="er-row">
+      <div class="er-av">{{ result.subject|slice:":2"|upper }}</div>
+      <div class="er-info">
+        <div class="er-subject">{{ result.subject }}</div>
+        <div class="er-exam-name">{{ result.exam_name }}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="er-marks">{{ result.marks }}/{{ result.max_marks }}</div>
+        <div class="er-grade {{ result.grade|lower }}">{{ result.grade }}</div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="er-row">
+      <div class="er-av">MA</div>
+      <div class="er-info"><div class="er-subject">Mathematics</div><div class="er-exam-name">Mid-Term Exam</div></div>
+      <div style="text-align:right"><div class="er-marks">91/100</div><div class="er-grade aplus">A+</div></div>
+    </div>
+    <div class="er-row">
+      <div class="er-av">SC</div>
+      <div class="er-info"><div class="er-subject">Science</div><div class="er-exam-name">Mid-Term Exam</div></div>
+      <div style="text-align:right"><div class="er-marks">87/100</div><div class="er-grade a">A</div></div>
+    </div>
+    <div class="er-row">
+      <div class="er-av">EN</div>
+      <div class="er-info"><div class="er-subject">English</div><div class="er-exam-name">Mid-Term Exam</div></div>
+      <div style="text-align:right"><div class="er-marks">82/100</div><div class="er-grade a">A</div></div>
+    </div>
+    <div class="er-row">
+      <div class="er-av">HI</div>
+      <div class="er-info"><div class="er-subject">Hindi</div><div class="er-exam-name">Mid-Term Exam</div></div>
+      <div style="text-align:right"><div class="er-marks">78/100</div><div class="er-grade b">B+</div></div>
+    </div>
+    <div class="er-row">
+      <div class="er-av">SS</div>
+      <div class="er-info"><div class="er-subject">Social Studies</div><div class="er-exam-name">Mid-Term Exam</div></div>
+      <div style="text-align:right"><div class="er-marks">76/100</div><div class="er-grade b">B+</div></div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if student %}
+  <a href="{% url 'report_card' student.id %}" class="er-report-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    Download Report Card
+  </a>
+  {% endif %}
+
+</div>
+
+<script>
+  document.querySelectorAll('.er-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.er-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+</script>
+{% endblock %}

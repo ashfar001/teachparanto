@@ -1,0 +1,394 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<title>Aldra — Transport</title>
+<style>
+.tr-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tr-header { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+.tr-back-btn {
+  width: 40px; height: 40px; border-radius: 14px; background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; margin-top: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.tr-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.tr-header-text { flex: 1; min-width: 0; }
+.tr-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; line-height: 1.1; }
+.tr-subtitle { font-size: 13px; color: #7A7A7A; font-weight: 450; margin-top: 4px; max-width: 240px; line-height: 1.45; }
+.tr-fab {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00); border: none; color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 20px rgba(255,93,0,.28); cursor: pointer; flex-shrink: 0; text-decoration: none;
+}
+.tr-fab svg { width: 20px; height: 20px; stroke-width: 2.5; }
+
+.tr-search-row { display: flex; align-items: center; gap: 10px; padding: 18px 20px 0; }
+.tr-search {
+  flex: 1; display: flex; align-items: center; gap: 10px;
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 12px 16px; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.tr-search svg { width: 17px; height: 17px; stroke: #9A9A9A; stroke-width: 2; flex-shrink: 0; }
+.tr-search input { flex: 1; border: none; outline: none; background: transparent; font-family: inherit; font-size: 14px; color: #333; }
+.tr-search input::placeholder { color: #AAAAAA; }
+.tr-filter-btn {
+  width: 48px; height: 48px; border-radius: 16px; background: #FFF;
+  border: 1px solid #EAEAEA; display: inline-flex; align-items: center;
+  justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,.05); cursor: pointer; color: #333; flex-shrink: 0;
+}
+.tr-filter-btn svg { width: 18px; height: 18px; stroke-width: 2; }
+
+.tr-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 14px 20px 0; }
+.tr-stat {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 14px 12px; display: flex; align-items: center; gap: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.tr-stat-icon { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.tr-stat-icon.orange { background: #FFF0E6; color: #FF7A00; }
+.tr-stat-icon.blue   { background: #EEF3FF; color: #3B6DDB; }
+.tr-stat-icon.green  { background: #E8F9EF; color: #12994A; }
+.tr-stat-icon svg { width: 15px; height: 15px; stroke-width: 2; }
+.tr-stat-num { font-size: 16px; font-weight: 800; color: #1A1A1A; line-height: 1; letter-spacing: -.3px; }
+.tr-stat-label { font-size: 10px; color: #7A7A7A; font-weight: 500; margin-top: 2px; line-height: 1; }
+
+.tr-section { padding: 18px 20px 8px; font-size: 11px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; }
+
+/* Route cards */
+.tr-list { margin: 0 20px; display: flex; flex-direction: column; gap: 12px; }
+.tr-card {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 20px;
+  padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.05); display: block;
+  text-decoration: none; color: inherit; transition: transform .15s;
+}
+.tr-card:active { transform: scale(.98); }
+.tr-card-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+
+.tr-bus-icon {
+  width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.tr-bus-icon.orange { background: #FFF0E6; }
+.tr-bus-icon.blue   { background: #EEF3FF; }
+.tr-bus-icon.green  { background: #E8F9EF; }
+.tr-bus-icon svg { width: 22px; height: 22px; stroke-width: 2; }
+.tr-bus-icon.orange svg { stroke: #FF7A00; }
+.tr-bus-icon.blue   svg { stroke: #3B6DDB; }
+.tr-bus-icon.green  svg { stroke: #12994A; }
+
+.tr-card-info { flex: 1; min-width: 0; }
+.tr-card-title { font-size: 14px; font-weight: 700; color: #1A1A1A; }
+.tr-card-meta { font-size: 12px; color: #7A7A7A; margin-top: 3px; }
+.tr-pill { padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+.tr-pill.running { background: #EDF9F0; color: #15803D; border: 1px solid rgba(21,128,61,.12); }
+.tr-pill.parked  { background: #F4F4F4; color: #888; }
+.tr-pill.delayed { background: #FFF0E6; color: #FF7A00; border: 1px solid rgba(255,122,0,.15); }
+
+/* Route stops strip */
+.tr-stops { display: flex; align-items: center; gap: 0; overflow-x: auto; scrollbar-width: none; }
+.tr-stops::-webkit-scrollbar { display: none; }
+.tr-stop { display: flex; align-items: center; gap: 0; flex-shrink: 0; }
+.tr-stop-dot { width: 8px; height: 8px; border-radius: 50%; background: #EAEAEA; flex-shrink: 0; }
+.tr-stop-dot.active { background: #FF7A00; }
+.tr-stop-dot.done { background: #12994A; }
+.tr-stop-line { width: 24px; height: 2px; background: #EAEAEA; }
+.tr-stop-line.done { background: #12994A; }
+.tr-stop-name { font-size: 9px; font-weight: 600; color: #AAAAAA; white-space: nowrap; margin-top: 4px; }
+.tr-stop-col { display: flex; flex-direction: column; align-items: center; }
+
+.tr-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px solid #F5F5F5; }
+.tr-footer-item { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #7A7A7A; }
+.tr-footer-item svg { width: 13px; height: 13px; stroke-width: 2; }
+
+/* Quick actions */
+.tr-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 20px 0; }
+.tr-action-btn {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 16px;
+  padding: 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  text-decoration: none; color: inherit; transition: all .15s; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.tr-action-btn:active { transform: scale(.96); background: #F7F7F7; }
+.tr-action-icon { width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; }
+.tr-action-icon.orange { background: #FFF0E6; }
+.tr-action-icon.blue   { background: #EEF3FF; }
+.tr-action-icon.green  { background: #E8F9EF; }
+.tr-action-icon svg { width: 18px; height: 18px; stroke-width: 2; }
+.tr-action-icon.orange svg { stroke: #FF7A00; }
+.tr-action-icon.blue   svg { stroke: #3B6DDB; }
+.tr-action-icon.green  svg { stroke: #12994A; }
+.tr-action-label { font-size: 11px; font-weight: 600; color: #555; text-align: center; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tr-page">
+
+  <header class="tr-header">
+    <a href="{% url 'home' %}" class="tr-back-btn" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </a>
+    <div class="tr-header-text">
+      <div class="tr-title">Transport</div>
+      <div class="tr-subtitle">Manage routes, buses and student allocation</div>
+    </div>
+    <a href="{% url 'transport_routes' %}" class="tr-fab" aria-label="Add route">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+    </a>
+  </header>
+
+  <div class="tr-search-row">
+    <label class="tr-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input id="trSearch" type="search" placeholder="Search routes or buses..." autocomplete="off">
+    </label>
+    <button class="tr-filter-btn" aria-label="Filter">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 6h16M7 12h10M10 18h4"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="tr-stats">
+    <div class="tr-stat">
+      <div class="tr-stat-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 5v3h-7V8z"/>
+          <circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="tr-stat-num">{{ total_buses|default:"8" }}</div>
+        <div class="tr-stat-label">Buses</div>
+      </div>
+    </div>
+    <div class="tr-stat">
+      <div class="tr-stat-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+      </div>
+      <div>
+        <div class="tr-stat-num">{{ total_routes|default:"6" }}</div>
+        <div class="tr-stat-label">Routes</div>
+      </div>
+    </div>
+    <div class="tr-stat">
+      <div class="tr-stat-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="tr-stat-num">{{ transport_students|default:"186" }}</div>
+        <div class="tr-stat-label">Students</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick actions -->
+  <div class="tr-actions">
+    <a href="{% url 'transport_routes' %}" class="tr-action-btn">
+      <div class="tr-action-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+      </div>
+      <span class="tr-action-label">Manage Routes</span>
+    </a>
+    <a href="{% url 'transport_allocate' %}" class="tr-action-btn">
+      <div class="tr-action-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <span class="tr-action-label">Allocate Students</span>
+    </a>
+    <button class="tr-action-btn">
+      <div class="tr-action-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+        </svg>
+      </div>
+      <span class="tr-action-label">Live Tracking</span>
+    </button>
+  </div>
+
+  <div class="tr-section">Active Routes</div>
+
+  <div class="tr-list">
+    {% for route in routes %}
+    <a href="#" class="tr-card tr-item">
+      <div class="tr-card-top">
+        <div class="tr-bus-icon orange">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 5v3h-7V8z"/>
+            <circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+          </svg>
+        </div>
+        <div class="tr-card-info">
+          <div class="tr-card-title">{{ route.name }}</div>
+          <div class="tr-card-meta">{{ route.driver }} · Bus {{ route.bus_no }}</div>
+        </div>
+        <span class="tr-pill running">Running</span>
+      </div>
+      <div class="tr-card-footer">
+        <div class="tr-footer-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          </svg>
+          {{ route.students }} students
+        </div>
+        <div class="tr-footer-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          {{ route.departure_time|default:"7:30 AM" }}
+        </div>
+        <div class="tr-footer-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          {{ route.distance|default:"12 km" }}
+        </div>
+      </div>
+    </a>
+    {% empty %}
+    <a href="#" class="tr-card tr-item">
+      <div class="tr-card-top">
+        <div class="tr-bus-icon orange">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 5v3h-7V8z"/>
+            <circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+          </svg>
+        </div>
+        <div class="tr-card-info">
+          <div class="tr-card-title">Route A — North Zone</div>
+          <div class="tr-card-meta">Ramesh Kumar · Bus KA-09-1234</div>
+        </div>
+        <span class="tr-pill running">Running</span>
+      </div>
+      <div class="tr-card-footer">
+        <div class="tr-footer-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          </svg>
+          32 students
+        </div>
+        <div class="tr-footer-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          7:30 AM
+        </div>
+        <div class="tr-footer-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          14 km
+        </div>
+      </div>
+    </a>
+    <a href="#" class="tr-card tr-item">
+      <div class="tr-card-top">
+        <div class="tr-bus-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 5v3h-7V8z"/>
+            <circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+          </svg>
+        </div>
+        <div class="tr-card-info">
+          <div class="tr-card-title">Route B — South Zone</div>
+          <div class="tr-card-meta">Suresh Nair · Bus KA-09-5678</div>
+        </div>
+        <span class="tr-pill delayed">Delayed</span>
+      </div>
+      <div class="tr-card-footer">
+        <div class="tr-footer-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          </svg>
+          28 students
+        </div>
+        <div class="tr-footer-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          7:45 AM
+        </div>
+        <div class="tr-footer-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          11 km
+        </div>
+      </div>
+    </a>
+    <a href="#" class="tr-card tr-item">
+      <div class="tr-card-top">
+        <div class="tr-bus-icon green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 5v3h-7V8z"/>
+            <circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+          </svg>
+        </div>
+        <div class="tr-card-info">
+          <div class="tr-card-title">Route C — East Zone</div>
+          <div class="tr-card-meta">Arun Pillai · Bus KA-09-9012</div>
+        </div>
+        <span class="tr-pill parked">Parked</span>
+      </div>
+      <div class="tr-card-footer">
+        <div class="tr-footer-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          </svg>
+          24 students
+        </div>
+        <div class="tr-footer-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          8:00 AM
+        </div>
+        <div class="tr-footer-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          9 km
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+</div>
+
+<script>
+  document.getElementById('trSearch')?.addEventListener('input', e => {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.tr-item').forEach(r => {
+      r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+</script>
+{% endblock %}

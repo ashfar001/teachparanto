@@ -1,0 +1,289 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<title>Aldra — Messages</title>
+<style>
+.msg-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.msg-header { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+.msg-back-btn {
+  width: 40px; height: 40px; border-radius: 14px;
+  background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; margin-top: 2px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.msg-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.msg-header-text { flex: 1; min-width: 0; }
+.msg-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; line-height: 1.1; }
+.msg-subtitle { font-size: 13px; color: #7A7A7A; font-weight: 450; line-height: 1.45; margin-top: 4px; max-width: 240px; }
+.msg-fab {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00);
+  border: none; color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 20px rgba(255,93,0,.28);
+  cursor: pointer; flex-shrink: 0; text-decoration: none;
+}
+.msg-fab svg { width: 20px; height: 20px; stroke-width: 2.5; }
+
+.msg-search-row { display: flex; align-items: center; gap: 10px; padding: 18px 20px 0; }
+.msg-search {
+  flex: 1; display: flex; align-items: center; gap: 10px;
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 12px 16px; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.msg-search svg { width: 17px; height: 17px; stroke: #9A9A9A; stroke-width: 2; flex-shrink: 0; }
+.msg-search input { flex: 1; border: none; outline: none; background: transparent; font-family: inherit; font-size: 14px; color: #333; }
+.msg-search input::placeholder { color: #AAAAAA; }
+.msg-filter-btn {
+  width: 48px; height: 48px; border-radius: 16px; background: #FFF;
+  border: 1px solid #EAEAEA; display: inline-flex; align-items: center;
+  justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,.05); cursor: pointer; color: #333; flex-shrink: 0;
+}
+.msg-filter-btn svg { width: 18px; height: 18px; stroke-width: 2; }
+
+.msg-chips { display: flex; gap: 8px; padding: 14px 20px 0; overflow-x: auto; scrollbar-width: none; }
+.msg-chips::-webkit-scrollbar { display: none; }
+.msg-chip {
+  flex-shrink: 0; padding: 6px 14px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; border: 1px solid #EAEAEA;
+  background: #FFF; color: #555; cursor: pointer; white-space: nowrap; transition: all .15s;
+}
+.msg-chip.active { background: #1A1A1A; color: #FFF; border-color: #1A1A1A; }
+
+.msg-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 14px 20px 0; }
+.msg-stat {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 14px 12px; display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.msg-stat-icon { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.msg-stat-icon.orange { background: #FFF0E6; color: #FF7A00; }
+.msg-stat-icon.blue   { background: #EEF3FF; color: #3B6DDB; }
+.msg-stat-icon.green  { background: #E8F9EF; color: #12994A; }
+.msg-stat-icon svg { width: 15px; height: 15px; stroke-width: 2; }
+.msg-stat-num { font-size: 16px; font-weight: 800; color: #1A1A1A; line-height: 1; letter-spacing: -.3px; }
+.msg-stat-label { font-size: 10px; color: #7A7A7A; font-weight: 500; margin-top: 2px; line-height: 1; }
+
+.msg-list-card {
+  margin: 14px 20px 0; background: #FFF;
+  border: 1px solid #EAEAEA; border-radius: 22px;
+  overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.msg-row {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+  text-decoration: none; color: inherit; border-bottom: 1px solid #F5F5F5; transition: background .12s;
+  position: relative;
+}
+.msg-row:last-child { border-bottom: none; }
+.msg-row:active { background: #FAFAFA; }
+.msg-row.unread { background: #FFFBF7; }
+
+.msg-av {
+  width: 48px; height: 48px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; flex-shrink: 0; letter-spacing: .3px; position: relative;
+}
+.msg-row:nth-child(5n+1) .msg-av { background: #FFE8D6; color: #D95B00; }
+.msg-row:nth-child(5n+2) .msg-av { background: #E8E3FF; color: #5C3DC9; }
+.msg-row:nth-child(5n+3) .msg-av { background: #D6EFFF; color: #1869C4; }
+.msg-row:nth-child(5n+4) .msg-av { background: #E8F9EF; color: #12994A; }
+.msg-row:nth-child(5n+0) .msg-av { background: #FFE0E0; color: #CC2B2B; }
+
+.msg-av-dot {
+  position: absolute; bottom: 1px; right: 1px;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: #22C55E; border: 2px solid #FFF;
+}
+
+.msg-row-info { flex: 1; min-width: 0; }
+.msg-row-name { font-size: 14px; font-weight: 700; color: #1A1A1A; line-height: 1.2; }
+.msg-row.unread .msg-row-name { font-weight: 800; }
+.msg-row-preview { font-size: 12.5px; color: #7A7A7A; margin-top: 3px; font-weight: 450; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+.msg-row.unread .msg-row-preview { color: #555; font-weight: 500; }
+
+.msg-row-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+.msg-time { font-size: 10.5px; color: #AAAAAA; font-weight: 500; }
+.msg-badge {
+  min-width: 20px; height: 20px; border-radius: 999px;
+  background: #FF7A00; color: #FFF;
+  font-size: 10px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; padding: 0 6px;
+}
+
+.msg-empty { padding: 48px 20px; text-align: center; color: #9A9A9A; }
+.msg-empty-title { font-size: 15px; font-weight: 700; color: #333; margin-bottom: 6px; }
+.msg-empty-sub { font-size: 13px; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="msg-page">
+
+  <header class="msg-header">
+    <a href="{% url 'home' %}" class="msg-back-btn" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </a>
+    <div class="msg-header-text">
+      <div class="msg-title">Messages</div>
+      <div class="msg-subtitle">Chat with teachers, parents and staff</div>
+    </div>
+    <a href="{% url 'broadcast' %}" class="msg-fab" aria-label="New message">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+    </a>
+  </header>
+
+  <div class="msg-search-row">
+    <label class="msg-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input id="msgSearch" type="search" placeholder="Search conversations..." autocomplete="off">
+    </label>
+    <button class="msg-filter-btn" aria-label="Filter">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 6h16M7 12h10M10 18h4"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="msg-chips">
+    <div class="msg-chip active">All</div>
+    <div class="msg-chip">Unread</div>
+    <div class="msg-chip">Parents</div>
+    <div class="msg-chip">Teachers</div>
+    <div class="msg-chip">Groups</div>
+  </div>
+
+  <div class="msg-stats">
+    <div class="msg-stat">
+      <div class="msg-stat-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="msg-stat-num">{{ threads|length|default:"24" }}</div>
+        <div class="msg-stat-label">Total</div>
+      </div>
+    </div>
+    <div class="msg-stat">
+      <div class="msg-stat-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <div>
+        <div class="msg-stat-num">{{ unread_count|default:"5" }}</div>
+        <div class="msg-stat-label">Unread</div>
+      </div>
+    </div>
+    <div class="msg-stat">
+      <div class="msg-stat-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <div>
+        <div class="msg-stat-num">{{ groups|length|default:"6" }}</div>
+        <div class="msg-stat-label">Groups</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="msg-list-card" id="msgList">
+    {% for thread in threads %}
+    <a href="{% url 'chat' thread.id %}" class="msg-row {% if thread.unread %}unread{% endif %} msg-item">
+      <div class="msg-av">
+        {{ thread.title|slice:":2"|upper }}
+        {% if thread.online %}<div class="msg-av-dot"></div>{% endif %}
+      </div>
+      <div class="msg-row-info">
+        <div class="msg-row-name">{{ thread.title }}</div>
+        <div class="msg-row-preview">{{ thread.last_message|default:"Tap to open chat" }}</div>
+      </div>
+      <div class="msg-row-right">
+        <div class="msg-time">{{ thread.updated_at|timesince|truncatechars:8 }}</div>
+        {% if thread.unread_count %}<div class="msg-badge">{{ thread.unread_count }}</div>{% endif %}
+      </div>
+    </a>
+    {% empty %}
+    <a href="#" class="msg-row unread msg-item">
+      <div class="msg-av">AD<div class="msg-av-dot"></div></div>
+      <div class="msg-row-info">
+        <div class="msg-row-name">Admin Office</div>
+        <div class="msg-row-preview">Fee receipt for May has been shared</div>
+      </div>
+      <div class="msg-row-right"><div class="msg-time">2m ago</div><div class="msg-badge">3</div></div>
+    </a>
+    <a href="#" class="msg-row unread msg-item">
+      <div class="msg-av">PT</div>
+      <div class="msg-row-info">
+        <div class="msg-row-name">Parent-Teacher Group</div>
+        <div class="msg-row-preview">Mr. Sharma: Meeting scheduled for tomorrow</div>
+      </div>
+      <div class="msg-row-right"><div class="msg-time">15m</div><div class="msg-badge">1</div></div>
+    </a>
+    <a href="#" class="msg-row msg-item">
+      <div class="msg-av">RA</div>
+      <div class="msg-row-info">
+        <div class="msg-row-name">Rajan Mehta (Parent)</div>
+        <div class="msg-row-preview">Thank you for the update on Arjun's progress</div>
+      </div>
+      <div class="msg-row-right"><div class="msg-time">1h</div></div>
+    </a>
+    <a href="#" class="msg-row msg-item">
+      <div class="msg-av">SC</div>
+      <div class="msg-row-info">
+        <div class="msg-row-name">Science Department</div>
+        <div class="msg-row-preview">Lab materials order has been placed</div>
+      </div>
+      <div class="msg-row-right"><div class="msg-time">3h</div></div>
+    </a>
+    <a href="#" class="msg-row msg-item">
+      <div class="msg-av">8A</div>
+      <div class="msg-row-info">
+        <div class="msg-row-name">Class 8-A Group</div>
+        <div class="msg-row-preview">Homework reminder sent to all students</div>
+      </div>
+      <div class="msg-row-right"><div class="msg-time">Yesterday</div></div>
+    </a>
+    {% endfor %}
+  </div>
+
+</div>
+
+<script>
+  document.getElementById('msgSearch')?.addEventListener('input', e => {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.msg-item').forEach(r => {
+      r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+  document.querySelectorAll('.msg-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.msg-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<title>Aldra — Materials</title>
+<style>
+.mt-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.mt-header { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+.mt-back-btn {
+  width: 40px; height: 40px; border-radius: 14px; background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; margin-top: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.mt-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.mt-header-text { flex: 1; }
+.mt-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; line-height: 1.1; }
+.mt-subtitle { font-size: 13px; color: #7A7A7A; margin-top: 4px; }
+
+.mt-search-wrap { padding: 14px 20px 0; position: relative; }
+.mt-search {
+  width: 100%; box-sizing: border-box; padding: 12px 16px 12px 42px;
+  border: 1px solid #EAEAEA; border-radius: 16px; font-family: inherit;
+  font-size: 13px; background: #FFF; outline: none; color: #1A1A1A;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.mt-search:focus { border-color: #FF7A00; }
+.mt-search-icon { position: absolute; left: 34px; top: 50%; transform: translateY(-50%); color: #AAAAAA; }
+.mt-search-icon svg { width: 16px; height: 16px; stroke-width: 2; }
+
+.mt-chips { display: flex; gap: 8px; padding: 12px 20px 0; overflow-x: auto; scrollbar-width: none; }
+.mt-chips::-webkit-scrollbar { display: none; }
+.mt-chip {
+  flex-shrink: 0; padding: 6px 14px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; border: 1px solid #EAEAEA;
+  background: #FFF; color: #555; cursor: pointer; transition: all .15s;
+}
+.mt-chip.active { background: #1A1A1A; color: #FFF; border-color: #1A1A1A; }
+
+.mt-upload {
+  margin: 14px 20px 0; border: 2px dashed #EAEAEA; border-radius: 20px;
+  padding: 24px 20px; display: flex; flex-direction: column; align-items: center;
+  gap: 8px; cursor: pointer; background: #FFF; transition: border-color .15s;
+}
+.mt-upload:hover { border-color: #FF7A00; }
+.mt-upload-icon { width: 44px; height: 44px; border-radius: 14px; background: #FFF0E6; display: flex; align-items: center; justify-content: center; }
+.mt-upload-icon svg { width: 20px; height: 20px; stroke: #FF7A00; stroke-width: 2; }
+.mt-upload-label { font-size: 13px; font-weight: 700; color: #1A1A1A; }
+.mt-upload-sub { font-size: 11.5px; color: #AAAAAA; }
+
+.mt-section { padding: 18px 20px 8px; font-size: 11px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; }
+
+.mt-list-card {
+  margin: 0 20px; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 22px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.mt-item { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-bottom: 1px solid #F5F5F5; }
+.mt-item:last-child { border-bottom: none; }
+
+.mt-file-icon {
+  width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 800; letter-spacing: .3px;
+}
+.mt-file-icon.pdf    { background: #FFE4E4; color: #CC2B2B; }
+.mt-file-icon.ppt    { background: #FFF0E6; color: #FF7A00; }
+.mt-file-icon.doc    { background: #EEF3FF; color: #3B6DDB; }
+.mt-file-icon.img    { background: #E8F9EF; color: #12994A; }
+.mt-file-icon.video  { background: #F1EDFF; color: #6B3BE8; }
+
+.mt-info { flex: 1; min-width: 0; }
+.mt-name { font-size: 13px; font-weight: 600; color: #1A1A1A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt-meta { font-size: 11px; color: #AAAAAA; margin-top: 2px; }
+.mt-action-btn {
+  width: 34px; height: 34px; border-radius: 10px; border: 1px solid #EAEAEA;
+  background: #FAFAFA; display: flex; align-items: center; justify-content: center;
+  color: #555; flex-shrink: 0; cursor: pointer;
+}
+.mt-action-btn svg { width: 14px; height: 14px; stroke-width: 2.2; }
+
+.mt-fab {
+  position: fixed; bottom: 90px; right: 20px;
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00);
+  border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(255,122,0,.45); z-index: 10;
+}
+.mt-fab svg { width: 22px; height: 22px; stroke: #FFF; stroke-width: 2.5; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mt-page">
+
+  <header class="mt-header">
+    <a href="{% url 'teacher_dashboard' %}" class="mt-back-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div class="mt-header-text">
+      <div class="mt-title">Materials</div>
+      <div class="mt-subtitle">Notes, slides, worksheets and resources</div>
+    </div>
+  </header>
+
+  <div class="mt-search-wrap">
+    <div class="mt-search-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </div>
+    <input class="mt-search" id="mt-search" placeholder="Search materials…" type="text">
+  </div>
+
+  <div class="mt-chips">
+    <div class="mt-chip active">All</div>
+    <div class="mt-chip">PDF</div>
+    <div class="mt-chip">Slides</div>
+    <div class="mt-chip">Video</div>
+    <div class="mt-chip">Worksheets</div>
+  </div>
+
+  <div class="mt-upload">
+    <div class="mt-upload-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    </div>
+    <div class="mt-upload-label">Upload material</div>
+    <div class="mt-upload-sub">PDF, PPT, DOC, Images · Max 10MB</div>
+  </div>
+
+  <div class="mt-section">Recent Uploads</div>
+
+  <div class="mt-list-card" id="mt-list">
+    {% for mat in materials %}
+    <div class="mt-item">
+      <div class="mt-file-icon {{ mat.file_type|lower }}">{{ mat.file_type|upper }}</div>
+      <div class="mt-info">
+        <div class="mt-name">{{ mat.title }}</div>
+        <div class="mt-meta">{{ mat.class_name }} · {{ mat.uploaded_at|date:"M j" }} · {{ mat.size }}</div>
+      </div>
+      <a href="{{ mat.file.url }}" class="mt-action-btn" download>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </a>
+    </div>
+    {% empty %}
+    <div class="mt-item">
+      <div class="mt-file-icon pdf">PDF</div>
+      <div class="mt-info">
+        <div class="mt-name">Chapter 7 — Quadratic Equations Notes</div>
+        <div class="mt-meta">Class 8-A · May 1 · 2.4 MB</div>
+      </div>
+      <div class="mt-action-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </div>
+    </div>
+    <div class="mt-item">
+      <div class="mt-file-icon ppt">PPT</div>
+      <div class="mt-info">
+        <div class="mt-name">Science — Light and Optics Slides</div>
+        <div class="mt-meta">Class 9-A · Apr 28 · 5.1 MB</div>
+      </div>
+      <div class="mt-action-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </div>
+    </div>
+    <div class="mt-item">
+      <div class="mt-file-icon doc">DOC</div>
+      <div class="mt-info">
+        <div class="mt-name">Practice Worksheet — Fractions</div>
+        <div class="mt-meta">Class 7-B · Apr 25 · 680 KB</div>
+      </div>
+      <div class="mt-action-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+
+<button class="mt-fab" title="Upload">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+
+<script>
+  document.querySelectorAll('.mt-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.mt-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+  document.getElementById('mt-search').addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('.mt-item').forEach(item => {
+      item.style.display = item.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+</script>
+{% endblock %}

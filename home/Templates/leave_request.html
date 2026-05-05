@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<title>Aldra — Leave Request</title>
+<style>
+.lr-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.lr-header { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+.lr-back-btn {
+  width: 40px; height: 40px; border-radius: 14px; background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; margin-top: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.lr-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.lr-header-text { flex: 1; }
+.lr-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; line-height: 1.1; }
+.lr-subtitle { font-size: 13px; color: #7A7A7A; margin-top: 4px; }
+
+.lr-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 16px 20px 0; }
+.lr-stat {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 14px 12px; box-shadow: 0 1px 4px rgba(0,0,0,.05); text-align: center;
+}
+.lr-stat-num { font-size: 18px; font-weight: 800; color: #1A1A1A; }
+.lr-stat-label { font-size: 10px; color: #7A7A7A; font-weight: 500; margin-top: 3px; }
+
+.lr-form-card {
+  margin: 14px 20px 0; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 22px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.lr-form-title { font-size: 13px; font-weight: 700; color: #1A1A1A; margin-bottom: 14px; }
+.lr-field { margin-bottom: 10px; }
+.lr-label { font-size: 11px; font-weight: 600; color: #888; margin-bottom: 6px; display: block; letter-spacing: .2px; }
+.lr-input, .lr-select, .lr-textarea {
+  width: 100%; box-sizing: border-box; padding: 11px 14px;
+  border: 1px solid #EAEAEA; border-radius: 12px; font-family: inherit;
+  font-size: 13px; color: #1A1A1A; background: #FAFAFA; outline: none;
+}
+.lr-input:focus, .lr-select:focus, .lr-textarea:focus { border-color: #FF7A00; background: #FFF; }
+.lr-textarea { resize: none; height: 80px; line-height: 1.5; }
+.lr-date-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lr-submit-btn {
+  width: 100%; padding: 14px; border-radius: 14px;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00); color: #FFF;
+  font-size: 14px; font-weight: 700; border: none; font-family: inherit;
+  cursor: pointer; box-shadow: 0 4px 14px rgba(255,122,0,.35); margin-top: 4px;
+}
+
+.lr-section { padding: 18px 20px 8px; font-size: 11px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; }
+
+.lr-list-card {
+  margin: 0 20px; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 22px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.lr-card { padding: 14px 16px; border-bottom: 1px solid #F5F5F5; }
+.lr-card:last-child { border-bottom: none; }
+.lr-card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.lr-card-dates { font-size: 13px; font-weight: 700; color: #1A1A1A; }
+.lr-pill { font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+.lr-pill.pending  { background: #FFF0E6; color: #FF7A00; }
+.lr-pill.approved { background: #E8F9EF; color: #12994A; }
+.lr-pill.rejected { background: #FFE4E4; color: #CC2B2B; }
+.lr-card-meta { font-size: 11.5px; color: #7A7A7A; margin-top: 4px; }
+.lr-card-reason { font-size: 12.5px; color: #555; margin-top: 8px; font-style: italic; background: #F7F7F7; padding: 10px 12px; border-radius: 10px; line-height: 1.5; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="lr-page">
+
+  <header class="lr-header">
+    <a href="{% url 'teacher_dashboard' %}" class="lr-back-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div class="lr-header-text">
+      <div class="lr-title">Leave Request</div>
+      <div class="lr-subtitle">Apply for leave and track status</div>
+    </div>
+  </header>
+
+  <div class="lr-stats">
+    <div class="lr-stat">
+      <div class="lr-stat-num">{{ total_leaves|default:"12" }}</div>
+      <div class="lr-stat-label">Total Allowed</div>
+    </div>
+    <div class="lr-stat">
+      <div class="lr-stat-num">{{ used_leaves|default:"5" }}</div>
+      <div class="lr-stat-label">Used</div>
+    </div>
+    <div class="lr-stat">
+      <div class="lr-stat-num">{{ remaining_leaves|default:"7" }}</div>
+      <div class="lr-stat-label">Remaining</div>
+    </div>
+  </div>
+
+  <div class="lr-form-card">
+    <div class="lr-form-title">Apply for leave</div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="lr-field">
+        <label class="lr-label">Leave Type</label>
+        <select class="lr-select" name="leave_type">
+          <option value="casual">Casual Leave</option>
+          <option value="sick">Sick Leave</option>
+          <option value="emergency">Emergency Leave</option>
+          <option value="maternity">Maternity / Paternity</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="lr-date-row">
+        <div class="lr-field">
+          <label class="lr-label">From Date</label>
+          <input class="lr-input" type="date" name="from_date">
+        </div>
+        <div class="lr-field">
+          <label class="lr-label">To Date</label>
+          <input class="lr-input" type="date" name="to_date">
+        </div>
+      </div>
+      <div class="lr-field">
+        <label class="lr-label">Reason</label>
+        <textarea class="lr-textarea" name="reason" placeholder="Briefly explain the reason for leave…"></textarea>
+      </div>
+      <button type="submit" class="lr-submit-btn">Submit Request</button>
+    </form>
+  </div>
+
+  <div class="lr-section">My Leave History</div>
+
+  <div class="lr-list-card">
+    {% for leave in leaves %}
+    <div class="lr-card">
+      <div class="lr-card-top">
+        <div class="lr-card-dates">{{ leave.from_date|date:"M j" }} – {{ leave.to_date|date:"M j, Y" }}</div>
+        <span class="lr-pill {{ leave.status }}">{{ leave.get_status_display }}</span>
+      </div>
+      <div class="lr-card-meta">{{ leave.leave_type }} · {{ leave.days }} days</div>
+      <div class="lr-card-reason">"{{ leave.reason }}"</div>
+    </div>
+    {% empty %}
+    <div class="lr-card">
+      <div class="lr-card-top">
+        <div class="lr-card-dates">May 8 – May 10, 2025</div>
+        <span class="lr-pill pending">Pending</span>
+      </div>
+      <div class="lr-card-meta">Casual Leave · 3 days</div>
+      <div class="lr-card-reason">"Family function out of town. Will arrange for substitute teacher."</div>
+    </div>
+    <div class="lr-card">
+      <div class="lr-card-top">
+        <div class="lr-card-dates">Apr 14 – Apr 14, 2025</div>
+        <span class="lr-pill approved">Approved</span>
+      </div>
+      <div class="lr-card-meta">Sick Leave · 1 day</div>
+      <div class="lr-card-reason">"High fever, doctor's rest advised."</div>
+    </div>
+    <div class="lr-card">
+      <div class="lr-card-top">
+        <div class="lr-card-dates">Mar 22 – Mar 23, 2025</div>
+        <span class="lr-pill rejected">Rejected</span>
+      </div>
+      <div class="lr-card-meta">Casual Leave · 2 days</div>
+      <div class="lr-card-reason">"Personal work."</div>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aldra — Super Admin Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #0f1117; color: #f1f5f9; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .login-card { background: #1a1d27; border: 1px solid #2d3148; border-radius: 20px; padding: 48px 40px; width: 100%; max-width: 420px; }
+    .brand { text-align: center; margin-bottom: 36px; }
+    .brand-name { font-size: 2rem; font-weight: 800; color: #f1f5f9; }
+    .brand-sub { font-size: .75rem; color: #6366f1; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; margin-top: 4px; }
+    label { display: block; font-size: .78rem; font-weight: 600; color: #8b90a8; margin-bottom: 6px; }
+    input { width: 100%; background: #0f1117; border: 1px solid #2d3148; border-radius: 10px; padding: 12px 14px; color: #f1f5f9; font-size: .9rem; font-family: inherit; margin-bottom: 16px; }
+    input:focus { outline: none; border-color: #6366f1; }
+    .btn { width: 100%; padding: 13px; background: #6366f1; color: #fff; border: none; border-radius: 10px; font-size: .95rem; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .btn:hover { background: #4f46e5; }
+    .error { background: #7f1d1d20; color: #f87171; border: 1px solid #ef444433; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: .875rem; }
+    .hint { text-align: center; margin-top: 20px; font-size: .78rem; color: #4b5563; }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="brand">
+      <div class="brand-name">Aldra</div>
+      <div class="brand-sub">Super Admin</div>
+    </div>
+    {% if error %}
+    <div class="error">{{ error }}</div>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <label>Username</label>
+      <input type="text" name="username" autofocus autocomplete="username" placeholder="admin">
+      <label>Password</label>
+      <input type="password" name="password" autocomplete="current-password" placeholder="••••••••">
+      <button type="submit" class="btn">Sign In</button>
+    </form>
+    <div class="hint">This panel is restricted to Aldra platform administrators.</div>
+  </div>
+</body>
+</html>

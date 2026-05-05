@@ -11,6 +11,10 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -25,7 +29,15 @@ SECRET_KEY = 'django-insecure-8zp&!2*u7$hm=dvbn#l(x8js+#yrc(z)410)w#*z9y-crtn@hj
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['127.0.0.1','192.168.31.250']
+ALLOWED_HOSTS = ['127.0.0.1', '192.168.31.250', '*']
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://*.ngrok-free.app',
+    'https://*.ngrok.io',
+    'https://*.ngrok-free.dev',
+    'http://127.0.0.1:8000',
+    'http://localhost:8000',
+]
 
 
 # Application definition
@@ -37,8 +49,21 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'channels',
+    'django_apscheduler',
     'home',
 ]
+
+# ── Django Channels (WebSocket) ───────────────────────────────────────
+ASGI_APPLICATION = 'teachparanto.asgi.application'
+
+# In-memory channel layer (no Redis needed for dev)
+# For production: pip install channels-redis and use RedisChannelLayer
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels.layers.InMemoryChannelLayer',
+    }
+}
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -49,6 +74,7 @@ MIDDLEWARE = [
     'home.middleware.LoginRequiredMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'home.middleware.SecurityHeadersMiddleware',
 ]
 
 ROOT_URLCONF = 'teachparanto.urls'
@@ -63,6 +89,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'home.context_processors.school_context',
             ],
         },
     },
@@ -80,6 +107,37 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+
+# ── MongoDB Atlas (via MongoEngine) ──────────────────────────────────
+# SQLite handles Django admin/sessions. MongoDB handles all app data.
+MONGODB_URI = os.getenv('MONGODB_URI', 'mongodb://localhost:27017')
+MONGODB_NAME = os.getenv('MONGODB_NAME', 'aldra')
+
+MONGO_AVAILABLE = False
+try:
+    import mongoengine
+    import certifi
+
+    try:
+        mongoengine.disconnect_all()
+    except Exception:
+        pass
+
+    try:
+        mongoengine.connect(
+            db=MONGODB_NAME,
+            host=MONGODB_URI,
+            alias='default',
+            tlsCAFile=certifi.where(),
+            serverSelectionTimeoutMS=5000,
+        )
+        MONGO_AVAILABLE = True
+    except Exception as e:
+        import warnings
+        warnings.warn(f"MongoDB connection failed: {e}. Multi-tenant login will be unavailable.")
+except ImportError as e:
+    import warnings
+    warnings.warn(f"MongoEngine not installed: {e}. Multi-tenant login will be unavailable.")
 
 
 # Password validation
@@ -124,3 +182,83 @@ MEDIA_URL = '/media/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+# ═══════════════════════════════════════════════════════════════════════
+#  SECURITY HARDENING
+# ═══════════════════════════════════════════════════════════════════════
+
+# Session security
+SESSION_COOKIE_HTTPONLY = True       # Prevent JS access to session cookie
+SESSION_COOKIE_SAMESITE = 'Lax'     # CSRF protection
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+SESSION_COOKIE_AGE = 86400          # 24 hours
+
+# CSRF protection
+CSRF_COOKIE_HTTPONLY = True
+CSRF_COOKIE_SAMESITE = 'Lax'
+
+# Security headers
+X_FRAME_OPTIONS = 'DENY'                       # Prevent clickjacking
+SECURE_CONTENT_TYPE_NOSNIFF = True              # Prevent MIME sniffing
+SECURE_BROWSER_XSS_FILTER = True                # XSS protection header
+
+# File upload limits
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024  # 10MB max upload
+FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024  # 10MB max file
+
+# Production-only settings (uncomment when deploying with HTTPS)
+# SECURE_SSL_REDIRECT = True
+# SESSION_COOKIE_SECURE = True
+# CSRF_COOKIE_SECURE = True
+# SECURE_HSTS_SECONDS = 31536000
+# SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+
+# ═══════════════════════════════════════════════════════════════════════
+#  LOGGING (Audit trail + Security events)
+# ═══════════════════════════════════════════════════════════════════════
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '[{asctime}] {levelname} {name} {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'verbose',
+        },
+        'audit_file': {
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'logs' / 'audit.log',
+            'formatter': 'verbose',
+        },
+        'security_file': {
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'logs' / 'security.log',
+            'formatter': 'verbose',
+        },
+    },
+    'loggers': {
+        'aldra.audit': {
+            'handlers': ['console', 'audit_file'],
+            'level': 'INFO',
+            'propagate': False,
+        },
+        'aldra.security': {
+            'handlers': ['console', 'security_file'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
+        'django.security': {
+            'handlers': ['console', 'security_file'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
+    },
+}
+

@@ -1,0 +1,14 @@
+.env
+.DS_Store
+__pycache__/
+*.py[cod]
+node_modules/
+logs/
+.agent/
+uploads/
+reports_debug.html
+reports_output.html
+test_chart*.js
+test_eval.js
+test_puppeteer.js
+test_render.py

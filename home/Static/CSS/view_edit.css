@@ -1,0 +1,790 @@
+/* ═══════════════════════════════════════════════════════
+   ALDRA — VIEW & EDIT PAGES
+   Unified stylesheet matching the dashboard design system
+   Light theme · Inter · Rounded cards · Orange accent
+═══════════════════════════════════════════════════════ */
+
+/* ── Page header row ── */
+.ve-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 22px;
+  gap: 16px;
+  flex-wrap: wrap;
+  animation: cardSlide .45s var(--ease) both;
+}
+
+.ve-header-info h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -.5px;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.ve-header-info p {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  margin: 4px 0 0;
+  font-weight: 400;
+}
+
+.ve-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+
+/* ── Buttons ── */
+.ve-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 20px;
+  border-radius: 99px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  border: none;
+  transition: all .18s;
+}
+
+.ve-btn-primary {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 3px 12px var(--primary-shadow);
+}
+
+.ve-btn-primary:hover {
+  background: var(--primary-hover);
+  box-shadow: 0 5px 18px var(--primary-shadow);
+}
+
+.ve-btn-secondary {
+  background: var(--surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.ve-btn-secondary:hover {
+  background: var(--bg);
+  color: var(--text-primary);
+  border-color: #D5D7DA;
+}
+
+.ve-btn-danger {
+  background: var(--red-light);
+  color: var(--red);
+  border: 1px solid transparent;
+}
+
+.ve-btn-danger:hover {
+  background: #FEE2E2;
+}
+
+.ve-btn svg {
+  flex-shrink: 0;
+}
+
+
+/* ── Shared panel/card base ── */
+.ve-panel {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 24px;
+  position: relative;
+}
+
+
+/* ══════════════════════════════════════
+   VIEW PAGE — 2-column detail layout
+══════════════════════════════════════ */
+.ve-detail-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 18px;
+  align-items: start;
+  animation: cardSlide .5s var(--ease) both;
+  animation-delay: 60ms;
+}
+
+/* Profile card (left) */
+.ve-profile-card {
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-sm);
+  padding: 28px 22px;
+  text-align: center;
+}
+
+.ve-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: 700;
+  margin: 0 auto 16px;
+  box-shadow: 0 4px 16px var(--primary-shadow);
+}
+
+.ve-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-lg);
+  object-fit: cover;
+}
+
+.ve-profile-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 4px;
+  letter-spacing: -.3px;
+}
+
+.ve-profile-meta {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin: 3px 0;
+  font-weight: 400;
+}
+
+.ve-profile-meta a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.ve-profile-meta a:hover {
+  text-decoration: underline;
+}
+
+/* Status pill */
+.ve-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 14px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+.ve-status-active {
+  background: var(--green-light);
+  color: var(--green);
+}
+
+.ve-status-inactive {
+  background: var(--bg);
+  color: var(--text-muted);
+}
+
+/* Info card (right) */
+.ve-info-card {
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-sm);
+  padding: 24px;
+}
+
+.ve-info-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.ve-info-list {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 10px 18px;
+}
+
+.ve-info-list dt {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: .2px;
+}
+
+.ve-info-list dd {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.ve-info-list dd a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.ve-info-list dd a:hover {
+  text-decoration: underline;
+}
+
+
+/* ══════════════════════════════════════
+   ACTIVITY / EXTRA SECTIONS
+══════════════════════════════════════ */
+.ve-section {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 20px;
+  margin-top: 18px;
+  animation: cardSlide .5s var(--ease) both;
+  animation-delay: 120ms;
+}
+
+.ve-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  gap: 12px;
+}
+
+.ve-section-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.ve-section-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 2px 0 0;
+}
+
+.ve-empty-state {
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+  background: var(--bg);
+  border-radius: var(--r-md);
+}
+
+.ve-empty-state svg {
+  display: block;
+  margin: 0 auto 10px;
+  opacity: .4;
+}
+
+/* Assigned class row */
+.ve-class-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--bg);
+  border-radius: var(--r-md);
+  flex-wrap: wrap;
+}
+
+.ve-class-row-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ve-class-row-meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.ve-class-row .ve-btn {
+  margin-left: auto;
+  padding: 6px 14px;
+  font-size: 12px;
+}
+
+
+/* ══════════════════════════════════════
+   STAT CARDS ROW (class view)
+══════════════════════════════════════ */
+.ve-stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 18px;
+  animation: cardSlide .5s var(--ease) both;
+  animation-delay: 60ms;
+}
+
+.ve-stat-card {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.ve-stat-card.ve-stat-highlight {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 4px 16px var(--primary-shadow);
+}
+
+.ve-stat-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  letter-spacing: .2px;
+  margin: 0 0 8px;
+}
+
+.ve-stat-highlight .ve-stat-label {
+  color: rgba(255, 255, 255, .75);
+}
+
+.ve-stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+  letter-spacing: -.8px;
+  margin: 0;
+}
+
+.ve-stat-highlight .ve-stat-value {
+  color: #fff;
+}
+
+.ve-stat-value.ve-stat-text {
+  font-size: 16px;
+  letter-spacing: -.3px;
+}
+
+
+/* ══════════════════════════════════════
+   TABLE (class view students list)
+══════════════════════════════════════ */
+.ve-table-panel {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 0;
+  overflow: hidden;
+  animation: cardSlide .5s var(--ease) both;
+  animation-delay: 120ms;
+}
+
+.ve-table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border-light);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ve-table-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ve-table-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ve-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+}
+
+.ve-search-wrap input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font);
+  font-size: 12.5px;
+  color: var(--text-primary);
+  width: 160px;
+}
+
+.ve-search-wrap input::placeholder {
+  color: var(--text-muted);
+}
+
+.ve-sort-select {
+  padding: 7px 13px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: var(--bg);
+  font-family: var(--font);
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  outline: none;
+}
+
+.ve-sort-select:focus {
+  border-color: var(--primary);
+}
+
+.ve-table-wrap {
+  overflow-x: auto;
+}
+
+.ve-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.ve-data-table thead tr {
+  background: var(--bg);
+}
+
+.ve-data-table th {
+  padding: 9px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-align: left;
+  border-bottom: 1px solid var(--border-light);
+  white-space: nowrap;
+}
+
+.ve-data-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.ve-data-table tbody tr {
+  transition: background .12s;
+}
+
+.ve-data-table tbody tr:hover {
+  background: var(--bg);
+}
+
+.ve-data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ve-td-muted {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+
+.ve-student-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ve-student-status.status-active {
+  background: var(--green-light);
+  color: var(--green);
+}
+
+.ve-student-status.status-inactive {
+  background: var(--bg);
+  color: var(--text-muted);
+}
+
+.ve-table-empty {
+  text-align: center;
+  padding: 32px !important;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+
+/* ══════════════════════════════════════
+   EDIT FORM
+══════════════════════════════════════ */
+.ve-form-panel {
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-sm);
+  padding: 28px;
+  animation: cardSlide .5s var(--ease) both;
+  animation-delay: 60ms;
+}
+
+.ve-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.ve-form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.ve-form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.ve-form-group label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: .2px;
+  margin-bottom: 7px;
+}
+
+.ve-form-group input,
+.ve-form-group select,
+.ve-form-group textarea {
+  display: block;
+  width: 100%;
+  padding: 10px 13px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  font-family: var(--font);
+  font-size: 13.5px;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.ve-form-group input:focus,
+.ve-form-group select:focus,
+.ve-form-group textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(255, 122, 0, .1);
+}
+
+.ve-form-group input::placeholder,
+.ve-form-group textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.ve-form-group textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.ve-form-group select {
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%239CA3AF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+
+.ve-helptext {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 5px;
+}
+
+.ve-errorlist {
+  list-style: none;
+  padding: 0;
+  margin: 5px 0 0;
+}
+
+.ve-errorlist li {
+  font-size: 12px;
+  color: var(--red);
+  font-weight: 500;
+}
+
+.ve-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-light);
+}
+
+
+/* ══════════════════════════════════════
+   ENTRANCE ANIMATION
+══════════════════════════════════════ */
+@keyframes cardSlide {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* ══════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════ */
+@media (max-width: 1000px) {
+  .ve-stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .ve-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ve-profile-card {
+    order: -1;
+  }
+
+  .ve-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .ve-info-list {
+    grid-template-columns: 130px 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .ve-header-info h1 {
+    font-size: 20px;
+  }
+
+  .ve-stats-row {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .ve-stat-value {
+    font-size: 22px;
+  }
+
+  .ve-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ve-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .ve-form-actions .ve-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .ve-table-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 14px 16px 10px;
+  }
+
+  .ve-table-controls {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .ve-search-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ve-search-wrap input {
+    width: 100%;
+  }
+
+  .ve-data-table {
+    min-width: 520px;
+    font-size: 12px;
+  }
+
+  .ve-data-table th {
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+
+  .ve-data-table td {
+    padding: 9px 10px;
+  }
+
+  .ve-detail-grid {
+    gap: 14px;
+  }
+
+  .ve-profile-card {
+    padding: 22px 18px;
+  }
+
+  .ve-info-card {
+    padding: 18px;
+  }
+
+  .ve-info-list {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .ve-info-list dt {
+    margin-top: 6px;
+  }
+
+  .ve-section {
+    padding: 16px;
+  }
+
+  .ve-class-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .ve-class-row .ve-btn {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .ve-stats-row {
+    grid-template-columns: 1fr;
+  }
+
+  .ve-avatar {
+    width: 72px;
+    height: 72px;
+    font-size: 24px;
+  }
+}

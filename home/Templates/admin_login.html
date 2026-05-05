@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Aldra - Admin Sign In</title>
+  <link rel="stylesheet" href="{% static 'CSS/aldra-mobile.css' %}">
+</head>
+<body>
+  <main class="aldra-auth auth-role-login">
+    <div class="auth-stepbar">
+      <a href="{% url 'role_select' %}" class="aldra-round-btn" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div class="step-dots">
+        <span class="step-dot past"></span>
+        <span class="step-dot active"></span>
+        <span class="step-dot future"></span>
+      </div>
+    </div>
+
+    <section class="auth-login-head">
+      <span class="aldra-badge orange">{{ school_name }}</span>
+      <h1 class="auth-login-title">Welcome back</h1>
+      <p class="auth-login-sub">Sign in with admin username and password.</p>
+    </section>
+
+    {% if error %}<div class="m-alert m-alert-error" style="margin-top:20px;">{{ error }}</div>{% endif %}
+
+    <form method="post" class="auth-login-form">
+      {% csrf_token %}
+      <input class="aldra-input" name="username" placeholder="Admin username" autocomplete="username" required>
+      <input class="aldra-input" type="password" name="password" placeholder="Password" autocomplete="current-password" required>
+      <a href="#" class="aldra-text-link" style="text-align:right;">Forgot password?</a>
+      <div class="auth-login-actions">
+        <button class="aldra-primary" type="submit">Sign In</button>
+      </div>
+    </form>
+    <p class="auth-quote">Technology works best when it brings people together.</p>
+  </main>
+</body>
+</html>

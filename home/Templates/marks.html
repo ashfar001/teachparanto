@@ -2,173 +2,315 @@
 {% load static %}
 
 {% block style %}
-<link rel="stylesheet" href="{% static 'CSS/marks.css' %}">
-<!-- Add Select2 for better dropdowns -->
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<title>Aldra — Marks</title>
+<style>
+.mk-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mk-header { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+.mk-back-btn {
+  width: 40px; height: 40px; border-radius: 14px;
+  background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; margin-top: 2px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.mk-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.mk-header-text { flex: 1; min-width: 0; }
+.mk-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; line-height: 1.1; }
+.mk-subtitle { font-size: 13px; color: #7A7A7A; font-weight: 450; line-height: 1.45; margin-top: 4px; }
+.mk-export-btn {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: #1A1A1A; border: none; color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 14px rgba(0,0,0,.2); cursor: pointer; flex-shrink: 0;
+}
+.mk-export-btn svg { width: 20px; height: 20px; stroke-width: 2; }
+
+/* Filter card */
+.mk-filter-card {
+  margin: 18px 20px 0; background: #FFF;
+  border: 1px solid #EAEAEA; border-radius: 20px;
+  padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.mk-filter-label { font-size: 10px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; margin-bottom: 10px; }
+.mk-filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.mk-select {
+  padding: 10px 14px; background: #F7F7F7; border: 1px solid #EAEAEA;
+  border-radius: 12px; font-family: inherit; font-size: 13px;
+  color: #333; outline: none; -webkit-appearance: none; appearance: none;
+  cursor: pointer; font-weight: 500;
+}
+.mk-select:focus { border-color: #FF7A00; box-shadow: 0 0 0 3px rgba(255,122,0,.1); }
+.mk-filter-go {
+  width: 100%; padding: 12px; border-radius: 14px;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00); border: none;
+  color: #fff; font-family: inherit; font-size: 14px; font-weight: 700;
+  cursor: pointer; box-shadow: 0 4px 14px rgba(255,93,0,.25);
+}
+
+/* Stats */
+.mk-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 14px 20px 0; }
+.mk-stat {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 14px 12px; display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.mk-stat-icon { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.mk-stat-icon.orange { background: #FFF0E6; color: #FF7A00; }
+.mk-stat-icon.green  { background: #E8F9EF; color: #12994A; }
+.mk-stat-icon.blue   { background: #EEF3FF; color: #3B6DDB; }
+.mk-stat-icon svg { width: 15px; height: 15px; stroke-width: 2; }
+.mk-stat-num { font-size: 16px; font-weight: 800; color: #1A1A1A; line-height: 1; letter-spacing: -.3px; }
+.mk-stat-label { font-size: 10px; color: #7A7A7A; font-weight: 500; margin-top: 2px; line-height: 1; }
+
+/* Search row */
+.mk-search-row { display: flex; align-items: center; gap: 10px; padding: 14px 20px 0; }
+.mk-search {
+  flex: 1; display: flex; align-items: center; gap: 10px;
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 12px 16px; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.mk-search svg { width: 17px; height: 17px; stroke: #9A9A9A; stroke-width: 2; flex-shrink: 0; }
+.mk-search input { flex: 1; border: none; outline: none; background: transparent; font-family: inherit; font-size: 14px; color: #333; }
+.mk-search input::placeholder { color: #AAAAAA; }
+
+/* Marks list */
+.mk-list-card {
+  margin: 14px 20px 0; background: #FFF;
+  border: 1px solid #EAEAEA; border-radius: 22px;
+  overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.mk-list-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px 10px; border-bottom: 1px solid #F5F5F5;
+}
+.mk-list-title { font-size: 13px; font-weight: 700; color: #1A1A1A; }
+.mk-list-meta { font-size: 11px; color: #AAAAAA; font-weight: 500; }
+
+.mk-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; border-bottom: 1px solid #F5F5F5;
+}
+.mk-row:last-child { border-bottom: none; }
+
+.mk-av {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+.mk-row:nth-child(4n+1) .mk-av { background: #FFE8D6; color: #D95B00; }
+.mk-row:nth-child(4n+2) .mk-av { background: #E8E3FF; color: #5C3DC9; }
+.mk-row:nth-child(4n+3) .mk-av { background: #D6EFFF; color: #1869C4; }
+.mk-row:nth-child(4n+0) .mk-av { background: #E8F9EF; color: #12994A; }
+
+.mk-row-info { flex: 1; min-width: 0; }
+.mk-row-name { font-size: 13px; font-weight: 700; color: #1A1A1A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-row-meta { font-size: 11px; color: #7A7A7A; margin-top: 2px; }
+.mk-row-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+/* Marks input */
+.mk-input {
+  width: 70px; padding: 8px 10px; text-align: center;
+  border: 1px solid #EAEAEA; border-radius: 12px;
+  font-family: inherit; font-size: 14px; font-weight: 700;
+  color: #1A1A1A; background: #F7F7F7; outline: none;
+}
+.mk-input:focus { border-color: #FF7A00; background: #FFF; box-shadow: 0 0 0 3px rgba(255,122,0,.1); }
+
+/* Grade badge */
+.mk-grade {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800;
+}
+.mk-grade-aplus { background: #E8F9EF; color: #12994A; }
+.mk-grade-a     { background: #D6EFFF; color: #1869C4; }
+.mk-grade-b     { background: #EEF3FF; color: #3B6DDB; }
+.mk-grade-c     { background: #FFF9DB; color: #B45309; }
+.mk-grade-f     { background: #FFE4E4; color: #CC2B2B; }
+
+/* Save button */
+.mk-save-bar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 430px;
+  padding: 12px 20px 28px; background: #FFF;
+  border-top: 1px solid #F0F0F0; z-index: 100;
+}
+.mk-save-btn {
+  width: 100%; padding: 16px; border-radius: 18px;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00); border: none;
+  color: #fff; font-family: inherit; font-size: 15px; font-weight: 700;
+  cursor: pointer; box-shadow: 0 6px 20px rgba(255,93,0,.28);
+}
+
+.mk-empty { padding: 48px 20px; text-align: center; color: #9A9A9A; }
+.mk-empty-title { font-size: 15px; font-weight: 700; color: #333; margin-bottom: 6px; }
+.mk-empty-sub { font-size: 13px; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
 {% endblock %}
 
 {% block content %}
-<div class="container">
-<script>
-    $(document).ready(function() {
-        // Initialize Select2 for better dropdowns
-        $('.filter-group select').select2({
-            width: '100%',
-            placeholder: 'Select an option'
-        });
+<div class="mk-page">
 
-        // Auto-calculate total when entering marks
-        $('.marks-field').on('input', function() {
-            var totalMarks = parseFloat($('#id_total_marks').val()) || 0;
-            var marksObtained = parseFloat($(this).val()) || 0;
-            if (marksObtained > totalMarks) {
-                alert('Marks obtained cannot be greater than total marks');
-                $(this).val(totalMarks);
-            }
-        });
-    });
-</script>
-    <div class="title">
-        <h3>Mark Management</h3>
-        <h4>Dashboard / <p>Marks</p></h4>
+  <header class="mk-header">
+    <a href="{% url 'home' %}" class="mk-back-btn" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </a>
+    <div class="mk-header-text">
+      <div class="mk-title">Marks</div>
+      <div class="mk-subtitle">Enter and manage student grades</div>
     </div>
+    <button class="mk-export-btn" aria-label="Export marks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+    </button>
+  </header>
 
-    {% if user.is_staff or user.profile.role == 'teacher' %}
-    <div class="filters-section">
-        <form method="get" class="filters-form">
-            <div class="filter-group">
-                <label for="class">Class</label>
-                <select name="class" id="class" onchange="this.form.submit()">
-                    <option value="">Select Class</option>
-                    {% for class in classes %}
-                    <option value="{{ class.id }}" {% if selected_class|stringformat:"s" == class.id|stringformat:"s" %}selected{% endif %}>
-                        {{ class.name }}
-                    </option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="filter-group">
-                <label for="subject">Subject</label>
-                <select name="subject" id="subject" onchange="this.form.submit()">
-                    <option value="">Select Subject</option>
-                    {% for subject in subjects %}
-                    <option value="{{ subject.id }}" {% if selected_subject|stringformat:"s" == subject.id|stringformat:"s" %}selected{% endif %}>
-                        {{ subject.name }}
-                    </option>
-                    {% endfor %}
-                </select>
-            </div>
-        </form>
+  <!-- Filter -->
+  <form method="get" class="mk-filter-card">
+    <div class="mk-filter-label">Filter by class & subject</div>
+    <div class="mk-filter-row">
+      <select name="class_id" class="mk-select">
+        <option value="">Select Class</option>
+        {% for cls in classes %}
+        <option value="{{ cls.id }}" {% if selected_class == cls.id|stringformat:"s" %}selected{% endif %}>{{ cls.name }}</option>
+        {% endfor %}
+      </select>
+      <select name="subject_id" class="mk-select">
+        <option value="">Select Subject</option>
+        {% for sub in subjects %}
+        <option value="{{ sub.id }}" {% if selected_subject == sub.id|stringformat:"s" %}selected{% endif %}>{{ sub.name }}</option>
+        {% endfor %}
+      </select>
     </div>
+    <button type="submit" class="mk-filter-go">Load Students →</button>
+  </form>
 
-    {% if selected_class and selected_subject %}
-    <div class="mark-input-section">
-        <div class="box">
-            <div class="text">
-                <h4>Input Marks</h4>
-                <h5>{{ selected_class_name }} - {{ selected_subject_name }}</h5>
-            </div>
+  <!-- Stats -->
+  <div class="mk-stats">
+    <div class="mk-stat">
+      <div class="mk-stat-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="mk-stat-num">{{ students|length }}</div>
+        <div class="mk-stat-label">Students</div>
+      </div>
+    </div>
+    <div class="mk-stat">
+      <div class="mk-stat-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+      </div>
+      <div>
+        <div class="mk-stat-num">{{ avg_marks|default:"—" }}</div>
+        <div class="mk-stat-label">Avg Score</div>
+      </div>
+    </div>
+    <div class="mk-stat">
+      <div class="mk-stat-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+        </svg>
+      </div>
+      <div>
+        <div class="mk-stat-num">{{ top_score|default:"—" }}</div>
+        <div class="mk-stat-label">Top Score</div>
+      </div>
+    </div>
+  </div>
 
-            <!-- Quick Actions -->
-            <div class="import-export-buttons">
-                <button type="button" class="import-btn" onclick="document.getElementById('importExcel').click()">
-                    <i class="fas fa-file-upload"></i> Import from Excel
-                </button>
-                <a href="{% url 'export_marks' %}?class={{ selected_class }}&subject={{ selected_subject }}" class="export-btn">
-                    <i class="fas fa-file-download"></i> Export to Excel
-                </a>
-                <a href="{% url 'download_template' %}" class="template-download">
-                    Download Excel Template
-                </a>
-            </div>
+  <!-- Search -->
+  <div class="mk-search-row">
+    <label class="mk-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input id="marksSearch" type="search" placeholder="Search student..." autocomplete="off">
+    </label>
+  </div>
 
-            <!-- Bulk Upload Form -->
-            <form method="post" enctype="multipart/form-data" id="uploadForm" style="display: none;">
-                {% csrf_token %}
-                <input type="file" id="importExcel" name="excel_file" accept=".xlsx,.xls" 
-                       onchange="document.getElementById('uploadForm').submit()">
-            </form>
-
-            <!-- Manual Entry Form -->
-            <form method="post" class="mark-form">
-                {% csrf_token %}
-                <div class="form-header">
-                    {{ bulk_form.as_p }}
-                </div>
-
-                <div class="students-marks-grid">
-                    <div class="header">
-                        <h5>Student</h5>
-                        <h5>Roll No</h5>
-                        <h5>Marks Obtained</h5>
-                        <h5>Remarks</h5>
-                    </div>
-
-                    {% for student in students %}
-                    <div class="sdata">
-                        <h6>{{ student.name }}</h6>
-                        <h6>{{ student.roll_no }}</h6>
-                        <div class="mark-input">
-                            <input type="number" name="marks_{{ student.id }}" step="0.5" min="0" required
-                                   value="{{ student.existing_mark }}" class="marks-field">
-                        </div>
-                        <div class="remarks-input">
-                            <input type="text" name="remarks_{{ student.id }}" class="remarks-field"
-                                   value="{{ student.existing_remarks }}">
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-
-                <div class="form-actions">
-                    <button type="submit" class="btn">Save Marks</button>
-                </div>
-            </form>
+  <!-- Marks list -->
+  {% if students %}
+  <form method="post" id="marksForm">
+    {% csrf_token %}
+    <div class="mk-list-card">
+      <div class="mk-list-head">
+        <span class="mk-list-title">Student Marks</span>
+        <span class="mk-list-meta">{{ students|length }} students</span>
+      </div>
+      {% for student in students %}
+      <div class="mk-row mk-card">
+        <div class="mk-av">{{ student.name|slice:":2"|upper }}</div>
+        <div class="mk-row-info">
+          <div class="mk-row-name">{{ student.name }}</div>
+          <div class="mk-row-meta">Roll No. {{ student.roll_no|default:"—" }}</div>
         </div>
-    </div>
-    {% endif %}
-    {% endif %}
-
-    {% if user.profile.role == 'student' %}
-    <div class="marks-view-section">
-        <div class="box">
-            <div class="text">
-                <h4>My Marks</h4>
-                <h5>Academic Performance Report</h5>
-            </div>
-
-            <div class="marks-table">
-                <div class="header">
-                    <h5>Subject</h5>
-                    <h5>Exam Type</h5>
-                    <h5>Marks</h5>
-                    <h5>Grade</h5>
-                    <h5>Remarks</h5>
-                </div>
-
-                {% for mark in student_marks %}
-                <div class="sdata">
-                    <h6>{{ mark.subject.name }}</h6>
-                    <h6>{{ mark.get_exam_type_display }}</h6>
-                    <h6>{{ mark.marks_obtained }}/{{ mark.total_marks }}</h6>
-                    <div class="grade grade-{{ mark.grade|lower }}">{{ mark.grade }}</div>
-                    <h6>{{ mark.remarks|default:"-" }}</h6>
-                </div>
-                {% endfor %}
-            </div>
-
-            <div class="download-section">
-                <a href="{% url 'download_marksheet' %}" class="btn">
-                    <img src="{% static 'images/download.png' %}" alt="Download">
-                    Download Marksheet
-                </a>
-            </div>
+        <div class="mk-row-right">
+          <input type="number" name="marks_{{ student.id }}" class="mk-input"
+            value="{{ student.mark|default:'' }}" min="0" max="100" placeholder="—">
+          <div class="mk-grade mk-grade-aplus">A+</div>
         </div>
+      </div>
+      {% endfor %}
     </div>
-    {% endif %}
+    <div style="height:90px;"></div>
+    <div class="mk-save-bar">
+      <button type="submit" class="mk-save-btn">Save All Marks</button>
+    </div>
+  </form>
+  {% else %}
+  <div class="mk-list-card">
+    <div class="mk-empty">
+      <div class="mk-empty-title">Select a class & subject</div>
+      <div class="mk-empty-sub">Use the filter above to load students.</div>
+    </div>
+  </div>
+  {% endif %}
+
 </div>
+
+<script>
+  document.getElementById('marksSearch')?.addEventListener('input', e => {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.mk-card').forEach(r => {
+      r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+
+  // Auto-update grade badge on input
+  document.querySelectorAll('.mk-input').forEach(input => {
+    input.addEventListener('input', () => {
+      const val = parseInt(input.value);
+      const badge = input.nextElementSibling;
+      if (!badge) return;
+      badge.className = 'mk-grade';
+      if (val >= 90) { badge.textContent = 'A+'; badge.classList.add('mk-grade-aplus'); }
+      else if (val >= 80) { badge.textContent = 'A'; badge.classList.add('mk-grade-a'); }
+      else if (val >= 70) { badge.textContent = 'B+'; badge.classList.add('mk-grade-b'); }
+      else if (val >= 60) { badge.textContent = 'B'; badge.classList.add('mk-grade-b'); }
+      else if (val >= 50) { badge.textContent = 'C'; badge.classList.add('mk-grade-c'); }
+      else if (input.value !== '') { badge.textContent = 'F'; badge.classList.add('mk-grade-f'); }
+      else { badge.textContent = '—'; }
+    });
+  });
+</script>
 {% endblock %}

@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<title>Aldra — Chat</title>
+<style>
+.ch-page {
+  max-width: 430px; margin: 0 auto;
+  height: 100dvh; background: #FCFCFC;
+  display: flex; flex-direction: column;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ch-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #EAEAEA; background: #FFF; flex-shrink: 0; }
+.ch-back-btn {
+  width: 36px; height: 36px; border-radius: 12px; background: #F7F7F7; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none;
+}
+.ch-back-btn svg { width: 16px; height: 16px; stroke-width: 2.2; }
+.ch-av { width: 38px; height: 38px; border-radius: 13px; background: #FF7A00; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: #FFF; }
+.ch-info { flex: 1; }
+.ch-name { font-size: 14px; font-weight: 700; color: #1A1A1A; }
+.ch-status { font-size: 11px; color: #7A7A7A; display: flex; align-items: center; gap: 5px; margin-top: 1px; }
+.ch-online-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ADE80; }
+
+.ch-messages { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.ch-messages::-webkit-scrollbar { display: none; }
+
+.ch-msg { display: flex; gap: 8px; max-width: 80%; }
+.ch-msg.me { align-self: flex-end; flex-direction: row-reverse; }
+.ch-bubble { padding: 10px 14px; border-radius: 18px; font-size: 13.5px; line-height: 1.55; }
+.ch-msg.other .ch-bubble { background: #FFF; border: 1px solid #EAEAEA; color: #1A1A1A; border-radius: 4px 18px 18px 18px; }
+.ch-msg.me .ch-bubble { background: #1A1A1A; color: #FFF; border-radius: 18px 4px 18px 18px; }
+.ch-time { font-size: 10px; color: #CCCCCC; margin-top: 4px; align-self: flex-end; }
+
+.ch-date-divider { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
+.ch-date-divider span { font-size: 11px; color: #AAAAAA; font-weight: 600; white-space: nowrap; }
+.ch-date-divider::before, .ch-date-divider::after { content: ''; flex: 1; height: 1px; background: #EAEAEA; }
+
+.ch-input-bar { display: flex; gap: 8px; padding: 10px 16px 20px; background: #FFF; border-top: 1px solid #EAEAEA; flex-shrink: 0; }
+.ch-input {
+  flex: 1; border: 1px solid #EAEAEA; border-radius: 16px;
+  padding: 11px 14px; font-family: inherit; font-size: 13px; color: #1A1A1A;
+  background: #FAFAFA; outline: none; resize: none; max-height: 100px;
+}
+.ch-input:focus { border-color: #FF7A00; background: #FFF; }
+.ch-send-btn {
+  width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00); border: none;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  box-shadow: 0 3px 10px rgba(255,122,0,.35); align-self: flex-end;
+}
+.ch-send-btn svg { width: 17px; height: 17px; stroke: #FFF; stroke-width: 2.2; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ch-page">
+
+  <div class="ch-header">
+    <a href="{% url 'messages_inbox' %}" class="ch-back-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div class="ch-av">{{ thread_name|first|upper|default:"R" }}{{ thread_name|wordcount|default:"S" }}</div>
+    <div class="ch-info">
+      <div class="ch-name">{{ thread_name|default:"Ravi Sharma" }}</div>
+      <div class="ch-status"><span class="ch-online-dot"></span> Online</div>
+    </div>
+  </div>
+
+  <div class="ch-messages" id="ch-messages">
+    <div class="ch-date-divider"><span>Today</span></div>
+
+    {% for msg in messages %}
+    <div class="ch-msg {% if msg.sender == request.user %}me{% else %}other{% endif %}">
+      <div>
+        <div class="ch-bubble">{{ msg.content }}</div>
+        <div class="ch-time">{{ msg.created_at|time:"g:i A" }}</div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="ch-msg other">
+      <div>
+        <div class="ch-bubble">Hello! I wanted to ask about Arjun's attendance this week.</div>
+        <div class="ch-time">9:30 AM</div>
+      </div>
+    </div>
+    <div class="ch-msg me">
+      <div>
+        <div class="ch-bubble">Hi Ravi! Arjun was present all 5 days this week. He's doing great in class too.</div>
+        <div class="ch-time">9:32 AM</div>
+      </div>
+    </div>
+    <div class="ch-msg other">
+      <div>
+        <div class="ch-bubble">That's wonderful to hear! Thank you for the update.</div>
+        <div class="ch-time">9:33 AM</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="ch-input-bar">
+    <textarea class="ch-input" id="ch-input" placeholder="Type a message…" rows="1"></textarea>
+    <button class="ch-send-btn" id="ch-send">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+
+</div>
+
+<script>
+const msgs = document.getElementById('ch-messages');
+const input = document.getElementById('ch-input');
+msgs.scrollTop = msgs.scrollHeight;
+
+input.addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+});
+
+document.getElementById('ch-send').addEventListener('click', function() {
+  const text = input.value.trim();
+  if (!text) return;
+  msgs.innerHTML += `<div class="ch-msg me"><div><div class="ch-bubble">${text}</div><div class="ch-time">Just now</div></div></div>`;
+  input.value = '';
+  input.style.height = 'auto';
+  msgs.scrollTop = msgs.scrollHeight;
+});
+
+input.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('ch-send').click(); }
+});
+</script>
+{% endblock %}

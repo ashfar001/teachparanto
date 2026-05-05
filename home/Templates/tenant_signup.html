@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Aldra - Activate {{ role_title }}</title>
+  <link rel="stylesheet" href="{% static 'CSS/aldra-mobile.css' %}">
+</head>
+<body>
+  <main class="activation-page">
+    <div class="auth-stepbar">
+      <a href="{% url login_url_name %}" class="aldra-round-btn" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div class="step-dots">
+        <span class="step-dot {% if otp_sent %}past{% else %}active{% endif %}"></span>
+        <span class="step-dot {% if otp_sent %}active{% else %}future{% endif %}"></span>
+        <span class="step-dot future"></span>
+      </div>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+      <div class="m-alert {% if 'error' in message.tags %}m-alert-error{% elif 'success' in message.tags %}m-alert-success{% else %}m-alert-info{% endif %}" style="margin-top:14px;">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+    {% if error %}<div class="m-alert m-alert-error" style="margin-top:14px;">{{ error }}</div>{% endif %}
+
+    {% if otp_sent %}
+      <section class="activation-head">
+        <span class="activation-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="m22 6-10 7L2 6"/></svg>
+        </span>
+        <h1 class="activation-title">Check your SMS</h1>
+        <p class="activation-sub">We sent a 6-digit code to <strong>{{ pending_mobile|default:"your mobile number" }}</strong></p>
+      </section>
+
+      <form method="post" class="activation-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="verify">
+        <div class="otp-row-modern">
+          {% for i in "123456" %}
+          <input type="text" inputmode="numeric" maxlength="1" name="otp_{{ i }}" autocomplete="one-time-code" required>
+          {% endfor %}
+        </div>
+
+        <div style="text-align:center;color:#5F6570;font-size:13px;margin-top:2px;">Didn’t get it? <span style="color:#FF7A00;font-weight:700;">Resend in 0:24</span></div>
+
+        <div class="activation-switch">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+          <span>Switch to SMS verification on {{ pending_mobile|default:"your mobile" }}</span>
+        </div>
+
+        <div class="activation-actions">
+          <button type="submit" class="aldra-primary">Verify & continue</button>
+        </div>
+      </form>
+    {% else %}
+      <section class="activation-head">
+        <h1 class="activation-title">Your details</h1>
+        <p class="activation-sub">We use this to link you with your school account.</p>
+      </section>
+
+      <form method="post" class="activation-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="start">
+
+        <label class="activation-field"><span>School Code</span><input type="text" class="aldra-input" name="school_code" value="{{ initial_school_code }}" placeholder="e.g. ALDRA001" autocomplete="organization" required></label>
+        <label class="activation-field"><span>Full Name</span><input type="text" class="aldra-input" name="name" placeholder="Name as registered by school" autocomplete="name" required></label>
+        <label class="activation-field"><span>{{ identity_label }}</span><input type="text" class="aldra-input" name="{{ identity_name }}" placeholder="{% if role == 'student' %}e.g. ADM001{% else %}e.g. TCH001{% endif %}" autocomplete="off" required></label>
+        <label class="activation-field"><span>Mobile</span><input type="tel" class="aldra-input" name="mobile_number" placeholder="+91 98765 43210" autocomplete="tel" required></label>
+        <label class="activation-field"><span>Demo Password</span><input type="password" class="aldra-input" name="demo_password" placeholder="Password from school" autocomplete="current-password" required></label>
+        <label class="activation-field"><span>New Password</span><input type="password" class="aldra-input" name="new_password" placeholder="Minimum 8 characters" autocomplete="new-password" minlength="8" required></label>
+        <label class="activation-field"><span>Confirm Password</span><input type="password" class="aldra-input" name="confirm_password" placeholder="Repeat new password" autocomplete="new-password" minlength="8" required></label>
+
+        <label class="activation-check"><input type="checkbox" required checked><span>I agree to Aldra’s <strong style="color:#FF7A00;">Terms</strong> and <strong style="color:#FF7A00;">Privacy Policy</strong>.</span></label>
+
+        <div class="activation-actions">
+          <button type="submit" class="aldra-primary">Send verification code</button>
+        </div>
+      </form>
+    {% endif %}
+  </main>
+
+  <script>
+    document.querySelectorAll('.otp-row-modern input').forEach(function(input, index, boxes) {
+      input.addEventListener('input', function() {
+        input.value = input.value.replace(/\D/g, '').slice(0, 1);
+        if (input.value && boxes[index + 1]) boxes[index + 1].focus();
+      });
+      input.addEventListener('keydown', function(event) {
+        if (event.key === 'Backspace' && !input.value && boxes[index - 1]) boxes[index - 1].focus();
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<title>Aldra — Teacher Dashboard</title>
+<style>
+.td-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Standardized header ── */
+.td-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 20px 14px; background: #FFF;
+  border-bottom: 1px solid #F0F0F0;
+}
+.td-header-logo {
+  width: 40px; height: 40px; border-radius: 14px; overflow: hidden; flex-shrink: 0;
+  background: #FFF0E6; border: 1px solid #FFDDC0;
+  display: flex; align-items: center; justify-content: center;
+}
+.td-header-logo img { width: 40px; height: 40px; object-fit: cover; }
+.td-header-text { flex: 1; }
+.td-header-greeting { font-size: 11.5px; color: #AAAAAA; font-weight: 500; line-height: 1; }
+.td-header-name { font-size: 16px; font-weight: 800; color: #1A1A1A; letter-spacing: -.3px; line-height: 1.2; margin-top: 2px; }
+.td-header-bell {
+  width: 40px; height: 40px; border-radius: 14px; border: 1px solid #EAEAEA;
+  background: #FFF; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #555; text-decoration: none; position: relative;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.td-header-bell svg { width: 18px; height: 18px; stroke-width: 2; }
+.td-header-bell-dot {
+  position: absolute; top: 9px; right: 9px; width: 7px; height: 7px;
+  border-radius: 50%; background: #FF4D00; border: 1.5px solid #FFF;
+}
+
+/* ── Orange overview card ── */
+.td-overview {
+  margin: 14px 20px 0; border-radius: 24px; padding: 18px 20px;
+  background: linear-gradient(135deg, #FF7A00 0%, #FF4D00 100%);
+  box-shadow: 0 4px 20px rgba(255,100,0,.22);
+  position: relative; overflow: hidden;
+}
+.td-overview::before {
+  content: ''; position: absolute; top: -30px; right: -30px;
+  width: 120px; height: 120px; border-radius: 50%;
+  background: rgba(255,255,255,.1);
+}
+.td-overview-label { font-size: 10.5px; color: rgba(255,255,255,.7); font-weight: 600; letter-spacing: .4px; text-transform: uppercase; margin-bottom: 14px; }
+.td-ov-metrics { display: flex; gap: 0; }
+.td-ov-metric { flex: 1; }
+.td-ov-divider { width: 1px; background: rgba(255,255,255,.2); margin: 0 2px; }
+.td-ov-num { font-size: 22px; font-weight: 900; color: #FFF; letter-spacing: -.5px; line-height: 1; }
+.td-ov-lbl { font-size: 10px; color: rgba(255,255,255,.7); font-weight: 500; margin-top: 4px; }
+
+.td-today-card {
+  margin: 12px 20px 0; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 22px; padding: 16px 18px; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.td-today-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.td-today-title { font-size: 13px; font-weight: 700; color: #1A1A1A; }
+.td-today-date { font-size: 11px; color: #AAAAAA; font-weight: 500; }
+.td-period-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #F5F5F5; }
+.td-period-row:last-child { border-bottom: none; }
+.td-period-time { font-size: 11px; color: #AAAAAA; font-weight: 600; width: 56px; flex-shrink: 0; }
+.td-period-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.td-period-dot.live { background: #FF7A00; }
+.td-period-dot.done { background: #DDDDDD; }
+.td-period-dot.next { background: #EAEAEA; }
+.td-period-subject { font-size: 13px; font-weight: 600; color: #1A1A1A; flex: 1; }
+.td-period-class { font-size: 11px; color: #7A7A7A; font-weight: 500; }
+.td-live-pill { font-size: 10px; font-weight: 700; color: #FF7A00; background: #FFF0E6; padding: 3px 9px; border-radius: 999px; }
+
+.td-quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 16px 20px 0; }
+.td-quick-item {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 14px 6px; text-decoration: none; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.td-quick-icon { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+.td-quick-icon.orange { background: #FFF0E6; }
+.td-quick-icon.blue   { background: #EEF3FF; }
+.td-quick-icon.green  { background: #E8F9EF; }
+.td-quick-icon.purple { background: #F1EDFF; }
+.td-quick-icon.red    { background: #FFE4E4; }
+.td-quick-icon svg { width: 17px; height: 17px; stroke-width: 2; }
+.td-quick-icon.orange svg { stroke: #FF7A00; }
+.td-quick-icon.blue   svg { stroke: #3B6DDB; }
+.td-quick-icon.green  svg { stroke: #12994A; }
+.td-quick-icon.purple svg { stroke: #6B3BE8; }
+.td-quick-icon.red    svg { stroke: #CC2B2B; }
+.td-quick-label { font-size: 10px; font-weight: 600; color: #555; text-align: center; line-height: 1.3; }
+
+.td-section { padding: 18px 20px 8px; font-size: 11px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; }
+
+.td-list-card {
+  margin: 0 20px; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 22px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.td-item { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-bottom: 1px solid #F5F5F5; text-decoration: none; }
+.td-item:last-child { border-bottom: none; }
+.td-item:active { background: #FAFAFA; }
+.td-item-icon { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.td-item-icon.orange { background: #FFF0E6; }
+.td-item-icon.green  { background: #E8F9EF; }
+.td-item-icon.blue   { background: #EEF3FF; }
+.td-item-icon svg { width: 16px; height: 16px; stroke-width: 2; }
+.td-item-icon.orange svg { stroke: #FF7A00; }
+.td-item-icon.green  svg { stroke: #12994A; }
+.td-item-icon.blue   svg { stroke: #3B6DDB; }
+.td-item-info { flex: 1; min-width: 0; }
+.td-item-title { font-size: 13px; font-weight: 600; color: #1A1A1A; }
+.td-item-sub { font-size: 11.5px; color: #7A7A7A; margin-top: 2px; }
+.td-item-badge { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; flex-shrink: 0; }
+.td-item-badge.orange { background: #FFF0E6; color: #FF7A00; }
+.td-item-badge.green  { background: #E8F9EF; color: #12994A; }
+.td-item-badge.red    { background: #FFE4E4; color: #CC2B2B; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="td-page">
+
+  <header class="td-header">
+    <div class="td-header-logo">
+      <img src="{% static 'images/aldra-logo.png' %}" alt="Aldra">
+    </div>
+    <div class="td-header-text">
+      <div class="td-header-greeting">Good {{ time_of_day|default:"morning" }},</div>
+      <div class="td-header-name">{{ request.user.get_full_name|default:"Teacher" }} 👋</div>
+    </div>
+    <a href="{% url 'notifications' %}" class="td-header-bell" aria-label="Notifications">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.7 21a2 2 0 0 1-3.4 0"/>
+      </svg>
+      {% if unread_notifications %}<div class="td-header-bell-dot"></div>{% endif %}
+    </a>
+  </header>
+
+  <div class="td-overview">
+    <div class="td-overview-label">{{ teacher.subject|default:"Class Teacher" }} · {{ teacher.assigned_class|default:"Class 8-A" }}</div>
+    <div class="td-ov-metrics">
+      <div class="td-ov-metric">
+        <div class="td-ov-num">{{ today_present|default:"34" }}</div>
+        <div class="td-ov-lbl">Present Today</div>
+      </div>
+      <div class="td-ov-divider"></div>
+      <div class="td-ov-metric" style="text-align:center">
+        <div class="td-ov-num">{{ pending_assignments|default:"3" }}</div>
+        <div class="td-ov-lbl">Assignments Due</div>
+      </div>
+      <div class="td-ov-divider"></div>
+      <div class="td-ov-metric" style="text-align:right">
+        <div class="td-ov-num">{{ periods_today|default:"6" }}</div>
+        <div class="td-ov-lbl">Periods Today</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="td-today-card">
+    <div class="td-today-header">
+      <div class="td-today-title">Today's Schedule</div>
+      <div class="td-today-date">{% now "l, N j" %}</div>
+    </div>
+    {% for entry in today_timetable %}
+    <div class="td-period-row">
+      <div class="td-period-time">{{ entry.period.start_time|time:"g:i A" }}</div>
+      <div class="td-period-dot {% if forloop.counter == 2 %}live{% elif forloop.counter < 2 %}done{% else %}next{% endif %}"></div>
+      <div class="td-period-subject">{{ entry.subject.name }}</div>
+      <div class="td-period-class">{{ entry.class_assigned }}</div>
+      {% if forloop.counter == 2 %}<span class="td-live-pill">NOW</span>{% endif %}
+    </div>
+    {% empty %}
+    <div class="td-period-row">
+      <div class="td-period-time">8:00 AM</div>
+      <div class="td-period-dot done"></div>
+      <div class="td-period-subject">Mathematics</div>
+      <div class="td-period-class">8-A</div>
+    </div>
+    <div class="td-period-row">
+      <div class="td-period-time">9:00 AM</div>
+      <div class="td-period-dot live"></div>
+      <div class="td-period-subject">Mathematics</div>
+      <div class="td-period-class">7-B</div>
+      <span class="td-live-pill">NOW</span>
+    </div>
+    <div class="td-period-row">
+      <div class="td-period-time">10:00 AM</div>
+      <div class="td-period-dot next"></div>
+      <div class="td-period-subject">Mathematics</div>
+      <div class="td-period-class">9-A</div>
+    </div>
+    <div class="td-period-row">
+      <div class="td-period-time">11:00 AM</div>
+      <div class="td-period-dot next"></div>
+      <div class="td-period-subject">Mathematics</div>
+      <div class="td-period-class">8-B</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="td-quick-grid">
+    <a href="{% url 'attendance' %}" class="td-quick-item">
+      <div class="td-quick-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      </div>
+      <div class="td-quick-label">Attendance</div>
+    </a>
+    <a href="{% url 'marks' %}" class="td-quick-item">
+      <div class="td-quick-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </div>
+      <div class="td-quick-label">Marks</div>
+    </a>
+    <a href="{% url 'assignments' %}" class="td-quick-item">
+      <div class="td-quick-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </div>
+      <div class="td-quick-label">Assignments</div>
+    </a>
+    <a href="{% url 'daily_log' %}" class="td-quick-item">
+      <div class="td-quick-icon purple">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </div>
+      <div class="td-quick-label">Daily Log</div>
+    </a>
+    <a href="{% url 'messages_inbox' %}" class="td-quick-item">
+      <div class="td-quick-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 0 2 2z"/></svg>
+      </div>
+      <div class="td-quick-label">Messages</div>
+    </a>
+    <a href="{% url 'materials' %}" class="td-quick-item">
+      <div class="td-quick-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      </div>
+      <div class="td-quick-label">Materials</div>
+    </a>
+    <a href="{% url 'ai_chat' %}" class="td-quick-item">
+      <div class="td-quick-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+      </div>
+      <div class="td-quick-label">AI Chat</div>
+    </a>
+    <a href="{% url 'leave_request' %}" class="td-quick-item">
+      <div class="td-quick-icon red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+      <div class="td-quick-label">Leave</div>
+    </a>
+  </div>
+
+  <div class="td-section">Pending Actions</div>
+
+  <div class="td-list-card">
+    <a href="{% url 'attendance' %}" class="td-item">
+      <div class="td-item-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      </div>
+      <div class="td-item-info">
+        <div class="td-item-title">Mark attendance — Class 8-A</div>
+        <div class="td-item-sub">Not yet marked today</div>
+      </div>
+      <span class="td-item-badge orange">Pending</span>
+    </a>
+    <a href="{% url 'marks' %}" class="td-item">
+      <div class="td-item-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </div>
+      <div class="td-item-info">
+        <div class="td-item-title">Unit Test marks due</div>
+        <div class="td-item-sub">Class 9-A · Science</div>
+      </div>
+      <span class="td-item-badge red">Overdue</span>
+    </a>
+    <a href="{% url 'assignments' %}" class="td-item">
+      <div class="td-item-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </div>
+      <div class="td-item-info">
+        <div class="td-item-title">3 assignments to review</div>
+        <div class="td-item-sub">Math Chapter 5 submissions</div>
+      </div>
+      <span class="td-item-badge green">Review</span>
+    </a>
+  </div>
+
+</div>
+{% endblock %}

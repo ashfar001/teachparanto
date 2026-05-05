@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<title>Aldra — Messages</title>
+<style>
+.msg-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.msg-header { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+.msg-back-btn {
+  width: 40px; height: 40px; border-radius: 14px; background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; margin-top: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.msg-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.msg-header-text { flex: 1; }
+.msg-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; }
+.msg-subtitle { font-size: 13px; color: #7A7A7A; margin-top: 4px; }
+.msg-compose-btn {
+  width: 40px; height: 40px; border-radius: 14px; background: #FFF0E6; border: 1px solid #FFDDC0;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #FF7A00; margin-top: 2px; cursor: pointer; border: none;
+}
+.msg-compose-btn svg { width: 18px; height: 18px; stroke-width: 2; }
+
+.msg-search-wrap { padding: 14px 20px 0; position: relative; }
+.msg-search {
+  width: 100%; box-sizing: border-box; padding: 12px 16px 12px 42px;
+  border: 1px solid #EAEAEA; border-radius: 16px; font-family: inherit;
+  font-size: 13px; background: #FFF; outline: none; color: #1A1A1A;
+}
+.msg-search:focus { border-color: #FF7A00; }
+.msg-search-icon { position: absolute; left: 34px; top: 50%; transform: translateY(-50%); color: #AAAAAA; }
+.msg-search-icon svg { width: 16px; height: 16px; stroke-width: 2; }
+
+.msg-chips { display: flex; gap: 8px; padding: 12px 20px 0; overflow-x: auto; scrollbar-width: none; }
+.msg-chips::-webkit-scrollbar { display: none; }
+.msg-chip {
+  flex-shrink: 0; padding: 6px 14px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; border: 1px solid #EAEAEA;
+  background: #FFF; color: #555; cursor: pointer; transition: all .15s;
+}
+.msg-chip.active { background: #1A1A1A; color: #FFF; border-color: #1A1A1A; }
+
+.msg-section { padding: 16px 20px 8px; font-size: 11px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; }
+
+.msg-list-card {
+  margin: 0 20px; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 22px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.msg-thread {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 16px; border-bottom: 1px solid #F5F5F5;
+  text-decoration: none; transition: background .12s;
+}
+.msg-thread:last-child { border-bottom: none; }
+.msg-thread.unread { background: #FFFBF7; }
+.msg-thread:active { background: #FAFAFA; }
+
+.msg-av { width: 44px; height: 44px; border-radius: 15px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: #FFF; position: relative; }
+.msg-av.orange  { background: #FF7A00; }
+.msg-av.purple  { background: #6B3BE8; }
+.msg-av.blue    { background: #3B6DDB; }
+.msg-av.green   { background: #12994A; }
+.msg-av.group   { background: #1A1A1A; }
+.msg-online { position: absolute; bottom: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%; background: #4ADE80; border: 2px solid #FFF; }
+
+.msg-info { flex: 1; min-width: 0; }
+.msg-name { font-size: 13.5px; font-weight: 600; color: #1A1A1A; }
+.msg-thread.unread .msg-name { font-weight: 700; }
+.msg-preview { font-size: 12px; color: #7A7A7A; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msg-thread.unread .msg-preview { color: #444; }
+
+.msg-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+.msg-time { font-size: 11px; color: #BBBBBB; font-weight: 500; }
+.msg-badge { width: 20px; height: 20px; border-radius: 50%; background: #FF7A00; color: #FFF; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+
+.msg-fab {
+  position: fixed; bottom: 90px; right: 20px;
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00); border: none;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(255,122,0,.45); z-index: 10;
+}
+.msg-fab svg { width: 22px; height: 22px; stroke: #FFF; stroke-width: 2.5; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="msg-page">
+
+  <header class="msg-header">
+    <a href="{% url 'teacher_dashboard' %}" class="msg-back-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div class="msg-header-text">
+      <div class="msg-title">Messages</div>
+      <div class="msg-subtitle">Direct chats and class groups</div>
+    </div>
+    <button class="msg-compose-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    </button>
+  </header>
+
+  <div class="msg-search-wrap">
+    <div class="msg-search-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </div>
+    <input class="msg-search" id="msg-search" placeholder="Search messages…" type="text">
+  </div>
+
+  <div class="msg-chips">
+    <div class="msg-chip active">All</div>
+    <div class="msg-chip">Unread</div>
+    <div class="msg-chip">Groups</div>
+    <div class="msg-chip">Parents</div>
+    <div class="msg-chip">Admin</div>
+  </div>
+
+  <div class="msg-section">Groups</div>
+
+  <div class="msg-list-card" id="msg-list">
+    {% for thread in group_threads %}
+    <a href="{% url 'group_chat' thread.name %}" class="msg-thread {% if thread.unread %}unread{% endif %}">
+      <div class="msg-av group">GR</div>
+      <div class="msg-info">
+        <div class="msg-name">{{ thread.name }}</div>
+        <div class="msg-preview">{{ thread.last_message|truncatechars:48 }}</div>
+      </div>
+      <div class="msg-meta">
+        <div class="msg-time">{{ thread.last_at|timesince|slice:":5" }}</div>
+        {% if thread.unread_count %}<div class="msg-badge">{{ thread.unread_count }}</div>{% endif %}
+      </div>
+    </a>
+    {% empty %}
+    <a href="#" class="msg-thread unread">
+      <div class="msg-av group">8A</div>
+      <div class="msg-info">
+        <div class="msg-name">Class 8-A Teachers</div>
+        <div class="msg-preview">Principal: Please submit marks by Friday</div>
+      </div>
+      <div class="msg-meta">
+        <div class="msg-time">9:20 AM</div>
+        <div class="msg-badge">3</div>
+      </div>
+    </a>
+    <a href="#" class="msg-thread">
+      <div class="msg-av group">ST</div>
+      <div class="msg-info">
+        <div class="msg-name">Staff Announcements</div>
+        <div class="msg-preview">Meeting tomorrow at 10 AM in the hall</div>
+      </div>
+      <div class="msg-meta">
+        <div class="msg-time">Yesterday</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="msg-section">Direct Messages</div>
+
+  <div class="msg-list-card">
+    {% for thread in direct_threads %}
+    <a href="{% url 'chat' thread.id %}" class="msg-thread {% if thread.unread %}unread{% endif %}">
+      <div class="msg-av {{ thread.color }}">{{ thread.initials }}</div>
+      <div class="msg-info">
+        <div class="msg-name">{{ thread.name }}</div>
+        <div class="msg-preview">{{ thread.last_message|truncatechars:48 }}</div>
+      </div>
+      <div class="msg-meta">
+        <div class="msg-time">{{ thread.last_at|timesince|slice:":5" }}</div>
+        {% if thread.unread_count %}<div class="msg-badge">{{ thread.unread_count }}</div>{% endif %}
+      </div>
+    </a>
+    {% empty %}
+    <a href="#" class="msg-thread unread">
+      <div class="msg-av orange" style="position:relative">RS
+        <div class="msg-online"></div>
+      </div>
+      <div class="msg-info">
+        <div class="msg-name">Ravi Sharma (Parent)</div>
+        <div class="msg-preview">Thank you for the update on Arjun's progress</div>
+      </div>
+      <div class="msg-meta">
+        <div class="msg-time">10:45 AM</div>
+        <div class="msg-badge">1</div>
+      </div>
+    </a>
+    <a href="#" class="msg-thread">
+      <div class="msg-av purple">VP</div>
+      <div class="msg-info">
+        <div class="msg-name">Vice Principal</div>
+        <div class="msg-preview">Please share the unit test schedule</div>
+      </div>
+      <div class="msg-meta">
+        <div class="msg-time">Yesterday</div>
+      </div>
+    </a>
+    <a href="#" class="msg-thread">
+      <div class="msg-av blue">SK</div>
+      <div class="msg-info">
+        <div class="msg-name">Sunita Kumar (Parent)</div>
+        <div class="msg-preview">Is the homework deadline extended?</div>
+      </div>
+      <div class="msg-meta">
+        <div class="msg-time">2 days ago</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+</div>
+
+<button class="msg-fab" title="New message">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+</button>
+
+<script>
+  document.querySelectorAll('.msg-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.msg-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+  document.getElementById('msg-search').addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('.msg-thread').forEach(t => {
+      t.style.display = t.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+</script>
+{% endblock %}

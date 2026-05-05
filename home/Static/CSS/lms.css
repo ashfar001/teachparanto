@@ -1,0 +1,503 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   lms.css — Learning Management System Styles for Aldra
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Layout ── */
+.lms-page { padding-top: 16px; }
+
+.lms-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.lms-header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+.lms-header p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin: 4px 0 0;
+}
+
+/* ── Stats Row ── */
+.lms-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+.stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--r-lg);
+    padding: 20px;
+    text-align: center;
+    transition: all 0.25s cubic-bezier(.4,0,.2,1);
+    position: relative;
+    overflow: hidden;
+}
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--border-light);
+    transition: background 0.3s;
+}
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,.08);
+}
+.stat-card.orange::before { background: linear-gradient(90deg, #FF7A00, #FF9E40); }
+.stat-card.green::before { background: linear-gradient(90deg, #22C55E, #4ADE80); }
+.stat-card.red::before { background: linear-gradient(90deg, #EF4444, #F87171); }
+.stat-card.blue::before { background: linear-gradient(90deg, #3B82F6, #60A5FA); }
+.stat-card.purple::before { background: linear-gradient(90deg, #8B5CF6, #A78BFA); }
+
+.stat-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    letter-spacing: -0.5px;
+}
+.stat-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* ── Filter Bar ── */
+.lms-filters {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--r-lg);
+    padding: 12px 16px;
+}
+.lms-filters select,
+.lms-filters input[type="date"],
+.lms-filters input[type="number"],
+.lms-filters input[type="text"] {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    background: var(--bg);
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--text-primary);
+    min-width: 140px;
+    transition: border-color 0.2s;
+}
+.lms-filters select:focus,
+.lms-filters input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(255,122,0,.12);
+}
+
+/* ── Assignment Cards ── */
+.assignment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+}
+.assignment-card {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--r-lg);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.25s cubic-bezier(.4,0,.2,1);
+    position: relative;
+}
+.assignment-card:hover {
+    border-color: var(--primary);
+    box-shadow: 0 8px 24px rgba(255,122,0,.08);
+    transform: translateY(-2px);
+}
+.assignment-card.overdue {
+    border-left: 3px solid #EF4444;
+}
+.assignment-card.due-soon {
+    border-left: 3px solid #F59E0B;
+}
+.assignment-card.upcoming {
+    border-left: 3px solid #22C55E;
+}
+
+.assignment-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 8px;
+}
+.assignment-subject {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-light);
+    padding: 4px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.assignment-due {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+.assignment-due.overdue {
+    color: #EF4444;
+    background: rgba(239,68,68,.1);
+}
+.assignment-due.due-soon {
+    color: #F59E0B;
+    background: rgba(245,158,11,.1);
+}
+.assignment-due.upcoming {
+    color: #22C55E;
+    background: rgba(34,197,94,.1);
+}
+
+.assignment-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 8px;
+    line-height: 1.3;
+}
+.assignment-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin: 0 0 16px;
+    flex: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.assignment-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+}
+
+/* ── Buttons ── */
+.btn-lms {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: var(--r-sm);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+}
+.btn-lms.primary {
+    background: linear-gradient(135deg, #FF7A00, #FF9E40);
+    color: white;
+}
+.btn-lms.primary:hover {
+    box-shadow: 0 4px 12px rgba(255,122,0,.3);
+    transform: translateY(-1px);
+}
+.btn-lms.outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+}
+.btn-lms.outline:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-light);
+}
+.btn-lms.success {
+    background: linear-gradient(135deg, #22C55E, #4ADE80);
+    color: white;
+}
+.btn-lms.danger {
+    background: linear-gradient(135deg, #EF4444, #F87171);
+    color: white;
+}
+
+/* ── Create Form Panel ── */
+.lms-form-panel {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--r-lg);
+    padding: 24px;
+    margin-bottom: 24px;
+}
+.lms-form-panel h2 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 20px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.lms-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+.lms-form-grid .full-width {
+    grid-column: 1 / -1;
+}
+.form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    background: var(--bg);
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--text-primary);
+    transition: border-color 0.2s;
+    box-sizing: border-box;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(255,122,0,.12);
+}
+.form-group textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+/* ── Upload Drop Zone ── */
+.upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: var(--r-md);
+    padding: 24px;
+    text-align: center;
+    background: var(--bg);
+    transition: all 0.3s;
+    cursor: pointer;
+    position: relative;
+}
+.upload-zone:hover,
+.upload-zone.dragover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+.upload-zone input[type="file"] {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+.upload-zone svg {
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+.upload-zone p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 0;
+}
+.upload-zone small {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+/* ── Results Table ── */
+.results-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--border-light);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+}
+.results-table thead th {
+    background: var(--surface-elevated, var(--bg));
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-light);
+}
+.results-table tbody tr {
+    transition: background 0.15s;
+}
+.results-table tbody tr:hover {
+    background: var(--primary-light);
+}
+.results-table tbody td {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-light);
+}
+.results-table tbody tr:last-child td {
+    border-bottom: none;
+}
+.results-table input[type="number"] {
+    width: 80px;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    font-family: var(--font);
+    font-size: 13px;
+    text-align: center;
+    background: var(--bg);
+    color: var(--text-primary);
+}
+.results-table input[type="text"] {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    font-family: var(--font);
+    font-size: 13px;
+    background: var(--bg);
+    color: var(--text-primary);
+}
+
+/* ── Grade Badge ── */
+.grade-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 800;
+}
+.grade-badge.A { background: rgba(34,197,94,.15); color: #16A34A; }
+.grade-badge.B { background: rgba(59,130,246,.15); color: #2563EB; }
+.grade-badge.C { background: rgba(245,158,11,.15); color: #D97706; }
+.grade-badge.D { background: rgba(239,68,68,.15); color: #DC2626; }
+.grade-badge.F { background: rgba(239,68,68,.25); color: #DC2626; }
+
+/* ── Report Card ── */
+.report-card {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+}
+.report-header {
+    background: linear-gradient(135deg, #FF7A00, #FF9E40);
+    padding: 32px;
+    color: white;
+    text-align: center;
+}
+.report-header h1 {
+    font-size: 24px;
+    font-weight: 800;
+    margin: 0 0 4px;
+}
+.report-header p {
+    opacity: 0.9;
+    font-size: 14px;
+    margin: 0;
+}
+.report-body {
+    padding: 24px;
+}
+.report-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding: 16px;
+    background: var(--bg);
+    border-radius: var(--r-md);
+}
+.report-info-item {
+    font-size: 13px;
+}
+.report-info-item strong {
+    color: var(--text-primary);
+}
+.report-info-item span {
+    color: var(--text-secondary);
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 2px;
+}
+
+/* ── Empty State ── */
+.lms-empty {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text-muted);
+}
+.lms-empty svg {
+    opacity: 0.4;
+    margin-bottom: 16px;
+}
+.lms-empty p {
+    font-size: 15px;
+    margin: 0;
+}
+
+/* ── Status Badges ── */
+.status-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+.status-badge.submitted { background: rgba(34,197,94,.1); color: #16A34A; }
+.status-badge.pending { background: rgba(245,158,11,.1); color: #D97706; }
+.status-badge.graded { background: rgba(59,130,246,.1); color: #2563EB; }
+.status-badge.late { background: rgba(239,68,68,.1); color: #DC2626; }
+.status-badge.overdue { background: rgba(239,68,68,.1); color: #DC2626; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .lms-stats { grid-template-columns: repeat(2, 1fr); }
+    .assignment-grid { grid-template-columns: 1fr; }
+    .lms-form-grid { grid-template-columns: 1fr; }
+    .lms-filters { flex-direction: column; align-items: stretch; }
+    .report-info-grid { grid-template-columns: 1fr; }
+}

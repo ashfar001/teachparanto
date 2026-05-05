@@ -1,0 +1,177 @@
+{% extends 'superadmin/base.html' %}
+{% block title %}Dashboard — Aldra Super Admin{% endblock %}
+{% block header_title %}Platform Dashboard{% endblock %}
+{% block extra_style %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<style>
+.chart-wrap { position:relative; height:200px; }
+.school-row:hover .school-actions { opacity:1; }
+.school-actions { opacity:0; transition:.15s; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% if alerts %}
+<div style="margin-bottom:20px;">
+  {% for a in alerts %}
+  <div style="display:flex;align-items:center;justify-content:space-between;background:{% if a.severity == 'red' %}#45050515{% else %}#45300515{% endif %};border:1px solid {% if a.severity == 'red' %}#ef444433{% else %}#f59e0b33{% endif %};border-radius:8px;padding:10px 16px;margin-bottom:8px;">
+    <span style="font-size:.875rem;color:{% if a.severity == 'red' %}var(--red){% else %}var(--yellow){% endif %};">
+      {% if a.severity == 'red' %}⚠ Overdue{% else %}⏳ Trial expiring{% endif %} — <strong>{{ a.code }}</strong>: {{ a.reason }}
+    </span>
+    <a href="{% url 'superadmin_school_detail' a.code %}" class="sa-btn sa-btn-sm sa-btn-outline">View →</a>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- KPI Stats -->
+<div class="sa-stats">
+  <div class="sa-stat">
+    <div class="num blue">{{ stats.total_schools }}</div>
+    <div class="lbl">Total Schools</div>
+    <div class="change">{{ stats.active_schools }} active</div>
+  </div>
+  <div class="sa-stat">
+    <div class="num accent">{{ stats.total_students }}</div>
+    <div class="lbl">Students (all schools)</div>
+  </div>
+  <div class="sa-stat">
+    <div class="num">{{ stats.total_teachers }}</div>
+    <div class="lbl">Teachers (all schools)</div>
+  </div>
+  <div class="sa-stat">
+    <div class="num green">₹{{ stats.collected_this_month|floatformat:0 }}</div>
+    <div class="lbl">Collected This Month</div>
+  </div>
+  <div class="sa-stat">
+    <div class="num red">₹{{ stats.pending_this_month|floatformat:0 }}</div>
+    <div class="lbl">Pending This Month</div>
+  </div>
+  <div class="sa-stat">
+    <div class="num yellow">{{ stats.overdue_schools }}</div>
+    <div class="lbl">Overdue Schools</div>
+  </div>
+  <div class="sa-stat">
+    <div class="num green">₹{{ stats.mrr|floatformat:0 }}</div>
+    <div class="lbl">MRR</div>
+    <div class="change">ARR ₹{{ stats.arr|floatformat:0 }}</div>
+  </div>
+  <div class="sa-stat">
+    <div class="num">{{ stats.trial_schools }}</div>
+    <div class="lbl">On Trial</div>
+  </div>
+</div>
+
+<div class="sa-two-col" style="margin-bottom:24px;">
+  <!-- School breakdown by type -->
+  <div class="sa-card">
+    <div class="sa-section-title">Schools by Type</div>
+    <div class="chart-wrap"><canvas id="typeChart"></canvas></div>
+  </div>
+  <!-- Schools by status -->
+  <div class="sa-card">
+    <div class="sa-section-title">Subscription Status</div>
+    <div class="chart-wrap"><canvas id="statusChart"></canvas></div>
+  </div>
+</div>
+
+<!-- Schools list -->
+<div class="sa-card" style="margin-bottom:24px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+    <div class="sa-section-title" style="margin:0;">Active Schools</div>
+    <a href="{% url 'superadmin_schools' %}" class="sa-btn sa-btn-outline sa-btn-sm">View All</a>
+  </div>
+  <div class="sa-table-wrap">
+    <table class="sa-table">
+      <thead><tr><th>School</th><th>Code</th><th>Plan</th><th>Status</th><th>Monthly</th><th></th></tr></thead>
+      <tbody>
+        {% for item in schools_info|slice:":15" %}
+        <tr class="school-row">
+          <td style="font-weight:600;">{{ item.school.name }}</td>
+          <td><code style="background:var(--surface2);padding:2px 7px;border-radius:5px;font-size:.8rem;">{{ item.school.code }}</code></td>
+          <td>
+            {% if item.profile %}
+            <span class="badge badge-{% if item.profile.plan.plan_type == 'premium' or item.profile.plan.plan_type == 'enterprise' %}purple{% elif item.profile.plan.plan_type == 'basic' %}blue{% else %}gray{% endif %}">
+              {{ item.profile.plan.plan_type|title }}
+            </span>
+            {% else %}<span class="badge badge-gray">—</span>{% endif %}
+          </td>
+          <td>
+            <span class="badge badge-{% if item.payment_status == 'active' %}green{% elif item.payment_status == 'overdue' %}red{% elif item.payment_status == 'trial' %}yellow{% else %}gray{% endif %}">
+              {{ item.payment_status|title }}
+            </span>
+          </td>
+          <td>{% if item.monthly_due %}₹{{ item.monthly_due|floatformat:0 }}{% else %}—{% endif %}</td>
+          <td class="school-actions">
+            <a href="{% url 'superadmin_school_detail' item.school.code %}" class="sa-btn sa-btn-outline sa-btn-sm">View</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:32px;">No schools yet. <a href="{% url 'superadmin_schools' %}" style="color:var(--accent);">Add first school →</a></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Recent payments -->
+<div class="sa-card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+    <div class="sa-section-title" style="margin:0;">Recent Payments</div>
+    <a href="{% url 'superadmin_billing' %}" class="sa-btn sa-btn-outline sa-btn-sm">Billing →</a>
+  </div>
+  <div class="sa-table-wrap">
+    <table class="sa-table">
+      <thead><tr><th>School</th><th>Month</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for p in recent_payments %}
+        <tr>
+          <td>{{ p.school_name|default:p.school_code }}</td>
+          <td>{{ p.month }}</td>
+          <td style="font-weight:700;color:var(--green);">₹{{ p.amount|floatformat:0 }}</td>
+          <td>{{ p.payment_method|title }}</td>
+          <td><span class="badge badge-{% if p.status == 'paid' %}green{% else %}red{% endif %}">{{ p.status|title }}</span></td>
+          <td style="color:var(--muted);">{{ p.payment_date }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">No payments recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const chartDefaults = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { position: 'right', labels: { color: '#8b90a8', boxWidth: 12, font: { size: 11 } } } }
+};
+const COLORS = ['#6366f1','#3b82f6','#22c55e','#f59e0b','#ef4444','#8b5cf6','#06b6d4'];
+
+{% if by_type %}
+new Chart(document.getElementById('typeChart'), {
+  type: 'doughnut',
+  data: {
+    labels: [{% for k,v in by_type.items %}"{{ k }}"{% if not forloop.last %},{% endif %}{% endfor %}],
+    datasets: [{ data: [{% for k,v in by_type.items %}{{ v }}{% if not forloop.last %},{% endif %}{% endfor %}], backgroundColor: COLORS, borderWidth: 0 }]
+  },
+  options: chartDefaults
+});
+{% endif %}
+
+{% if by_status %}
+new Chart(document.getElementById('statusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: [{% for k,v in by_status.items %}"{{ k|title }}"{% if not forloop.last %},{% endif %}{% endfor %}],
+    datasets: [{ data: [{% for k,v in by_status.items %}{{ v }}{% if not forloop.last %},{% endif %}{% endfor %}], backgroundColor: ['#22c55e','#6366f1','#f59e0b','#ef4444','#6b7280'], borderWidth: 0 }]
+  },
+  options: chartDefaults
+});
+{% endif %}
+</script>
+{% endblock %}

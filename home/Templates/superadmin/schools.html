@@ -1,0 +1,239 @@
+{% extends 'superadmin/base.html' %}
+{% block title %}Schools — Super Admin{% endblock %}
+{% block header_title %}School Management{% endblock %}
+
+{% block content %}
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+  <div>
+    <p style="color:var(--muted);font-size:.875rem;">{{ schools_data|length }} school{% if schools_data|length != 1 %}s{% endif %} found</p>
+  </div>
+  <div style="display:flex;gap:10px;">
+    <button class="sa-btn sa-btn-primary" id="openAddSchool">+ Add School</button>
+  </div>
+</div>
+
+<!-- Filters -->
+<form method="get" style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+  <input type="text" name="q" value="{{ search }}" placeholder="Search name / code…" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:.875rem;width:220px;">
+  <select name="type" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:.875rem;" onchange="this.form.submit()">
+    <option value="">All types</option>
+    {% for t in type_choices %}<option value="{{ t }}" {% if type_filter == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+  </select>
+  <select name="status" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:.875rem;" onchange="this.form.submit()">
+    <option value="">All statuses</option>
+    {% for s in status_choices %}<option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s|title }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="sa-btn sa-btn-outline">Search</button>
+  {% if search or type_filter or status_filter %}<a href="{% url 'superadmin_schools' %}" class="sa-btn sa-btn-outline">Clear</a>{% endif %}
+</form>
+
+<!-- Bulk action bar -->
+<form method="post" id="bulkForm">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="bulk_action">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+    <span style="font-size:.8rem;color:var(--muted);"><span id="selectedCount">0</span> selected</span>
+    <select name="bulk_op" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--text);font-size:.8rem;">
+      <option value="">— Bulk action —</option>
+      <option value="activate">Activate</option>
+      <option value="deactivate">Deactivate</option>
+      <option value="mark_overdue">Mark Overdue</option>
+      <option value="export_csv">Export Selected CSV</option>
+    </select>
+    <button type="submit" class="sa-btn sa-btn-outline sa-btn-sm" onclick="return confirmBulk()">Apply</button>
+    <button type="button" class="sa-btn sa-btn-outline sa-btn-sm" onclick="toggleAllCheck()">Select All</button>
+  </div>
+
+<!-- School table -->
+<div class="sa-card">
+  <div class="sa-table-wrap">
+    <table class="sa-table">
+      <thead>
+        <tr>
+          <th style="width:32px;"></th>
+          <th>School</th><th>Code</th><th>Type</th><th>Plan</th><th>Status</th>
+          <th>Students</th><th>Teachers</th><th>Monthly ₹</th><th>Onboarding</th><th>Last Login</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in schools_data %}
+        <tr>
+          <td><input type="checkbox" name="selected_schools" value="{{ item.school.code }}" class="row-check" onchange="updateCount()" style="width:15px;height:15px;cursor:pointer;"></td>
+          <td>
+            <div style="font-weight:600;">{{ item.school.name }}</div>
+            {% if item.profile and item.profile.city %}<div style="font-size:.75rem;color:var(--muted);">{{ item.profile.city }}{% if item.profile.state %}, {{ item.profile.state }}{% endif %}</div>{% endif %}
+          </td>
+          <td><code style="background:var(--surface2);padding:2px 7px;border-radius:5px;font-size:.8rem;">{{ item.school.code }}</code></td>
+          <td>{{ item.profile.school_type|default:"—" }}</td>
+          <td>
+            {% if item.profile %}
+            <span class="badge badge-{% if item.profile.plan.plan_type == 'premium' or item.profile.plan.plan_type == 'enterprise' %}purple{% elif item.profile.plan.plan_type == 'basic' %}blue{% else %}gray{% endif %}">
+              {{ item.profile.plan.plan_type|title }}
+            </span>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if item.profile %}
+            <span class="badge badge-{% if item.profile.sub_status == 'active' %}green{% elif item.profile.sub_status == 'overdue' %}red{% elif item.profile.sub_status == 'trial' %}yellow{% else %}gray{% endif %}">
+              {{ item.profile.sub_status|title }}
+            </span>
+            {% endif %}
+            {% if not item.school.is_active %}<span class="badge badge-red">Inactive</span>{% endif %}
+          </td>
+          <td style="text-align:center;">{{ item.student_count }}</td>
+          <td style="text-align:center;">{{ item.teacher_count }}</td>
+          <td>{% if item.profile and item.profile.plan.monthly_amount %}₹{{ item.profile.plan.monthly_amount|floatformat:0 }}{% else %}—{% endif %}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="width:50px;height:5px;background:var(--border);border-radius:3px;overflow:hidden;">
+                <div style="width:{{ item.onboard_score }}%;height:100%;background:{% if item.onboard_score >= 80 %}var(--green){% elif item.onboard_score >= 40 %}var(--yellow){% else %}var(--red){% endif %};border-radius:3px;"></div>
+              </div>
+              <span style="font-size:.75rem;color:var(--muted);">{{ item.onboard_score }}%</span>
+            </div>
+          </td>
+          <td style="font-size:.75rem;color:var(--muted);">
+            {% if item.profile and item.profile.last_login_at %}{{ item.profile.last_login_at|date:"d M" }}{% else %}Never{% endif %}
+          </td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <a href="{% url 'superadmin_school_detail' item.school.code %}" class="sa-btn sa-btn-outline sa-btn-sm">View</a>
+              <button class="sa-btn sa-btn-outline sa-btn-sm"
+                data-code="{{ item.school.code }}"
+                data-plan="{% if item.profile %}{{ item.profile.plan.plan_type }}{% else %}trial{% endif %}"
+                data-amount="{% if item.profile %}{{ item.profile.plan.monthly_amount|default:0 }}{% else %}0{% endif %}"
+                data-status="{% if item.profile %}{{ item.profile.sub_status }}{% else %}trial{% endif %}"
+                data-notes="{% if item.profile %}{{ item.profile.notes|default:''|escapejs }}{% endif %}"
+                onclick="openEditPlan(this)">Edit Plan</button>
+              <form method="post" style="display:inline;" onsubmit="return confirm('Toggle school active status?')">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="toggle_active">
+                <input type="hidden" name="school_code" value="{{ item.school.code }}">
+                <button type="submit" class="sa-btn sa-btn-sm {% if item.school.is_active %}sa-btn-danger{% else %}sa-btn-outline{% endif %}">
+                  {% if item.school.is_active %}Deactivate{% else %}Activate{% endif %}
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="12" style="text-align:center;color:var(--muted);padding:40px;">No schools found. <button class="sa-btn sa-btn-primary sa-btn-sm" onclick="document.getElementById('addSchoolModal').classList.add('show')">Add first school</button></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</form>
+
+<!-- Add School Modal -->
+<div class="sa-modal-overlay" id="addSchoolModal">
+  <div class="sa-modal" style="max-width:640px;">
+    <div class="sa-modal-header">
+      <h3>Add New School</h3>
+      <button class="sa-close" onclick="document.getElementById('addSchoolModal').classList.remove('show')">✕</button>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_school">
+      <div class="sa-modal-body">
+        <div class="sa-form-grid">
+          <div class="sa-form-group full"><label>School Name *</label><input type="text" name="name" required placeholder="St. Mary's CBSE School"></div>
+          <div class="sa-form-group"><label>School Code * (unique)</label><input type="text" name="code" required placeholder="STMARY" style="text-transform:uppercase;"></div>
+          <div class="sa-form-group"><label>Login Password *</label><input type="password" name="password" required placeholder="school login password"></div>
+          <div class="sa-form-group"><label>School Type</label>
+            <select name="school_type">
+              {% for t in type_choices %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="sa-form-group"><label>City</label><input type="text" name="city" placeholder="Mumbai"></div>
+          <div class="sa-form-group"><label>State</label><input type="text" name="state" placeholder="Maharashtra"></div>
+          <div class="sa-form-group"><label>Principal Name</label><input type="text" name="principal_name" placeholder="Dr. Ramesh Kumar"></div>
+          <div class="sa-form-group"><label>Principal Phone</label><input type="text" name="principal_phone" placeholder="9876543210"></div>
+          <div class="sa-form-group"><label>Plan</label>
+            <select name="plan_type">
+              {% for p in plan_choices %}<option value="{{ p }}">{{ p|title }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="sa-form-group"><label>Monthly Amount (₹)</label><input type="number" name="monthly_amount" placeholder="999" min="0"></div>
+          <div class="sa-form-group"><label>Max Students</label><input type="number" name="max_students" value="200" min="10"></div>
+        </div>
+      </div>
+      <div class="sa-modal-footer">
+        <button type="button" class="sa-btn sa-btn-outline" onclick="document.getElementById('addSchoolModal').classList.remove('show')">Cancel</button>
+        <button type="submit" class="sa-btn sa-btn-primary">Add School</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Plan Modal -->
+<div class="sa-modal-overlay" id="editPlanModal">
+  <div class="sa-modal">
+    <div class="sa-modal-header">
+      <h3>Edit Plan — <span id="editPlanCode"></span></h3>
+      <button class="sa-close" onclick="document.getElementById('editPlanModal').classList.remove('show')">✕</button>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update_plan">
+      <input type="hidden" name="school_code" id="editPlanSchoolCode">
+      <div class="sa-modal-body">
+        <div class="sa-form-grid">
+          <div class="sa-form-group"><label>Plan</label>
+            <select name="plan_type" id="editPlanType">
+              {% for p in plan_choices %}<option value="{{ p }}">{{ p|title }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="sa-form-group"><label>Monthly Amount (₹)</label><input type="number" name="monthly_amount" id="editMonthlyAmount" min="0"></div>
+          <div class="sa-form-group"><label>Subscription Status</label>
+            <select name="sub_status" id="editSubStatus">
+              {% for s in status_choices %}<option value="{{ s }}">{{ s|title }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="sa-form-group full"><label>Internal Notes</label><textarea name="notes" id="editNotes" rows="3" style="resize:vertical;"></textarea></div>
+        </div>
+      </div>
+      <div class="sa-modal-footer">
+        <button type="button" class="sa-btn sa-btn-outline" onclick="document.getElementById('editPlanModal').classList.remove('show')">Cancel</button>
+        <button type="submit" class="sa-btn sa-btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('openAddSchool').onclick = () => document.getElementById('addSchoolModal').classList.add('show');
+
+function updateCount() {
+  document.getElementById('selectedCount').textContent = document.querySelectorAll('.row-check:checked').length;
+}
+let allChecked = false;
+function toggleAllCheck() {
+  allChecked = !allChecked;
+  document.querySelectorAll('.row-check').forEach(cb => { cb.checked = allChecked; });
+  updateCount();
+}
+function confirmBulk() {
+  const op = document.querySelector('[name=bulk_op]').value;
+  const n = document.querySelectorAll('.row-check:checked').length;
+  if (!op) { alert('Select a bulk action first.'); return false; }
+  if (n === 0) { alert('Select at least one school.'); return false; }
+  if (op === 'export_csv') return true;
+  return confirm(`Apply "${op}" to ${n} school(s)?`);
+}
+
+function openEditPlan(btn) {
+  const d = btn.dataset;
+  document.getElementById('editPlanCode').textContent = d.code;
+  document.getElementById('editPlanSchoolCode').value = d.code;
+  document.getElementById('editPlanType').value = d.plan;
+  document.getElementById('editMonthlyAmount').value = d.amount;
+  document.getElementById('editSubStatus').value = d.status;
+  document.getElementById('editNotes').value = d.notes || '';
+  document.getElementById('editPlanModal').classList.add('show');
+}
+</script>
+{% endblock %}

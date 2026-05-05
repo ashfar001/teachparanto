@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<link rel="stylesheet" href="{% static 'CSS/home.css' %}">
+<link rel="stylesheet" href="{% static 'CSS/lms.css' %}">
+<title>Aldra | Report Card — {{ student.name }}</title>
+{% endblock %}
+
+{% block content %}
+<div class="dash fade-up lms-page">
+
+    <!-- Back + PDF button -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <a href="javascript:history.back()" style="display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 13px; text-decoration: none;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            Back
+        </a>
+        <a href="?format=pdf" class="btn-lms primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download PDF
+        </a>
+    </div>
+
+    <!-- Report Card -->
+    <div class="report-card">
+        <!-- Header -->
+        <div class="report-header">
+            <h1>{{ school_name }}</h1>
+            <p>Student Report Card — {{ academic_year }}</p>
+        </div>
+
+        <div class="report-body">
+            <!-- Student Info -->
+            <div class="report-info-grid">
+                <div class="report-info-item">
+                    <span>Student Name</span>
+                    <strong>{{ student.name }}</strong>
+                </div>
+                <div class="report-info-item">
+                    <span>Class</span>
+                    <strong>{{ student.student_class.name|default:"N/A" }}</strong>
+                </div>
+                <div class="report-info-item">
+                    <span>Admission No</span>
+                    <strong>{{ student.admission_number }}</strong>
+                </div>
+                <div class="report-info-item">
+                    <span>Roll No</span>
+                    <strong>{{ student.roll_no|default:"N/A" }}</strong>
+                </div>
+                <div class="report-info-item">
+                    <span>Attendance</span>
+                    <strong style="color: {% if attendance_pct >= 75 %}#16A34A{% elif attendance_pct >= 50 %}#D97706{% else %}#DC2626{% endif %};">
+                        {{ attendance_pct }}% ({{ present_days }}/{{ total_days }} days)
+                    </strong>
+                </div>
+            </div>
+
+            <!-- Marks per exam type -->
+            {% for etype, summary in exam_summaries.items %}
+            <div style="margin-bottom: 28px;">
+                <h3 style="font-size: 15px; font-weight: 700; color: var(--primary); margin: 0 0 12px; display: flex; align-items: center; gap: 8px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    {{ summary.display_name }}
+                </h3>
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Marks</th>
+                            <th>Total</th>
+                            <th>Percentage</th>
+                            <th>Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for subj in summary.subjects %}
+                        <tr>
+                            <td style="font-weight: 600;">{{ subj.subject }}</td>
+                            <td>{{ subj.obtained }}</td>
+                            <td>{{ subj.total }}</td>
+                            <td>
+                                <span style="font-weight: 600; color: {% if subj.percentage >= 70 %}#16A34A{% elif subj.percentage >= 50 %}#D97706{% else %}#DC2626{% endif %};">
+                                    {{ subj.percentage }}%
+                                </span>
+                            </td>
+                            <td><span class="grade-badge {{ subj.grade.0 }}">{{ subj.grade }}</span></td>
+                        </tr>
+                        {% endfor %}
+                        <!-- Total row -->
+                        <tr style="background: var(--primary-light); font-weight: 700;">
+                            <td>Overall</td>
+                            <td>{{ summary.total_obtained }}</td>
+                            <td>{{ summary.total_max }}</td>
+                            <td>
+                                <span style="font-weight: 800; font-size: 15px; color: var(--primary);">
+                                    {{ summary.overall_percentage }}%
+                                </span>
+                            </td>
+                            <td><span class="grade-badge {{ summary.overall_grade.0 }}" style="width: 38px; height: 38px; font-size: 14px;">{{ summary.overall_grade }}</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            {% empty %}
+            <div class="lms-empty">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+                </svg>
+                <p>No exam results available for this student.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock content %}

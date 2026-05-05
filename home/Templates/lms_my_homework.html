@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<title>Aldra — My Homework</title>
+<style>
+.hw-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.hw-header { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+.hw-back-btn {
+  width: 40px; height: 40px; border-radius: 14px; background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; margin-top: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.hw-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.hw-header-text { flex: 1; }
+.hw-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; }
+.hw-subtitle { font-size: 13px; color: #7A7A7A; margin-top: 4px; }
+
+.hw-chips { display: flex; gap: 8px; padding: 14px 20px 0; overflow-x: auto; scrollbar-width: none; }
+.hw-chips::-webkit-scrollbar { display: none; }
+.hw-chip {
+  flex-shrink: 0; padding: 7px 16px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; border: 1px solid #EAEAEA;
+  background: #FFF; color: #555; cursor: pointer; transition: all .15s;
+}
+.hw-chip.active { background: #1A1A1A; color: #FFF; border-color: #1A1A1A; }
+
+.hw-section { padding: 18px 20px 8px; font-size: 11px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; }
+
+.hw-card {
+  margin: 0 20px 10px; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 20px; padding: 16px 18px; box-shadow: 0 1px 6px rgba(0,0,0,.05);
+}
+.hw-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.hw-card-subject { font-size: 11px; font-weight: 700; color: #FF7A00; text-transform: uppercase; letter-spacing: .4px; }
+.hw-pill { font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; flex-shrink: 0; }
+.hw-pill.pending   { background: #FFF0E6; color: #FF7A00; }
+.hw-pill.submitted { background: #E8F9EF; color: #12994A; }
+.hw-pill.overdue   { background: #FFE4E4; color: #CC2B2B; }
+.hw-card-title { font-size: 14px; font-weight: 700; color: #1A1A1A; margin-top: 6px; line-height: 1.3; }
+.hw-card-desc { font-size: 12.5px; color: #7A7A7A; margin-top: 4px; line-height: 1.5; }
+.hw-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+.hw-due { font-size: 11.5px; color: #AAAAAA; font-weight: 500; display: flex; align-items: center; gap: 5px; }
+.hw-due svg { width: 13px; height: 13px; stroke-width: 2; }
+.hw-submit-btn {
+  padding: 9px 18px; border-radius: 12px;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00); color: #FFF;
+  font-size: 12px; font-weight: 700; border: none; font-family: inherit;
+  cursor: pointer; box-shadow: 0 3px 10px rgba(255,122,0,.3); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.hw-submit-btn svg { width: 13px; height: 13px; stroke: #FFF; stroke-width: 2.5; }
+.hw-done-label { font-size: 12px; font-weight: 600; color: #12994A; display: flex; align-items: center; gap: 5px; }
+.hw-done-label svg { width: 14px; height: 14px; stroke: #12994A; stroke-width: 2.5; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hw-page">
+
+  <header class="hw-header">
+    <a href="{% url 'parent_dashboard' %}" class="hw-back-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div class="hw-header-text">
+      <div class="hw-title">My Homework</div>
+      <div class="hw-subtitle">Assignments and submission status</div>
+    </div>
+  </header>
+
+  <div class="hw-chips">
+    <div class="hw-chip active">All</div>
+    <div class="hw-chip">Pending</div>
+    <div class="hw-chip">Submitted</div>
+    <div class="hw-chip">Overdue</div>
+  </div>
+
+  <div class="hw-section">Due Soon</div>
+
+  {% for hw in homework %}
+  <div class="hw-card">
+    <div class="hw-card-top">
+      <div class="hw-card-subject">{{ hw.subject }}</div>
+      <span class="hw-pill {% if hw.submitted %}submitted{% elif hw.overdue %}overdue{% else %}pending{% endif %}">
+        {% if hw.submitted %}Submitted{% elif hw.overdue %}Overdue{% else %}Pending{% endif %}
+      </span>
+    </div>
+    <div class="hw-card-title">{{ hw.title }}</div>
+    <div class="hw-card-desc">{{ hw.description|truncatechars:80 }}</div>
+    <div class="hw-card-footer">
+      <div class="hw-due">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Due {{ hw.due_date|date:"M j" }}
+      </div>
+      {% if hw.submitted %}
+      <div class="hw-done-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Submitted
+      </div>
+      {% else %}
+      <a href="{% url 'lms_submit' hw.id %}" class="hw-submit-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Submit
+      </a>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="hw-card">
+    <div class="hw-card-top">
+      <div class="hw-card-subject">Mathematics</div>
+      <span class="hw-pill pending">Pending</span>
+    </div>
+    <div class="hw-card-title">Chapter 8 — Exercise 8.3 (Q1–10)</div>
+    <div class="hw-card-desc">Solve all 10 questions from exercise 8.3. Show full working.</div>
+    <div class="hw-card-footer">
+      <div class="hw-due">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Due May 5
+      </div>
+      <a href="#" class="hw-submit-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Submit
+      </a>
+    </div>
+  </div>
+
+  <div class="hw-section">Submitted</div>
+
+  <div class="hw-card">
+    <div class="hw-card-top">
+      <div class="hw-card-subject">Science</div>
+      <span class="hw-pill submitted">Submitted</span>
+    </div>
+    <div class="hw-card-title">Lab Report — Light and Optics</div>
+    <div class="hw-card-desc">Write a detailed report on the refraction experiment.</div>
+    <div class="hw-card-footer">
+      <div class="hw-due">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Due May 1
+      </div>
+      <div class="hw-done-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Submitted
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+</div>
+
+<script>
+  document.querySelectorAll('.hw-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.hw-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+</script>
+{% endblock %}

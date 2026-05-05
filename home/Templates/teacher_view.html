@@ -1,62 +1,103 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block style %}
-<link rel="stylesheet" href="{% static 'CSS/teacherandstudent_view.css' %}">
+<link rel="stylesheet" href="{% static 'CSS/view_edit.css' %}">
+<title>Aldra | {{ teacher.name }}</title>
 {% endblock %}
 
 {% block content %}
-<div class="main page-container">
-  <div class="page-header small">
-    <div class="header-info">
+<div class="fade-up">
+
+  <!-- Header -->
+  <div class="ve-header">
+    <div class="ve-header-info">
       <h1>Teacher Details</h1>
       <p>Profile, classes and contact</p>
     </div>
-    <div class="header-actions">
+    <div class="ve-header-actions">
       {% if request.user.is_authenticated %}
-        <a href="{% url 'teacher_edit' teacher.id %}" class="btn btn-edit">Edit</a>
+      <a href="{% url 'teacher_edit' teacher.id %}" class="ve-btn ve-btn-primary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
+        </svg>
+        Edit
+      </a>
       {% endif %}
-      <a href="{% url 'teachers' %}" class="btn btn-secondary">Back</a>
+      <a href="{% url 'teachers' %}" class="ve-btn ve-btn-secondary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        Back
+      </a>
     </div>
   </div>
 
-  <div class="box detail-box">
-    <div class="detail-grid">
-      <div class="card profile-card">
-        <div class="avatar">{{ teacher.name|slice:":1" }}</div>
-        <h3>{{ teacher.name }}</h3>
-        <p class="muted">{{ teacher.email }}</p>
-        <p class="muted">Department: {{ teacher.department|default:'-' }}</p>
-      </div>
+  <!-- Detail Grid -->
+  <div class="ve-detail-grid">
 
-      <div class="card info-card">
-        <h4>Details</h4>
-        <dl>
-          <dt>Phone</dt><dd>{{ teacher.phone|default:'-' }}</dd>
-          <dt>Specialization</dt><dd>{{ teacher.subject_specialization|default:'-' }}</dd>
-          <dt>Subjects</dt><dd>{% for s in teacher.subjects.all %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</dd>
-          <dt>Class In Charge</dt><dd>{% if teacher.class_in_charge %}<a href="{% url 'class_view' class_id=teacher.class_in_charge.id %}">{{ teacher.class_in_charge.name }}</a>{% else %}-{% endif %}</dd>
-        </dl>
-      </div>
+    <!-- Profile Card -->
+    <div class="ve-profile-card">
+      <div class="ve-avatar">{{ teacher.name|first|upper }}</div>
+      <h3 class="ve-profile-name">{{ teacher.name }}</h3>
+      <p class="ve-profile-meta">{{ teacher.email }}</p>
+      <p class="ve-profile-meta">Department: {{ teacher.department|default:'—' }}</p>
     </div>
+
+    <!-- Info Card -->
+    <div class="ve-info-card">
+      <h4 class="ve-info-title">Details</h4>
+      <dl class="ve-info-list">
+        <dt>Phone</dt>
+        <dd>{{ teacher.phone|default:'—' }}</dd>
+
+        <dt>Specialization</dt>
+        <dd>{{ teacher.subject_specialization|default:'—' }}</dd>
+
+        <dt>Subjects</dt>
+        <dd>{% for s in teacher.subjects.all %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</dd>
+
+        <dt>Class In Charge</dt>
+        <dd>
+          {% if teacher.class_in_charge %}
+            <a href="{% url 'class_view' class_id=teacher.class_in_charge.id %}">{{ teacher.class_in_charge.name }}</a>
+          {% else %}—{% endif %}
+        </dd>
+      </dl>
+    </div>
+
   </div>
 
-  <div class="box">
-    <div class="text">
-      <h4>Assigned Classes</h4>
-      <h5>Classes where this teacher is homeroom teacher</h5>
+  <!-- Assigned Classes -->
+  <div class="ve-section">
+    <div class="ve-section-header">
+      <div>
+        <h4 class="ve-section-title">Assigned Classes</h4>
+        <p class="ve-section-sub">Classes where this teacher is homeroom teacher</p>
+      </div>
     </div>
     {% if teacher.class_in_charge %}
-      <div class="sdata">
-        <h6>{{ teacher.class_in_charge.name }}</h6>
-        <h6>{{ teacher.class_in_charge.grade }}</h6>
-        <h6>{{ teacher.class_in_charge.room }}</h6>
-        <h6>{{ teacher.class_in_charge.academic_year }}</h6>
-        <a href="{% url 'class_view' class_id=teacher.class_in_charge.id %}" class="btn btn-edit">Open</a>
+      <div class="ve-class-row">
+        <span class="ve-class-row-label">{{ teacher.class_in_charge.name }}</span>
+        <span class="ve-class-row-meta">{{ teacher.class_in_charge.grade }}</span>
+        <span class="ve-class-row-meta">Room {{ teacher.class_in_charge.room }}</span>
+        <span class="ve-class-row-meta">{{ teacher.class_in_charge.academic_year }}</span>
+        <a href="{% url 'class_view' class_id=teacher.class_in_charge.id %}" class="ve-btn ve-btn-primary">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+          Open
+        </a>
       </div>
     {% else %}
-      <div class="no-data">No assigned classes.</div>
+      <div class="ve-empty-state">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+        </svg>
+        No assigned classes.
+      </div>
     {% endif %}
   </div>
-</div>
 
+</div>
 {% endblock content %}

@@ -1,201 +1,419 @@
-
-{% extends 'base.html'%}
+{% extends 'base.html' %}
 {% load static %}
-{%  block style%}
-<link rel="stylesheet" href="{% static 'CSS/teachers.css' %}">
-{% endblock%}
+
+{% block style %}
+<title>Aldra — Students</title>
+<style>
+/* ── Page shell ── */
+.s-page {
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Header ── */
+.s-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px 20px 0;
+}
+
+.s-back-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid #EAEAEA;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #333;
+  text-decoration: none;
+  margin-top: 2px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+
+.s-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+
+.s-header-text { flex: 1; min-width: 0; }
+
+.s-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: #1A1A1A;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+}
+
+.s-subtitle {
+  font-size: 13px;
+  color: #7A7A7A;
+  font-weight: 450;
+  line-height: 1.45;
+  margin-top: 4px;
+  max-width: 240px;
+}
+
+.s-fab {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00);
+  border: none;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(255,93,0,.28);
+  cursor: pointer;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.s-fab svg { width: 20px; height: 20px; stroke-width: 2.5; }
+
+/* ── Search row ── */
+.s-search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 20px 0;
+}
+
+.s-search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #FFFFFF;
+  border: 1px solid #EAEAEA;
+  border-radius: 18px;
+  padding: 12px 16px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+
+.s-search svg { width: 17px; height: 17px; stroke: #9A9A9A; stroke-width: 2; flex-shrink: 0; }
+
+.s-search input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 14px;
+  color: #333;
+  font-weight: 450;
+}
+
+.s-search input::placeholder { color: #AAAAAA; }
+
+.s-filter-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1px solid #EAEAEA;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+  cursor: pointer;
+  color: #333;
+  flex-shrink: 0;
+}
+
+.s-filter-btn svg { width: 18px; height: 18px; stroke-width: 2; }
+
+/* ── Stats row ── */
+.s-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 16px 20px 0;
+}
+
+.s-stat {
+  background: #FFFFFF;
+  border: 1px solid #EAEAEA;
+  border-radius: 18px;
+  padding: 14px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+
+.s-stat-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.s-stat-icon.orange { background: #FFF0E6; color: #FF7A00; }
+.s-stat-icon.blue   { background: #EEF3FF; color: #3B6DDB; }
+.s-stat-icon.pink   { background: #FFF0F3; color: #E05C88; }
+.s-stat-icon svg { width: 15px; height: 15px; stroke-width: 2; }
+
+.s-stat-num {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1A1A1A;
+  line-height: 1;
+  letter-spacing: -0.3px;
+}
+
+.s-stat-label {
+  font-size: 10px;
+  color: #7A7A7A;
+  font-weight: 500;
+  margin-top: 2px;
+  line-height: 1;
+}
+
+/* ── Student list card ── */
+.s-list-card {
+  margin: 16px 20px 0;
+  background: #FFFFFF;
+  border: 1px solid #EAEAEA;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+
+.s-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  text-decoration: none;
+  color: inherit;
+  border-bottom: 1px solid #F5F5F5;
+  transition: background 0.12s;
+}
+
+.s-row:last-child { border-bottom: none; }
+.s-row:active { background: #FAFAFA; }
+
+/* Avatar */
+.s-av {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+  letter-spacing: 0.3px;
+}
+
+/* Pastel avatar palette — cycles via nth-child */
+.s-row:nth-child(6n+1) .s-av { background: #FFE8D6; color: #D95B00; }
+.s-row:nth-child(6n+2) .s-av { background: #E8E3FF; color: #5C3DC9; }
+.s-row:nth-child(6n+3) .s-av { background: #FFE8D6; color: #D95B00; }
+.s-row:nth-child(6n+4) .s-av { background: #FFE0E0; color: #CC2B2B; }
+.s-row:nth-child(6n+5) .s-av { background: #FFE8D6; color: #D95B00; }
+.s-row:nth-child(6n+0) .s-av { background: #FFE0E0; color: #CC2B2B; }
+
+.s-row-info { flex: 1; min-width: 0; }
+
+.s-row-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1A1A1A;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.s-row-meta {
+  font-size: 12px;
+  color: #7A7A7A;
+  margin-top: 3px;
+  font-weight: 450;
+}
+
+.s-row-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.s-pill-active {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #EDF9F0;
+  color: #15803D;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid rgba(21,128,61,.12);
+}
+
+.s-dots {
+  color: #BBBBBB;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+
+/* ── Empty state ── */
+.s-empty {
+  padding: 48px 20px;
+  text-align: center;
+  color: #9A9A9A;
+}
+
+.s-empty-title { font-size: 15px; font-weight: 700; color: #333; margin-bottom: 6px; }
+.s-empty-sub { font-size: 13px; }
+
+/* ── Bottom nav override: hide desktop rail on this page ── */
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
 
 {% block content %}
+<div class="s-page">
 
-<div class="main1">
-    <div class="title">
-        <div class="header-info">
-            <h3>Student Management</h3>
-            <h4>Manage student information and enrollment</h4>
-        </div>
+  <!-- Header -->
+  <header class="s-header">
+    <a href="{% url 'home' %}" class="s-back-btn" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </a>
+    <div class="s-header-text">
+      <div class="s-title">Students</div>
+      <div class="s-subtitle">Manage all students and their academic information</div>
     </div>
-        <div class="add">
-            <button id="openFormBtn" class="add-class-btn">
-                <img src="{% static 'images/add.png' %}" alt="">
-                <span class="add-label">Add Student</span>
-            </button>
-            <div id="floatingForm">
-                <div class="form-header">
-                    <h2 class="form-title">Add New Student</h2>
-                </div>
-                <form method="post" enctype="multipart/form-data" class="add-form">
-                    {% csrf_token %}
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="id_name">Name</label>
-                            {{ form.name }}
-                        </div>
-                        <div class="form-group">
-                            <label for="id_admission_number">Admission Number</label>
-                            {{ form.admission_number }}
-                        </div>
-                        <div class="form-group">
-                            <label for="id_roll_no">Roll Number</label>
-                            {{ form.roll_no }}
-                        </div>
-                        <div class="form-group">
-                            <label for="id_student_class">Class</label>
-                            {{ form.student_class }}
-                        </div>
-                        <div class="form-group">
-                            <label for="id_student_email">Email</label>
-                            {{ form.student_email }}
-                        </div>
-                        <div class="form-group">
-                            <label for="id_date_of_birth">Date of Birth</label>
-                            {{ form.date_of_birth }}
-                        </div>
-                        <div class="form-group">
-                            <label for="id_gender">Gender</label>
-                            {{ form.gender }}
-                        </div>
-                        <div class="form-group">
-                            <label for="id_blood_group">Blood Group</label>
-                            {{ form.blood_group }}
-                        </div>
-                        <div class="form-group">
-                            <label for="id_parent_contact">Parent Contact</label>
-                            {{ form.parent_contact }}
-                        </div>
-                        <div class="form-group">
-                            <label for="id_guardian_name">Guardian Name</label>
-                            {{ form.guardian_name }}
-                        </div>
-                        <div class="form-group">
-                            <label for="id_guardian_email">Guardian Email</label>
-                            {{ form.guardian_email }}
-                        </div>
-                        <div class="form-group">
-                            <label for="id_emergency_contact">Emergency Contact</label>
-                            {{ form.emergency_contact }}
-                        </div>
-                        <div class="form-group full-width">
-                            <label for="id_student_address">Address</label>
-                            {{ form.student_address }}
-                        </div>
-                        <div class="form-group">
-                            <label for="id_student_photo">Photo</label>
-                            {{ form.student_photo }}
-                        </div>
-                        <div class="form-group">
-                            <label for="id_status">Status</label>
-                            {{ form.status }}
-                        </div>
-                    </div>
-                    <div class="form-actions">
-                        <button type="submit" class="btn-save">Add Student</button>
-                        <button type="button" id="closeFormBtn" class="btn-cancel">Cancel</button>
-                    </div>
-                </form>
-            </div>
-            <!-- form styles moved to Static/CSS/teachers.css -->
-        </div>
-        <div class="box">
-            <div class="text">
-                <h4>Students ({{ students|length }})</h4>
-                <h5>All registered students in the system</h5>
-            </div>
+    <button class="s-fab" onclick="document.getElementById('addStudentModal').showModal()" aria-label="Add student">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+    </button>
+  </header>
 
-            <!-- Search Box -->
-            <div class="search">
-                <img src="{% static 'images/search1.png' %}" alt="">
-                <input type="text" id="studentSearch" placeholder="Search students...">
-            </div>
+  <!-- Search -->
+  <div class="s-search-row">
+    <label class="s-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input id="studentSearch" type="search" placeholder="Search students..." autocomplete="off">
+    </label>
+    <button class="s-filter-btn" aria-label="Filter">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 6h16M7 12h10M10 18h4"/>
+      </svg>
+    </button>
+  </div>
 
-            <!-- Table Header -->
-           <div class="header">
-                <h5>Name</h5>
-                <h5>Email</h5>
-                <h5>Grade</h5>
-                <h5>Class</h5>
-                <h5>Enrollment Date</h5>
-                <h5>Status</h5>
-                <h5>Action</h5>
-            </div>
+  <!-- Stats -->
+  <div class="s-stats">
+    <div class="s-stat">
+      <div class="s-stat-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div class="s-stat-info">
+        <div class="s-stat-num">{{ students|length }}</div>
+        <div class="s-stat-label">Total Students</div>
+      </div>
+    </div>
+    <div class="s-stat">
+      <div class="s-stat-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div class="s-stat-info">
+        <div class="s-stat-num">{{ boys_count|default:"—" }}</div>
+        <div class="s-stat-label">Boys</div>
+      </div>
+    </div>
+    <div class="s-stat">
+      <div class="s-stat-icon pink">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>
+        </svg>
+      </div>
+      <div class="s-stat-info">
+        <div class="s-stat-num">{{ girls_count|default:"—" }}</div>
+        <div class="s-stat-label">Girls</div>
+      </div>
+    </div>
+  </div>
 
-            <!-- table styles moved to Static/CSS/teachers.css -->
-            {% for student in students %}
-            <div class="sdata">
-                <h6>{{ student.name }}</h6>
-                <h6>{{ student.student_email|default:"N/A" }}</h6>
-                <h6>{{ student.student_class.grade|default:"N/A" }}</h6>
-                <h6>{{ student.student_class.name }}</h6>
-                <h6>{{ student.enrollment_date|date:"d-m-Y"|default:"N/A" }}</h6>
-                <span class="{{ student.status }}">{{ student.status|title }}</span>
-                <div class="action">
-                    <a href="{% url 'student_edit' student.id %}" class="edit">
-                        <img src="{% static 'images/edit.png' %}" alt="Edit">
-                    </a>
-                    <a href="{% url 'student_view' student.id %}" class="view1">
-                        <img src="{% static 'images/view.png' %}" alt="View">
-                    </a>
-                </div>
-            </div>
-            {% empty %}
-            <div class="sdata no-data">
-                <h6>No students found</h6>
-            </div>
-            {% endfor %}
-        </div>
+  <!-- Student list -->
+  <div class="s-list-card" id="studentList">
+    {% for student in students %}
+    <a href="{% url 'student_view' student.id %}" class="s-row student-card">
+      <div class="s-av">{{ student.name|slice:":2"|upper }}</div>
+      <div class="s-row-info">
+        <div class="s-row-name">{{ student.name }}</div>
+        <div class="s-row-meta">{{ student.student_class.name|default:"No class" }} • Roll No. {{ student.roll_no|default:"—" }}</div>
+      </div>
+      <div class="s-row-right">
+        <span class="s-pill-active">Active</span>
+        <span class="s-dots">⋮</span>
+      </div>
+    </a>
+    {% empty %}
+    <div class="s-empty">
+      <div class="s-empty-title">No students yet</div>
+      <div class="s-empty-sub">Tap + to add your first student.</div>
+    </div>
+    {% endfor %}
+  </div>
 
-                </div>
-                <hr class="hhr1">
-                </div>
+</div>{# /s-page #}
 
-
-
-
-
+<!-- Add student modal -->
+<dialog id="addStudentModal" style="border:0;width:min(390px,calc(100% - 28px));border-radius:28px;padding:20px;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.14);">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+    <h2 style="font-size:18px;font-weight:800;color:#1A1A1A;">Add Student</h2>
+    <button style="width:36px;height:36px;border-radius:12px;border:1px solid #EAEAEA;background:#FAFAFA;cursor:pointer;font-size:16px;color:#666;" onclick="document.getElementById('addStudentModal').close()">×</button>
+  </div>
+  <form method="post" enctype="multipart/form-data" action="{% url 'student_register' %}" style="display:grid;gap:10px;max-height:70vh;overflow:auto;">
+    {% csrf_token %}
+    {{ form.name }}{{ form.admission_number }}{{ form.roll_no }}{{ form.student_class }}
+    {{ form.student_email }}{{ form.date_of_birth }}{{ form.gender }}{{ form.parent_contact }}
+    <button type="submit" style="height:52px;border-radius:16px;background:linear-gradient(135deg,#FF7A00,#FF4D00);border:none;color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin-top:4px;">Add Student</button>
+  </form>
+</dialog>
 
 <script>
-<!------------- button form-------------- -->
-const openBtn = document.getElementById('openFormBtn');
-const closeBtn = document.getElementById('closeFormBtn');
-const form = document.getElementById('floatingForm');
-openBtn.onclick = () => form.style.display = 'block';
-closeBtn.onclick = () => form.style.display = 'none';
+  // Style form inputs
+  document.querySelectorAll('#addStudentModal input,#addStudentModal select').forEach(el => {
+    el.style.cssText = 'display:block;width:100%;padding:12px 14px;border:1px solid #EAEAEA;border-radius:14px;font-size:14px;outline:none;font-family:inherit;background:#FAFAFA;color:#333;';
+  });
 
-// Search functionality
-document.getElementById('studentSearch').addEventListener('input', function(e) {
-    const searchText = e.target.value.toLowerCase();
-    const rows = document.querySelectorAll('.sdata');
-    
-    rows.forEach(row => {
-        const text = row.textContent.toLowerCase();
-        row.style.display = text.includes(searchText) ? '' : 'none';
+  // Live search filter
+  const searchInput = document.getElementById('studentSearch');
+  searchInput?.addEventListener('input', e => {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.student-card').forEach(row => {
+      row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
     });
-});
+  });
 </script>
-{% endblock content %}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+{% endblock %}

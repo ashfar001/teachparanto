@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Aldra - The Evolution School System</title>
+  <link rel="stylesheet" href="{% static 'CSS/aldra-mobile.css' %}">
+</head>
+<body>
+  <main class="aldra-welcome">
+    <section class="welcome-brand-lockup" aria-label="Aldra brand">
+      <img class="welcome-logo" src="/media/Brand/logo%20png.png" alt="Aldra">
+      <div>
+        <div class="welcome-brand-name">Aldra</div>
+        <span class="welcome-brand-sub">The Evolution School System</span>
+      </div>
+    </section>
+
+    <section class="welcome-copy">
+      <h1>Smarter Schools.<br><span>Brighter Futures.</span></h1>
+      <p>AI-powered School ERP to manage academics, communication, fees and more — all in one place.</p>
+    </section>
+
+    <section class="welcome-feature-cloud" aria-hidden="true">
+      <span class="welcome-orbit"></span>
+      <span class="welcome-dot one"></span>
+      <span class="welcome-dot two"></span>
+      <span class="welcome-feature cap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M7 11v4.5c1.4 1.2 3.1 1.8 5 1.8s3.6-.6 5-1.8V11"/></svg>
+      </span>
+      <span class="welcome-feature user">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+      </span>
+      <span class="welcome-feature chart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V9"/><path d="M12 19V5"/><path d="M19 19v-7"/></svg>
+      </span>
+      <span class="welcome-feature chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 14.5a4 4 0 0 1-4 4H9l-5 3V7a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>
+      </span>
+      <span class="welcome-logo-tile"><img src="/media/Brand/logo%20png.png" alt=""></span>
+    </section>
+
+    <section class="welcome-actions">
+      <a class="welcome-primary" href="{% url 'school_login' %}">
+        Continue
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </a>
+    </section>
+
+    <p class="welcome-footer">Built for <strong>Admins.</strong> Loved by Teachers.<br>Trusted by Parents.</p>
+  </main>
+</body>
+</html>

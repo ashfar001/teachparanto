@@ -1,100 +1,552 @@
-{% extends 'base.html'%}
+{% extends 'base.html' %}
 {% load static %}
+
 {% block style %}
-    <link rel="stylesheet" href="{% static 'CSS/attendance.css' %}">
+<title>Aldra — Attendance</title>
+<style>
+/* ── Page shell ── */
+.at-page {
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  background: #FCFCFC;
+  padding: 0 0 calc(146px + env(safe-area-inset-bottom, 0px));
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Header ── */
+.at-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px 20px 0;
+}
+
+.at-back-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid #EAEAEA;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #333;
+  text-decoration: none;
+  margin-top: 2px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+
+.at-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+
+.at-header-text { flex: 1; min-width: 0; }
+
+.at-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: #1A1A1A;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+}
+
+.at-subtitle {
+  font-size: 13px;
+  color: #7A7A7A;
+  font-weight: 450;
+  line-height: 1.45;
+  margin-top: 4px;
+}
+
+.at-cal-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid #EAEAEA;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #FF7A00;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  cursor: pointer;
+  text-decoration: none;
+  margin-top: 2px;
+}
+
+.at-cal-btn svg { width: 18px; height: 18px; stroke-width: 2; }
+
+/* ── Date selector ── */
+.at-date-card {
+  margin: 16px 20px 0;
+  background: #FFFFFF;
+  border: 1px solid #EAEAEA;
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+
+.at-date-nav {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  border: 1px solid #EAEAEA;
+  background: #FAFAFA;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #555;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.at-date-nav svg { width: 16px; height: 16px; stroke-width: 2.2; }
+
+.at-date-center { text-align: center; }
+
+.at-date-main {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1A1A1A;
+  letter-spacing: -0.2px;
+  line-height: 1.1;
+}
+
+.at-date-day {
+  font-size: 12px;
+  color: #7A7A7A;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+/* ── Class selector ── */
+.at-class-wrap {
+  margin: 10px 20px 0;
+  position: relative;
+}
+
+.at-class-select {
+  width: 100%;
+  background: #FFFFFF;
+  border: 1px solid #EAEAEA;
+  border-radius: 18px;
+  padding: 14px 42px 14px 18px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1A1A1A;
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+
+.at-class-chevron {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #7A7A7A;
+}
+
+.at-class-chevron svg { width: 16px; height: 16px; stroke-width: 2.2; }
+
+/* ── Summary stats ── */
+.at-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 14px 20px 0;
+}
+
+.at-stat {
+  background: #FFFFFF;
+  border: 1px solid #EAEAEA;
+  border-radius: 18px;
+  padding: 14px 10px;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+
+.at-stat-num {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+.at-stat-num.green  { color: #16A34A; }
+.at-stat-num.orange { color: #FF5B00; }
+.at-stat-num.gray   { color: #9A9A9A; }
+
+.at-stat-icon-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.at-stat-label {
+  font-size: 11px;
+  color: #7A7A7A;
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+/* ── Attendance list ── */
+.at-list-card {
+  margin: 14px 20px 0;
+  background: #FFFFFF;
+  border: 1px solid #EAEAEA;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+
+.at-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  border-bottom: 1px solid #F5F5F5;
+}
+
+.at-row:last-child { border-bottom: none; }
+
+/* Avatar */
+.at-av {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.at-av img { width: 100%; height: 100%; object-fit: cover; }
+
+.at-row:nth-child(6n+1) .at-av { background: #EDF5FF; color: #2E6FBE; }
+.at-row:nth-child(6n+2) .at-av { background: #F0FFF4; color: #16803A; }
+.at-row:nth-child(6n+3) .at-av { background: #FFE8D6; color: #D95B00; }
+.at-row:nth-child(6n+4) .at-av { background: #FFE0E0; color: #CC2B2B; }
+.at-row:nth-child(6n+5) .at-av { background: #FFE8D6; color: #D95B00; }
+.at-row:nth-child(6n+0) .at-av { background: #EEE8FF; color: #5C3DC9; }
+
+.at-row-info { flex: 1; min-width: 0; }
+
+.at-row-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1A1A1A;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.at-row-roll {
+  font-size: 12px;
+  color: #7A7A7A;
+  margin-top: 2px;
+  font-weight: 450;
+}
+
+.at-row-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Status pills */
+.at-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s;
+}
+
+.at-pill.present { background: #EDF9F0; color: #15803D; border-color: rgba(21,128,61,.12); }
+.at-pill.absent  { background: #FFF0E6; color: #D95B00; border-color: rgba(217,91,0,.12); }
+.at-pill.leave   { background: #F5F5F5; color: #7A7A7A; border-color: #EAEAEA; }
+
+/* Custom checkbox */
+.at-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1.5px solid #DDDDDD;
+  background: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+
+.at-check.checked {
+  background: #FF7A00;
+  border-color: #FF7A00;
+}
+
+.at-check.checked svg { display: block; }
+.at-check svg { display: none; width: 13px; height: 13px; stroke: #fff; stroke-width: 2.5; }
+
+/* ── Messages ── */
+.at-msg {
+  margin: 12px 20px 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.at-msg.success { background: #EDF9F0; color: #15803D; border: 1px solid rgba(21,128,61,.15); }
+.at-msg.error   { background: #FFF0F0; color: #CC2B2B; border: 1px solid rgba(204,43,43,.15); }
+
+/* ── Save button ── */
+.at-save-wrap {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  width: min(390px, calc(100% - 40px));
+  z-index: 200;
+}
+
+.at-save-btn {
+  width: 100%;
+  height: 56px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00);
+  border: none;
+  color: #fff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(255,93,0,.28);
+  letter-spacing: 0.1px;
+  transition: opacity 0.15s;
+}
+
+.at-save-btn:active { opacity: 0.88; }
+
+/* ── Hide desktop nav on mobile ── */
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; background:#FCFCFC !important; }
+}
+</style>
 {% endblock %}
 
 {% block content %}
+<div class="at-page">
 
+  <!-- Header -->
+  <header class="at-header">
+    <a href="{% url 'home' %}" class="at-back-btn" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </a>
+    <div class="at-header-text">
+      <div class="at-title">Attendance</div>
+      <div class="at-subtitle">Mark and monitor attendance in real-time</div>
+    </div>
+    <button class="at-cal-btn" aria-label="Calendar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="3"/>
+        <path d="M16 2v4M8 2v4M3 10h18"/>
+      </svg>
+    </button>
+  </header>
 
-<div class="page-container">
-    <div class="page-header">
-        <div class="header-info">
-            <h1>Attendance</h1>
-            <p class="muted">Record attendance for each class. Select a class and date, then mark each student.</p>
+  <!-- Flash messages -->
+  {% if messages %}
+  {% for msg in messages %}
+  <div class="at-msg {% if msg.tags == 'success' %}success{% else %}error{% endif %}">{{ msg }}</div>
+  {% endfor %}
+  {% endif %}
+
+  <!-- Date & class filter form (GET) -->
+  <form method="get" id="filterForm">
+    <input type="hidden" name="date" id="dateInput" value="{{ selected_date }}">
+    <input type="hidden" name="class" id="classInputHidden" value="{{ selected_class }}">
+
+    <!-- Date selector -->
+    <div class="at-date-card">
+      <button type="button" class="at-date-nav" id="prevDateBtn" aria-label="Previous day">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+      </button>
+      <div class="at-date-center">
+        <div class="at-date-main" id="displayDate">{{ selected_date|date:"d M Y"|default:"20 May 2025" }}</div>
+        <div class="at-date-day" id="displayDay">{{ selected_date|date:"l"|default:"Tuesday" }}</div>
+      </div>
+      <button type="button" class="at-date-nav" id="nextDateBtn" aria-label="Next day">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m9 18 6-6-6-6"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Class selector -->
+    <div class="at-class-wrap">
+      <select class="at-class-select" name="class" onchange="this.form.submit()">
+        <option value="">Select Class</option>
+        {% for c in classes %}
+        <option value="{{ c.id }}" {% if selected_class == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+      <span class="at-class-chevron">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
+      </span>
+    </div>
+  </form>
+
+  <!-- Summary stats -->
+  <div class="at-stats">
+    <div class="at-stat">
+      <div class="at-stat-num green">{{ present|default:"28" }}</div>
+      <div class="at-stat-label">Present</div>
+    </div>
+    <div class="at-stat">
+      <div class="at-stat-icon-row">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FF5B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span class="at-stat-num orange" style="font-size:22px;margin-top:0;">{{ absent|default:"2" }}</span>
+      </div>
+      <div class="at-stat-label">Absent</div>
+    </div>
+    <div class="at-stat">
+      <div class="at-stat-num gray">{{ excused|default:"1" }}</div>
+      <div class="at-stat-label">Leave</div>
+    </div>
+  </div>
+
+  <!-- Attendance form (POST) -->
+  <form method="post" id="attForm">
+    {% csrf_token %}
+    <input type="hidden" name="class" value="{{ selected_class }}">
+    <input type="hidden" name="date" value="{{ selected_date }}">
+
+    <div class="at-list-card">
+      {% for s in students %}
+      <div class="at-row" data-sid="{{ s.id }}">
+        <div class="at-av">{{ s.name|slice:":2"|upper }}</div>
+        <div class="at-row-info">
+          <div class="at-row-name">{{ s.name }}</div>
+          <div class="at-row-roll">Roll No. {{ s.roll_no|default:"—" }}</div>
         </div>
-    </div>
-
-    {% if messages %}
-        <div class="messages">
-            {% for message in messages %}
-                <div class="{{ message.tags }}">{{ message }}</div>
-            {% endfor %}
+        <div class="at-row-right">
+          <button type="button"
+            class="at-pill {% if s.today_status == 'absent' %}absent{% elif s.today_status == 'excused' %}leave{% else %}present{% endif %}"
+            id="pill_{{ s.id }}"
+            data-sid="{{ s.id }}"
+            onclick="cycleStatus({{ s.id }})">
+            {% if s.today_status == 'absent' %}Absent{% elif s.today_status == 'excused' %}Leave{% else %}Present{% endif %}
+          </button>
+          <div class="at-check {% if s.today_status != 'absent' and s.today_status != 'excused' %}checked{% endif %}"
+               id="chk_{{ s.id }}"
+               onclick="cycleStatus({{ s.id }})">
+            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+          <input type="hidden" name="status_{{ s.id }}" id="status_{{ s.id }}" value="{{ s.today_status|default:'present' }}">
         </div>
-    {% endif %}
-
-    <div class="filters-card card">
-        <form method="get" class="filters">
-            <label for="class">Class</label>
-            <select name="class" id="class" onchange="this.form.submit()">
-                <option value="">-- Select class --</option>
-                {% for c in classes %}
-                    <option value="{{ c.id }}" {% if selected_class|stringformat:'s' == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>
-                {% endfor %}
-            </select>
-
-            <label for="date">Date</label>
-            <input type="date" id="date" name="date" value="{{ selected_date }}" onchange="this.form.submit()">
-        </form>
+      </div>
+      {% empty %}
+      <div style="padding:48px 20px;text-align:center;color:#9A9A9A;">
+        <div style="font-size:15px;font-weight:700;color:#333;margin-bottom:6px;">Select a class</div>
+        <div style="font-size:13px;">Choose a class above to mark attendance.</div>
+      </div>
+      {% endfor %}
     </div>
 
-    <div class="stats-cards">
-        <div class="stat-card"> <h4>Present</h4><p>{{ present }}</p></div>
-        <div class="stat-card"> <h4>Late</h4><p>{{ late }}</p></div>
-        <div class="stat-card"> <h4>Absent</h4><p>{{ absent }}</p></div>
-        <div class="stat-card"> <h4>Excused</h4><p>{{ excused }}</p></div>
-        <div class="stat-card"> <h4>Attendance %</h4><p>{{ attendance_rate }}%</p></div>
+    <!-- Save button -->
+    <div class="at-save-wrap">
+      <button type="submit" class="at-save-btn">Save Attendance</button>
     </div>
+  </form>
 
-    <div class="attendance-card card">
-        {% if selected_class %}
-            <form method="post">
-                {% csrf_token %}
-                <input type="hidden" name="class" value="{{ selected_class }}">
-                <input type="hidden" name="date" value="{{ selected_date }}">
+</div>{# /at-page #}
 
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Roll</th>
-                            <th>Student</th>
-                            <th>Status</th>
-                            <th>Reason</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for s in students %}
-                        <tr>
-                            <td>{{ s.roll_no }}</td>
-                            <td>{{ s.name }}</td>
-                            <td>
-                                <label><input type="radio" name="status_{{ s.id }}" value="present" checked> Present</label>
-                                <label><input type="radio" name="status_{{ s.id }}" value="late"> Late</label>
-                                <label><input type="radio" name="status_{{ s.id }}" value="absent"> Absent</label>
-                                <label><input type="radio" name="status_{{ s.id }}" value="excused"> Excused</label>
-                            </td>
-                            <td><input type="text" name="reason_{{ s.id }}" placeholder="Optional reason"></td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+<script>
+// ── Status cycle ──
+function cycleStatus(id) {
+  const input = document.getElementById('status_' + id);
+  const pill  = document.getElementById('pill_' + id);
+  const chk   = document.getElementById('chk_' + id);
+  const cur   = input.value;
+  const next  = cur === 'present' ? 'absent' : cur === 'absent' ? 'excused' : 'present';
 
-                <div class="form-actions">
-                    <button class="btn-save" type="submit">Save Attendance</button>
-                    <a class="btn-cancel" href="{% url 'attendance' %}">Cancel</a>
-                </div>
-            </form>
-        {% else %}
-            <p class="muted">Choose a class above to load students and record attendance.</p>
-        {% endif %}
-    </div>
+  input.value = next;
 
-</div>
+  // Update pill
+  pill.className = 'at-pill ' + (next === 'present' ? 'present' : next === 'absent' ? 'absent' : 'leave');
+  pill.textContent = next === 'present' ? 'Present' : next === 'absent' ? 'Absent' : 'Leave';
 
+  // Update checkbox
+  chk.className = 'at-check' + (next === 'present' ? ' checked' : '');
+}
 
+// ── Date navigation ──
+(function() {
+  const dateInput = document.getElementById('dateInput');
+  const displayDate = document.getElementById('displayDate');
+  const displayDay  = document.getElementById('displayDay');
 
+  function parseDate(str) {
+    // expects YYYY-MM-DD
+    const parts = str ? str.split('-') : [];
+    if (parts.length === 3) return new Date(parts[0], parts[1]-1, parts[2]);
+    return new Date();
+  }
 
+  function formatISO(d) {
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
 
+  function formatDisplay(d) {
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+  }
 
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+  function shiftDate(delta) {
+    let d = parseDate(dateInput.value);
+    if (isNaN(d.getTime())) d = new Date();
+    d.setDate(d.getDate() + delta);
+    dateInput.value = formatISO(d);
+    displayDate.textContent = formatDisplay(d);
+    displayDay.textContent  = days[d.getDay()];
+    document.getElementById('filterForm').submit();
+  }
+
+  document.getElementById('prevDateBtn')?.addEventListener('click', () => shiftDate(-1));
+  document.getElementById('nextDateBtn')?.addEventListener('click', () => shiftDate(1));
+})();
+</script>
 {% endblock %}
-

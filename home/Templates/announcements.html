@@ -2,78 +2,347 @@
 {% load static %}
 
 {% block style %}
-<link rel="stylesheet" href="{% static 'CSS/announcements.css' %}">
+<title>Aldra — Announcements</title>
+<style>
+.an-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.an-header { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+.an-back-btn {
+  width: 40px; height: 40px; border-radius: 14px;
+  background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; margin-top: 2px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.an-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.an-header-text { flex: 1; min-width: 0; }
+.an-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; line-height: 1.1; }
+.an-subtitle { font-size: 13px; color: #7A7A7A; font-weight: 450; line-height: 1.45; margin-top: 4px; max-width: 240px; }
+.an-fab {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00);
+  border: none; color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 20px rgba(255,93,0,.28);
+  cursor: pointer; flex-shrink: 0; text-decoration: none;
+}
+.an-fab svg { width: 20px; height: 20px; stroke-width: 2.5; }
+
+.an-search-row { display: flex; align-items: center; gap: 10px; padding: 18px 20px 0; }
+.an-search {
+  flex: 1; display: flex; align-items: center; gap: 10px;
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 12px 16px; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.an-search svg { width: 17px; height: 17px; stroke: #9A9A9A; stroke-width: 2; flex-shrink: 0; }
+.an-search input { flex: 1; border: none; outline: none; background: transparent; font-family: inherit; font-size: 14px; color: #333; }
+.an-search input::placeholder { color: #AAAAAA; }
+.an-filter-btn {
+  width: 48px; height: 48px; border-radius: 16px; background: #FFF;
+  border: 1px solid #EAEAEA; display: inline-flex; align-items: center;
+  justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,.05); cursor: pointer; color: #333; flex-shrink: 0;
+}
+.an-filter-btn svg { width: 18px; height: 18px; stroke-width: 2; }
+
+/* Audience chips */
+.an-chips { display: flex; gap: 8px; padding: 14px 20px 0; overflow-x: auto; scrollbar-width: none; }
+.an-chips::-webkit-scrollbar { display: none; }
+.an-chip {
+  flex-shrink: 0; padding: 6px 14px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; border: 1px solid #EAEAEA;
+  background: #FFF; color: #555; cursor: pointer; white-space: nowrap; transition: all .15s;
+}
+.an-chip.active { background: #1A1A1A; color: #FFF; border-color: #1A1A1A; }
+
+/* Stats */
+.an-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 14px 20px 0; }
+.an-stat {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 14px 12px; display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.an-stat-icon { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.an-stat-icon.orange { background: #FFF0E6; color: #FF7A00; }
+.an-stat-icon.green  { background: #E8F9EF; color: #12994A; }
+.an-stat-icon.blue   { background: #EEF3FF; color: #3B6DDB; }
+.an-stat-icon svg { width: 15px; height: 15px; stroke-width: 2; }
+.an-stat-num { font-size: 16px; font-weight: 800; color: #1A1A1A; line-height: 1; letter-spacing: -.3px; }
+.an-stat-label { font-size: 10px; color: #7A7A7A; font-weight: 500; margin-top: 2px; line-height: 1; }
+
+/* Announcement cards */
+.an-list { margin: 14px 20px 0; display: flex; flex-direction: column; gap: 12px; }
+
+.an-card {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 20px;
+  padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+  display: block; text-decoration: none; color: inherit; transition: transform .15s;
+}
+.an-card:active { transform: scale(.98); }
+
+.an-card-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+
+.an-icon {
+  width: 44px; height: 44px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px;
+}
+.an-icon.orange { background: #FFF0E6; }
+.an-icon.blue   { background: #EEF3FF; }
+.an-icon.green  { background: #E8F9EF; }
+.an-icon.red    { background: #FFE4E4; }
+
+.an-card-meta-top { flex: 1; min-width: 0; }
+.an-card-title { font-size: 15px; font-weight: 700; color: #1A1A1A; line-height: 1.3; margin-bottom: 4px; }
+.an-card-date { font-size: 11px; color: #AAAAAA; font-weight: 500; }
+
+.an-pill { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; flex-shrink: 0; align-self: flex-start; }
+.an-pill.published { background: #EDF9F0; color: #15803D; border: 1px solid rgba(21,128,61,.12); }
+.an-pill.draft     { background: #F4F4F4; color: #888; }
+.an-pill.pinned    { background: #FFF0E6; color: #FF7A00; border: 1px solid rgba(255,122,0,.15); }
+
+.an-card-body { font-size: 13px; color: #7A7A7A; line-height: 1.6; margin-bottom: 12px; }
+
+.an-card-footer { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.an-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 999px;
+  background: #F7F7F7; color: #555; font-size: 11px; font-weight: 600;
+}
+.an-tag svg { width: 11px; height: 11px; stroke-width: 2.5; }
+
+/* Quick compose card */
+.an-compose {
+  margin: 16px 20px 0; background: #FFF;
+  border: 1px solid #EAEAEA; border-radius: 20px;
+  padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.an-compose-title { font-size: 14px; font-weight: 700; color: #1A1A1A; margin-bottom: 14px; }
+.an-compose-input {
+  width: 100%; padding: 12px 14px; margin-bottom: 10px;
+  background: #F7F7F7; border: 1px solid #EAEAEA; border-radius: 14px;
+  font-family: inherit; font-size: 14px; color: #333; outline: none;
+}
+.an-compose-input:focus { border-color: #FF7A00; background: #FFF; box-shadow: 0 0 0 3px rgba(255,122,0,.1); }
+.an-compose-textarea {
+  width: 100%; padding: 12px 14px; margin-bottom: 10px; min-height: 80px;
+  background: #F7F7F7; border: 1px solid #EAEAEA; border-radius: 14px;
+  font-family: inherit; font-size: 13px; color: #333; outline: none; resize: none;
+}
+.an-compose-textarea:focus { border-color: #FF7A00; background: #FFF; box-shadow: 0 0 0 3px rgba(255,122,0,.1); }
+.an-compose-row { display: flex; gap: 10px; }
+.an-compose-select {
+  flex: 1; padding: 10px 14px; background: #F7F7F7; border: 1px solid #EAEAEA;
+  border-radius: 12px; font-family: inherit; font-size: 13px; color: #333; outline: none;
+  -webkit-appearance: none; appearance: none;
+}
+.an-compose-post {
+  padding: 10px 20px; border-radius: 12px;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00); border: none;
+  color: #fff; font-family: inherit; font-size: 13px; font-weight: 700;
+  cursor: pointer; box-shadow: 0 4px 14px rgba(255,93,0,.25);
+}
+
+.an-empty { padding: 40px 20px; text-align: center; color: #9A9A9A; background: #FFF; border: 1px solid #EAEAEA; border-radius: 20px; }
+.an-empty-title { font-size: 15px; font-weight: 700; color: #333; margin-bottom: 6px; }
+.an-empty-sub { font-size: 13px; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
 {% endblock %}
 
 {% block content %}
-<div class="container">
-    <h1>Announcements</h1>
-    
-    {% if user.is_staff or user.profile.role == 'teacher' %}
-    <div class="add-announcement-section">
-        <h2>Create New Announcement</h2>
-        <form method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit" class="btn">Post Announcement</button>
-        </form>
-    </div>
-    {% endif %}
+<div class="an-page">
 
-    <div class="announcements-list">
-        <h2>Latest Announcements</h2>
-        {% if announcements %}
-            {% for announcement in announcements %}
-            <div class="announcement-card">
-                <div class="announcement-header">
-                    <h3>{{ announcement.title }}</h3>
-                    <div class="controls">
-                        <p class="meta">Posted by {{ announcement.created_by.name }} on {{ announcement.created_at|date:"F d, Y" }}</p>
-                        {% if user.is_staff or user.profile.role == 'teacher' %}
-                        <a href="{% url 'announcement_delete' announcement.id %}" class="btn btn-danger" onclick="return confirm('Delete this announcement?')">Delete</a>
-                        {% endif %}
-                    </div>
-                </div>
-                <p class="message">{{ announcement.message }}</p>
-
-                <div class="slider" data-id="ann-{{ announcement.id }}">
-                    <div class="slides">
-                        {% if announcement.image %}
-                            <div class="slide"><img src="{{ announcement.image.url }}" alt="Announcement image"></div>
-                        {% endif %}
-                        {% if announcement.image1 %}
-                            <div class="slide"><img src="{{ announcement.image1.url }}" alt="Additional image 1"></div>
-                        {% endif %}
-                        {% if announcement.image2 %}
-                            <div class="slide"><img src="{{ announcement.image2.url }}" alt="Additional image 2"></div>
-                        {% endif %}
-                    </div>
-                    {% if announcement.image or announcement.image1 or announcement.image2 %}
-                    <button class="prev" aria-label="previous">‹</button>
-                    <button class="next" aria-label="next">›</button>
-                    {% endif %}
-                </div>
-            </div>
-            {% endfor %}
-        {% else %}
-            <p>No announcements available.</p>
-        {% endif %}
+  <header class="an-header">
+    <a href="{% url 'home' %}" class="an-back-btn" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </a>
+    <div class="an-header-text">
+      <div class="an-title">Announcements</div>
+      <div class="an-subtitle">School notices and broadcast messages</div>
     </div>
+    <button class="an-fab" onclick="document.getElementById('composeCard').scrollIntoView({behavior:'smooth'})" aria-label="New announcement">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+    </button>
+  </header>
+
+  <div class="an-search-row">
+    <label class="an-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input id="anSearch" type="search" placeholder="Search announcements..." autocomplete="off">
+    </label>
+    <button class="an-filter-btn" aria-label="Filter">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 6h16M7 12h10M10 18h4"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="an-chips">
+    <div class="an-chip active">All</div>
+    <div class="an-chip">Everyone</div>
+    <div class="an-chip">Parents</div>
+    <div class="an-chip">Students</div>
+    <div class="an-chip">Teachers</div>
+    <div class="an-chip">Pinned</div>
+  </div>
+
+  <div class="an-stats">
+    <div class="an-stat">
+      <div class="an-stat-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+      </div>
+      <div>
+        <div class="an-stat-num">{{ announcements|length }}</div>
+        <div class="an-stat-label">Total</div>
+      </div>
+    </div>
+    <div class="an-stat">
+      <div class="an-stat-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <div>
+        <div class="an-stat-num">{{ announcements|length }}</div>
+        <div class="an-stat-label">Published</div>
+      </div>
+    </div>
+    <div class="an-stat">
+      <div class="an-stat-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+      </div>
+      <div>
+        <div class="an-stat-num">{{ this_week|default:"—" }}</div>
+        <div class="an-stat-label">This Week</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Announcement list -->
+  <div class="an-list" id="anList">
+    {% for announcement in announcements %}
+    <div class="an-card an-item">
+      <div class="an-card-top">
+        <div class="an-icon orange">📢</div>
+        <div class="an-card-meta-top">
+          <div class="an-card-title">{{ announcement.title }}</div>
+          <div class="an-card-date">{{ announcement.created_at|date:"M d, Y" }}</div>
+        </div>
+        <span class="an-pill published">Published</span>
+      </div>
+      <div class="an-card-body">{{ announcement.content|truncatechars:120 }}</div>
+      <div class="an-card-footer">
+        <span class="an-tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          </svg>
+          {{ announcement.audience|default:"Everyone" }}
+        </span>
+        <span class="an-tag">{{ announcement.created_at|timesince }} ago</span>
+      </div>
+    </div>
+    {% empty %}
+    <div class="an-card an-item">
+      <div class="an-card-top">
+        <div class="an-icon orange">📢</div>
+        <div class="an-card-meta-top">
+          <div class="an-card-title">Annual Sports Day 2025</div>
+          <div class="an-card-date">May 3, 2025</div>
+        </div>
+        <span class="an-pill pinned">Pinned</span>
+      </div>
+      <div class="an-card-body">Annual Sports Day is scheduled for May 20, 2025. All students must report in sports uniform by 8:30 AM. Parents are cordially invited.</div>
+      <div class="an-card-footer">
+        <span class="an-tag">Everyone</span>
+        <span class="an-tag">2 days ago</span>
+      </div>
+    </div>
+    <div class="an-card an-item">
+      <div class="an-card-top">
+        <div class="an-icon blue">📝</div>
+        <div class="an-card-meta-top">
+          <div class="an-card-title">Mid-Term Exam Schedule Released</div>
+          <div class="an-card-date">May 1, 2025</div>
+        </div>
+        <span class="an-pill published">Published</span>
+      </div>
+      <div class="an-card-body">The mid-term examination schedule for classes 6-10 has been published. Students can download the timetable from the notices section.</div>
+      <div class="an-card-footer">
+        <span class="an-tag">Students</span>
+        <span class="an-tag">4 days ago</span>
+      </div>
+    </div>
+    <div class="an-card an-item">
+      <div class="an-card-top">
+        <div class="an-icon green">🏫</div>
+        <div class="an-card-meta-top">
+          <div class="an-card-title">Parent-Teacher Meeting — May 15</div>
+          <div class="an-card-date">Apr 28, 2025</div>
+        </div>
+        <span class="an-pill published">Published</span>
+      </div>
+      <div class="an-card-body">PTM is scheduled for May 15 from 9:00 AM to 1:00 PM. All parents are requested to attend and discuss their ward's progress.</div>
+      <div class="an-card-footer">
+        <span class="an-tag">Parents</span>
+        <span class="an-tag">6 days ago</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Quick compose -->
+  <div class="an-compose" id="composeCard">
+    <div class="an-compose-title">New Announcement</div>
+    <form method="post" action="{% url 'announcements' %}">
+      {% csrf_token %}
+      <input type="text" name="title" class="an-compose-input" placeholder="Announcement title...">
+      <textarea name="content" class="an-compose-textarea" placeholder="Write your message here..."></textarea>
+      <div class="an-compose-row">
+        <select name="audience" class="an-compose-select">
+          <option value="all">Everyone</option>
+          <option value="students">Students only</option>
+          <option value="parents">Parents only</option>
+          <option value="teachers">Teachers only</option>
+        </select>
+        <button type="submit" class="an-compose-post">Publish</button>
+      </div>
+    </form>
+  </div>
+
 </div>
+
 <script>
-// Simple slider logic for announcement sliders
-document.addEventListener('DOMContentLoaded', function(){
-    document.querySelectorAll('.slider').forEach(function(slider){
-        const slides = slider.querySelectorAll('.slide');
-        if(slides.length <= 1) return; // no need
-        let idx = 0;
-        const show = (i)=>{
-            slides.forEach((s, j)=> s.style.display = (j===i)?'block':'none');
-        }
-        show(idx);
-        slider.querySelector('.prev').addEventListener('click', ()=>{ idx = (idx -1 + slides.length)%slides.length; show(idx); });
-        slider.querySelector('.next').addEventListener('click', ()=>{ idx = (idx +1)%slides.length; show(idx); });
+  document.getElementById('anSearch')?.addEventListener('input', e => {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.an-item').forEach(r => {
+      r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
     });
-});
+  });
+  document.querySelectorAll('.an-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.an-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
 </script>
 {% endblock %}

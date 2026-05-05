@@ -1,0 +1,390 @@
+{% extends 'superadmin/base.html' %}
+{% load custom_filters %}
+{% block title %}{{ school.name }} — Super Admin{% endblock %}
+{% block header_title %}{{ school.name }}{% endblock %}
+{% block extra_style %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<style>
+.tabs { display:flex; gap:4px; margin-bottom:24px; border-bottom:1px solid var(--border); padding-bottom:0; }
+.tab-btn { padding:10px 18px; background:none; border:none; color:var(--muted); font-size:.875rem; font-weight:600; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; transition:.15s; }
+.tab-btn.active { color:var(--accent); border-bottom-color:var(--accent); }
+.tab-panel { display:none; }
+.tab-panel.active { display:block; }
+.info-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; margin-bottom:20px; }
+.info-cell { display:flex; flex-direction:column; gap:4px; }
+.info-cell .lbl { font-size:.72rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+.info-cell .val { font-size:.9rem; color:var(--text); font-weight:500; }
+.toggle-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; }
+.feature-toggle { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:14px 16px; display:flex; align-items:start; gap:14px; cursor:pointer; transition:.15s; }
+.feature-toggle:hover { border-color:var(--accent); }
+.feature-toggle input[type=checkbox] { display:none; }
+.toggle-track { width:40px; height:22px; border-radius:20px; background:var(--border); flex-shrink:0; position:relative; transition:.2s; margin-top:2px; }
+.toggle-track::after { content:''; position:absolute; left:3px; top:3px; width:16px; height:16px; border-radius:50%; background:#fff; transition:.2s; }
+.feature-toggle input:checked ~ .toggle-inner .toggle-track { background:var(--accent); }
+.feature-toggle input:checked ~ .toggle-inner .toggle-track::after { left:21px; }
+.toggle-inner { display:flex; gap:12px; align-items:start; flex:1; }
+.toggle-text .t-name { font-weight:600; font-size:.875rem; }
+.toggle-text .t-desc { font-size:.72rem; color:var(--muted); margin-top:2px; }
+.cred-box { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:16px; display:flex; gap:20px; align-items:center; flex-wrap:wrap; margin-bottom:16px; }
+.cred-item { display:flex; flex-direction:column; gap:3px; }
+.cred-item .c-lbl { font-size:.7rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+.cred-item .c-val { font-size:1rem; font-weight:700; font-family:monospace; color:var(--accent); letter-spacing:.05em; }
+.stat-pill { display:inline-flex; align-items:center; gap:6px; background:var(--surface2); border:1px solid var(--border); border-radius:20px; padding:4px 12px; font-size:.8rem; font-weight:600; }
+.progress-bar { height:6px; background:var(--border); border-radius:4px; overflow:hidden; margin-top:4px; }
+.progress-fill { height:100%; border-radius:4px; background:var(--accent); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+  <a href="{% url 'superadmin_schools' %}" style="color:var(--muted);text-decoration:none;font-size:.875rem;">← All Schools</a>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    {% if profile.is_demo %}<span class="badge badge-yellow">Demo / Test</span>{% endif %}
+    {% if profile %}<span class="badge badge-{% if profile.sub_status == 'active' %}green{% elif profile.sub_status == 'overdue' %}red{% elif profile.sub_status == 'trial' %}yellow{% else %}gray{% endif %}">{{ profile.sub_status|title }}</span>{% endif %}
+    {% if not school.is_active %}<span class="badge badge-red">Inactive</span>{% else %}<span class="badge badge-green">Active</span>{% endif %}
+    <a href="{% url 'superadmin_impersonate' school.code %}" class="sa-btn sa-btn-outline sa-btn-sm" onclick="return confirm('Login as this school? You will be redirected to their dashboard.')">👁 Login as School</a>
+    <form method="post" style="display:inline;">
+      {% csrf_token %}<input type="hidden" name="action" value="toggle_active">
+      <button type="submit" class="sa-btn {% if school.is_active %}sa-btn-danger{% else %}sa-btn-outline{% endif %} sa-btn-sm" onclick="return confirm('Toggle school status?')">
+        {% if school.is_active %}Deactivate{% else %}Activate{% endif %}
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Header stats bar -->
+<div class="sa-card" style="margin-bottom:20px;padding:20px 24px;">
+  <div style="display:flex;flex-wrap:wrap;gap:32px;align-items:center;">
+    <div>
+      <div style="font-size:1.4rem;font-weight:800;">{{ school.name }}</div>
+      <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
+        <code style="background:var(--surface2);padding:3px 10px;border-radius:6px;font-size:.9rem;color:var(--accent);">{{ school.code }}</code>
+        {% if profile %}<span class="badge badge-blue">{{ profile.school_type }}</span>{% endif %}
+        {% if profile and profile.plan %}<span class="badge badge-{% if profile.plan.plan_type == 'premium' or profile.plan.plan_type == 'enterprise' %}purple{% elif profile.plan.plan_type == 'basic' %}blue{% else %}gray{% endif %}">{{ profile.plan.plan_type|title }}</span>{% endif %}
+      </div>
+    </div>
+    <div style="display:flex;gap:24px;flex-wrap:wrap;margin-left:auto;">
+      <div style="text-align:center;">
+        <div style="font-size:2rem;font-weight:800;color:var(--accent);">{{ student_count }}</div>
+        <div style="font-size:.72rem;color:var(--muted);">Students</div>
+        {% if profile and profile.plan.max_students %}
+        <div class="progress-bar" style="width:80px;margin:4px auto 0;"><div class="progress-fill" style="width:{% widthratio student_count profile.plan.max_students 100 %}%;"></div></div>
+        <div style="font-size:.65rem;color:var(--muted);">max {{ profile.plan.max_students }}</div>
+        {% endif %}
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:2rem;font-weight:800;color:var(--blue);">{{ teacher_count }}</div>
+        <div style="font-size:.72rem;color:var(--muted);">Teachers</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:2rem;font-weight:800;color:var(--green);">₹{{ total_paid|floatformat:0 }}</div>
+        <div style="font-size:.72rem;color:var(--muted);">Total Collected</div>
+      </div>
+      {% if collection_rate %}
+      <div style="text-align:center;">
+        <div style="font-size:2rem;font-weight:800;color:{% if collection_rate >= 90 %}var(--green){% elif collection_rate >= 60 %}var(--yellow){% else %}var(--red){% endif %};">{{ collection_rate }}%</div>
+        <div style="font-size:.72rem;color:var(--muted);">Collection Rate</div>
+      </div>
+      {% endif %}
+      <div style="text-align:center;">
+        <div style="font-size:2rem;font-weight:800;color:var(--muted);">{{ msg_count }}</div>
+        <div style="font-size:.72rem;color:var(--muted);">Messages</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:2rem;font-weight:800;color:var(--green);">₹{{ fee_total|floatformat:0 }}</div>
+        <div style="font-size:.72rem;color:var(--muted);">Fees Collected</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Activity & Onboarding row -->
+<div class="sa-two-col" style="margin-bottom:20px;">
+  <div class="sa-card">
+    <div class="sa-section-title">Activity</div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;justify-content:space-between;font-size:.875rem;">
+        <span style="color:var(--muted);">Last Login</span>
+        <strong>{% if profile.last_login_at %}{{ profile.last_login_at|date:"d M Y, g:i A" }}{% else %}Never{% endif %}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:.875rem;">
+        <span style="color:var(--muted);">Total Logins</span>
+        <strong>{{ profile.login_count|default:0 }}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:.875rem;">
+        <span style="color:var(--muted);">Onboarded</span>
+        <strong>{{ profile.onboarded_at|date:"d M Y"|default:"—" }}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:.875rem;">
+        <span style="color:var(--muted);">Onboarded By</span>
+        <strong>{{ profile.onboarded_by|default:"—" }}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:.875rem;">
+        <span style="color:var(--muted);">Fee Pending</span>
+        <strong style="color:{% if fee_pending > 0 %}var(--red){% else %}var(--green){% endif %};">₹{{ fee_pending|floatformat:0 }}</strong>
+      </div>
+    </div>
+  </div>
+  <div class="sa-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div class="sa-section-title" style="margin:0;">Onboarding</div>
+      <div style="font-size:1.2rem;font-weight:800;color:{% if onboard_score >= 80 %}var(--green){% elif onboard_score >= 40 %}var(--yellow){% else %}var(--red){% endif %};">{{ onboard_score }}%</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      {% for key, label, done in onboarding %}
+      <div style="display:flex;align-items:center;gap:10px;font-size:.875rem;">
+        <span style="color:{% if done %}var(--green){% else %}var(--border){% endif %};font-size:1rem;">{% if done %}✓{% else %}○{% endif %}</span>
+        <span style="color:{% if done %}var(--text){% else %}var(--muted){% endif %};">{{ label }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Login credentials box -->
+<div class="sa-card" style="margin-bottom:20px;">
+  <div style="font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;">Login Credentials (share with school)</div>
+  <div class="cred-box">
+    <div class="cred-item"><div class="c-lbl">Login URL</div><div class="c-val" style="font-size:.85rem;">{{ request.scheme }}://{{ request.get_host }}/login/</div></div>
+    <div class="cred-item"><div class="c-lbl">School Code</div><div class="c-val">{{ school.code }}</div></div>
+    <div class="cred-item"><div class="c-lbl">Password</div><div class="c-val">••••••••</div></div>
+    <button class="sa-btn sa-btn-outline sa-btn-sm" onclick="document.getElementById('pwModal').classList.add('show')">Reset Password</button>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab(this,'tab-info')">School Info</button>
+  <button class="tab-btn" onclick="switchTab(this,'tab-features')">Features</button>
+  <button class="tab-btn" onclick="switchTab(this,'tab-plan')">Plan & Billing</button>
+  <button class="tab-btn" onclick="switchTab(this,'tab-payments')">Payment History</button>
+</div>
+
+<!-- Tab: School Info -->
+<div id="tab-info" class="tab-panel active">
+  <form method="post">
+    {% csrf_token %}<input type="hidden" name="action" value="update_info">
+    <div class="sa-card">
+      <div style="font-size:.85rem;font-weight:700;margin-bottom:16px;">Basic Details</div>
+      <div class="sa-form-grid">
+        <div class="sa-form-group full"><label>School Name *</label><input type="text" name="name" value="{{ school.name }}" required></div>
+        <div class="sa-form-group"><label>School Type</label>
+          <select name="school_type">{% for t in type_choices %}<option value="{{ t }}" {% if profile.school_type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+        </div>
+        <div class="sa-form-group"><label>Board (for auth)</label>
+          <select name="board">
+            {% for b in board_choices %}<option value="{{ b }}" {% if school.board == b %}selected{% endif %}>{{ b }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="sa-form-group"><label>Affiliation / Reg No.</label><input type="text" name="affiliation_no" value="{{ profile.affiliation_no|default:'' }}" placeholder="e.g. 930123 (CBSE)"></div>
+        <div class="sa-form-group"><label>Established Year</label><input type="number" name="established_year" value="{{ profile.established_year|default:'' }}" placeholder="1995" min="1800" max="2030"></div>
+        <div class="sa-form-group"><label>City</label><input type="text" name="city" value="{{ profile.city|default:'' }}"></div>
+        <div class="sa-form-group"><label>State</label><input type="text" name="state" value="{{ profile.state|default:'' }}"></div>
+        <div class="sa-form-group full"><label>Address</label><input type="text" name="address" value="{{ profile.address|default:'' }}" placeholder="Full school address"></div>
+        <div class="sa-form-group"><label>Contact Phone</label><input type="text" name="contact_phone" value="{{ profile.contact_phone|default:school.contact_phone|default:'' }}"></div>
+        <div class="sa-form-group"><label>Contact Email</label><input type="email" name="contact_email" value="{{ profile.contact_email|default:school.contact_email|default:'' }}"></div>
+        <div class="sa-form-group"><label>Website</label><input type="text" name="website" value="{{ profile.website|default:'' }}" placeholder="https://school.edu.in"></div>
+      </div>
+    </div>
+
+    <div class="sa-card" style="margin-top:16px;">
+      <div style="font-size:.85rem;font-weight:700;margin-bottom:16px;">Principal / Contact Person</div>
+      <div class="sa-form-grid">
+        <div class="sa-form-group"><label>Principal Name</label><input type="text" name="principal_name" value="{{ profile.principal_name|default:'' }}"></div>
+        <div class="sa-form-group"><label>Principal Phone</label><input type="text" name="principal_phone" value="{{ profile.principal_phone|default:'' }}"></div>
+        <div class="sa-form-group"><label>Principal Email</label><input type="email" name="principal_email" value="{{ profile.principal_email|default:'' }}"></div>
+      </div>
+    </div>
+
+    <div class="sa-card" style="margin-top:16px;">
+      <div style="font-size:.85rem;font-weight:700;margin-bottom:16px;">Internal</div>
+      <div class="sa-form-grid">
+        <div class="sa-form-group">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" name="is_demo" {% if profile.is_demo %}checked{% endif %} style="width:16px;height:16px;">
+            Mark as Demo / Test School (no billing)
+          </label>
+        </div>
+        <div class="sa-form-group full"><label>Internal Notes</label><textarea name="notes" rows="3" style="resize:vertical;">{{ profile.notes|default:'' }}</textarea></div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;display:flex;justify-content:flex-end;">
+      <button type="submit" class="sa-btn sa-btn-primary">Save School Info</button>
+    </div>
+  </form>
+</div>
+
+<!-- Tab: Features -->
+<div id="tab-features" class="tab-panel">
+  <form method="post">
+    {% csrf_token %}<input type="hidden" name="action" value="update_features">
+    <div class="sa-card">
+      <div style="font-size:.85rem;font-weight:700;margin-bottom:4px;">Feature Toggles</div>
+      <div style="font-size:.78rem;color:var(--muted);margin-bottom:20px;">Enable or disable each module for this school. Changes take effect immediately.</div>
+      <div class="toggle-grid">
+        {% for flag, name, desc in feature_flags %}
+        <label class="feature-toggle">
+          <input type="checkbox" name="{{ flag }}" {% if profile.plan and profile.plan|attr:flag %}checked{% endif %}>
+          <div class="toggle-inner">
+            <div class="toggle-track"></div>
+            <div class="toggle-text">
+              <div class="t-name">{{ name }}</div>
+              <div class="t-desc">{{ desc }}</div>
+            </div>
+          </div>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end;">
+      <button type="submit" class="sa-btn sa-btn-primary">Save Features</button>
+    </div>
+  </form>
+</div>
+
+<!-- Tab: Plan & Billing -->
+<div id="tab-plan" class="tab-panel">
+  <form method="post">
+    {% csrf_token %}<input type="hidden" name="action" value="update_plan">
+    <div class="sa-card">
+      <div style="font-size:.85rem;font-weight:700;margin-bottom:16px;">Subscription Plan</div>
+      <div class="sa-form-grid">
+        <div class="sa-form-group"><label>Plan Type</label>
+          <select name="plan_type">
+            {% for p in plan_choices %}<option value="{{ p }}" {% if profile.plan.plan_type == p %}selected{% endif %}>{{ p|title }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="sa-form-group"><label>Subscription Status</label>
+          <select name="sub_status">
+            {% for s in status_choices %}<option value="{{ s }}" {% if profile.sub_status == s %}selected{% endif %}>{{ s|title }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="sa-form-group"><label>Monthly Charge (₹)</label><input type="number" name="monthly_amount" value="{{ profile.plan.monthly_amount|default:0 }}" min="0"></div>
+        <div class="sa-form-group"><label>Max Students</label><input type="number" name="max_students" value="{{ profile.plan.max_students|default:200 }}" min="1"></div>
+        <div class="sa-form-group"><label>Max Teachers</label><input type="number" name="max_teachers" value="{{ profile.plan.max_teachers|default:30 }}" min="1"></div>
+      </div>
+    </div>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end;">
+      <button type="submit" class="sa-btn sa-btn-primary">Save Plan</button>
+    </div>
+  </form>
+
+  <div class="sa-card" style="margin-top:16px;">
+    <div style="font-size:.85rem;font-weight:700;margin-bottom:12px;">Billing Summary</div>
+    <div style="display:flex;gap:24px;flex-wrap:wrap;">
+      <div><div style="font-size:.72rem;color:var(--muted);">Total Collected</div><div style="font-size:1.4rem;font-weight:800;color:var(--green);">₹{{ total_paid|floatformat:0 }}</div></div>
+      <div><div style="font-size:.72rem;color:var(--muted);">Expected (since onboard)</div><div style="font-size:1.4rem;font-weight:800;">₹{{ expected_total|floatformat:0 }}</div></div>
+      <div><div style="font-size:.72rem;color:var(--muted);">Collection Rate</div><div style="font-size:1.4rem;font-weight:800;color:{% if collection_rate >= 90 %}var(--green){% elif collection_rate >= 60 %}var(--yellow){% else %}var(--red){% endif %};">{{ collection_rate }}%</div></div>
+      <div><div style="font-size:.72rem;color:var(--muted);">Onboarded</div><div style="font-size:.9rem;font-weight:600;">{{ profile.onboarded_at|date:"d M Y"|default:"—" }}</div></div>
+    </div>
+    <div style="margin-top:20px;">
+      <canvas id="payChart" style="max-height:180px;"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Tab: Payment History -->
+<div id="tab-payments" class="tab-panel">
+  <div class="sa-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div style="font-size:.85rem;font-weight:700;">All Transactions</div>
+      <a href="{% url 'superadmin_billing' %}" class="sa-btn sa-btn-outline sa-btn-sm">+ Record Payment</a>
+    </div>
+    <div class="sa-table-wrap">
+      <table class="sa-table">
+        <thead><tr><th>Month</th><th>Amount</th><th>Method</th><th>Reference</th><th>Status</th><th>Date</th><th>Recorded By</th></tr></thead>
+        <tbody>
+          {% for p in payments %}
+          <tr>
+            <td style="font-weight:600;">{{ p.month }}</td>
+            <td style="font-size:1rem;font-weight:800;color:var(--green);">₹{{ p.amount|floatformat:0 }}</td>
+            <td>{{ p.payment_method|title }}</td>
+            <td style="font-family:monospace;font-size:.8rem;color:var(--muted);">{{ p.reference_no|default:"—" }}</td>
+            <td><span class="badge badge-{% if p.status == 'paid' %}green{% else %}red{% endif %}">{{ p.status|title }}</span></td>
+            <td style="color:var(--muted);">{{ p.payment_date }}</td>
+            <td style="color:var(--muted);font-size:.8rem;">{{ p.recorded_by|default:"—" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:32px;">No payments recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Reset Password Modal -->
+<div class="sa-modal-overlay" id="pwModal">
+  <div class="sa-modal" style="max-width:420px;">
+    <div class="sa-modal-header">
+      <h3>Reset Password — {{ school.code }}</h3>
+      <button class="sa-close" onclick="document.getElementById('pwModal').classList.remove('show')">✕</button>
+    </div>
+    <form method="post">
+      {% csrf_token %}<input type="hidden" name="action" value="reset_password">
+      <div class="sa-modal-body">
+        <div class="sa-form-group">
+          <label>New Password (min 6 characters)</label>
+          <input type="text" name="new_password" required minlength="6" placeholder="Enter new password" autocomplete="off">
+        </div>
+        <p style="font-size:.78rem;color:var(--muted);margin-top:8px;">The school uses this password along with their school code to log in.</p>
+      </div>
+      <div class="sa-modal-footer">
+        <button type="button" class="sa-btn sa-btn-outline" onclick="document.getElementById('pwModal').classList.remove('show')">Cancel</button>
+        <button type="submit" class="sa-btn sa-btn-primary">Reset Password</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+let payChartInited = false;
+
+function switchTab(btn, panelId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(panelId).classList.add('active');
+  if (panelId === 'tab-plan' && !payChartInited) {
+    initPayChart();
+    payChartInited = true;
+  }
+}
+
+// Feature toggles — listen on change event to avoid double-toggle from label wrapping
+document.querySelectorAll('.feature-toggle input[type=checkbox]').forEach(cb => {
+  const track = cb.closest('.feature-toggle').querySelector('.toggle-track');
+  if (cb.checked) track.style.background = 'var(--accent)';
+  cb.addEventListener('change', function() {
+    track.style.background = this.checked ? 'var(--accent)' : 'var(--border)';
+  });
+});
+
+function initPayChart() {
+  new Chart(document.getElementById('payChart'), {
+    type: 'bar',
+    data: {
+      labels: [{% for h in payment_history %}"{{ h.month }}"{% if not forloop.last %},{% endif %}{% endfor %}],
+      datasets: [{
+        label: '₹ Paid',
+        data: [{% for h in payment_history %}{{ h.paid }}{% if not forloop.last %},{% endif %}{% endfor %}],
+        backgroundColor: '#6366f1', borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color:'#2d3148' }, ticks: { color:'#8b90a8' } },
+        x: { grid: { display:false }, ticks: { color:'#8b90a8' } }
+      }
+    }
+  });
+}
+</script>
+{% endblock %}

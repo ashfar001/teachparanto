@@ -1,0 +1,245 @@
+{% extends 'teacher_mobile_base.html' %}
+{% load static %}
+
+{% block header_left %}
+<a href="{% url 'timetable' %}" class="back-btn">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+    </svg>
+</a>
+<span style="font-weight: 700; font-size: 1.1rem; margin-left: 12px;">Aldra</span>
+{% endblock %}
+
+{% block header_right %}
+<div style="display: flex; gap: 16px; align-items: center;">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+    </svg>
+    <img src="https://ui-avatars.com/api/?name=Dr.+Anita&background=F3F4F6&color=111827" class="avatar" alt="Avatar">
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    margin-bottom: 24px;
+}
+.page-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+}
+.time-filter {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 8px;
+}
+
+.timetable-wrapper {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+.tt-grid {
+    display: grid;
+    grid-template-columns: 50px repeat(5, 1fr);
+    text-align: center;
+}
+.tt-header {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-color);
+}
+.tt-row {
+    display: contents;
+}
+.tt-time {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    padding: 12px 0;
+}
+.tt-time span {
+    font-size: 0.55rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+.tt-cell {
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    padding: 8px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.tt-cell:last-child {
+    border-right: none;
+}
+.tt-row:last-child .tt-cell, .tt-row:last-child .tt-time {
+    border-bottom: none;
+}
+.subject-physics {
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 0.8rem;
+}
+.subject-science {
+    color: var(--success);
+    font-weight: 800;
+    font-size: 0.8rem;
+}
+.class-lbl {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="title-row">
+    <div class="page-title">Weekly Timetable</div>
+    <div class="time-filter">
+        This Week
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    </div>
+</div>
+
+<div class="timetable-wrapper">
+    <div class="tt-grid">
+        <!-- Header -->
+        <div class="tt-header" style="border-right: 1px solid var(--border);"></div>
+        <div class="tt-header">Mon</div>
+        <div class="tt-header">Tue</div>
+        <div class="tt-header">Wed</div>
+        <div class="tt-header">Thu</div>
+        <div class="tt-header">Fri</div>
+
+        <!-- Period 1 -->
+        <div class="tt-row">
+            <div class="tt-time">1<br><span>08:00 AM</span></div>
+            <div class="tt-cell">
+                <div class="class-lbl">10A</div>
+                <div class="subject-physics">Physics</div>
+            </div>
+            <div class="tt-cell">
+                <div class="class-lbl">9B</div>
+                <div class="subject-science">Science</div>
+            </div>
+            <div class="tt-cell">
+                <div class="class-lbl">10A</div>
+                <div class="subject-physics">Physics</div>
+            </div>
+            <div class="tt-cell">
+                <div class="class-lbl">8A</div>
+                <div class="subject-science">Science</div>
+            </div>
+            <div class="tt-cell">
+                <div class="class-lbl">10A</div>
+                <div class="subject-physics">Physics</div>
+            </div>
+        </div>
+
+        <!-- Period 2 -->
+        <div class="tt-row">
+            <div class="tt-time">2<br><span>09:00 AM</span></div>
+            <div class="tt-cell">
+                <div class="class-lbl">9B</div>
+                <div class="subject-science">Science</div>
+            </div>
+            <div class="tt-cell">
+                <div class="class-lbl">10A</div>
+                <div class="subject-physics">Physics</div>
+            </div>
+            <div class="tt-cell">
+                <div class="class-lbl">9B</div>
+                <div class="subject-science">Science</div>
+            </div>
+            <div class="tt-cell">
+                <div class="class-lbl">10A</div>
+                <div class="subject-physics">Physics</div>
+            </div>
+            <div class="tt-cell">
+                <div class="class-lbl">8A</div>
+                <div class="subject-science">Science</div>
+            </div>
+        </div>
+
+        <!-- Period 3 -->
+        <div class="tt-row">
+            <div class="tt-time">3<br><span>10:00 AM</span></div>
+            <div class="tt-cell">
+                <div class="class-lbl">8A</div>
+                <div class="subject-science">Science</div>
+            </div>
+            <div class="tt-cell">
+                <div class="class-lbl">9B</div>
+                <div class="subject-science">Science</div>
+            </div>
+            <div class="tt-cell">
+                <div class="class-lbl">10A</div>
+                <div class="subject-physics">Physics</div>
+            </div>
+            <div class="tt-cell">
+                <div class="class-lbl">9B</div>
+                <div class="subject-science">Science</div>
+            </div>
+            <div class="tt-cell">
+                <div class="class-lbl">10A</div>
+                <div class="subject-physics">Physics</div>
+            </div>
+        </div>
+
+        <!-- Period 4 -->
+        <div class="tt-row">
+            <div class="tt-time">4<br><span>11:00 AM</span></div>
+            <div class="tt-cell">-</div>
+            <div class="tt-cell">-</div>
+            <div class="tt-cell" style="background: var(--primary-light);">
+                <div class="subject-physics">Lab 1</div>
+            </div>
+            <div class="tt-cell">-</div>
+            <div class="tt-cell">-</div>
+        </div>
+
+        <!-- Period 5 -->
+        <div class="tt-row">
+            <div class="tt-time">5<br><span>01:00 PM</span></div>
+            <div class="tt-cell">
+                <div class="class-lbl">9B</div>
+                <div class="subject-physics">Physics</div>
+            </div>
+            <div class="tt-cell">-</div>
+            <div class="tt-cell">-</div>
+            <div class="tt-cell">-</div>
+            <div class="tt-cell">-</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

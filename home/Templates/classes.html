@@ -1,108 +1,227 @@
-{% extends 'base.html'%}
+{% extends 'base.html' %}
 {% load static %}
+
 {% block style %}
-<link rel="stylesheet" href="{% static 'CSS/classes.css' %}">
+<title>Aldra — Classes</title>
+<style>
+.cl-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.cl-header { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+.cl-back-btn {
+  width: 40px; height: 40px; border-radius: 14px;
+  background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; margin-top: 2px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.cl-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.cl-header-text { flex: 1; min-width: 0; }
+.cl-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; line-height: 1.1; }
+.cl-subtitle { font-size: 13px; color: #7A7A7A; font-weight: 450; line-height: 1.45; margin-top: 4px; max-width: 240px; }
+.cl-fab {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00);
+  border: none; color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 20px rgba(255,93,0,.28);
+  cursor: pointer; flex-shrink: 0; text-decoration: none;
+}
+.cl-fab svg { width: 20px; height: 20px; stroke-width: 2.5; }
+
+.cl-search-row { display: flex; align-items: center; gap: 10px; padding: 18px 20px 0; }
+.cl-search {
+  flex: 1; display: flex; align-items: center; gap: 10px;
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 12px 16px; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.cl-search svg { width: 17px; height: 17px; stroke: #9A9A9A; stroke-width: 2; flex-shrink: 0; }
+.cl-search input { flex: 1; border: none; outline: none; background: transparent; font-family: inherit; font-size: 14px; color: #333; }
+.cl-search input::placeholder { color: #AAAAAA; }
+.cl-filter-btn {
+  width: 48px; height: 48px; border-radius: 16px; background: #FFF;
+  border: 1px solid #EAEAEA; display: inline-flex; align-items: center;
+  justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,.05); cursor: pointer; color: #333; flex-shrink: 0;
+}
+.cl-filter-btn svg { width: 18px; height: 18px; stroke-width: 2; }
+
+.cl-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 16px 20px 0; }
+.cl-stat {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 14px 12px; display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.cl-stat-icon { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.cl-stat-icon.orange { background: #FFF0E6; color: #FF7A00; }
+.cl-stat-icon.blue   { background: #EEF3FF; color: #3B6DDB; }
+.cl-stat-icon.purple { background: #F1EDFF; color: #6B3BE8; }
+.cl-stat-icon svg { width: 15px; height: 15px; stroke-width: 2; }
+.cl-stat-num { font-size: 16px; font-weight: 800; color: #1A1A1A; line-height: 1; letter-spacing: -.3px; }
+.cl-stat-label { font-size: 10px; color: #7A7A7A; font-weight: 500; margin-top: 2px; line-height: 1; }
+
+.cl-list-card {
+  margin: 16px 20px 0; background: #FFF;
+  border: 1px solid #EAEAEA; border-radius: 22px;
+  overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.cl-row {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+  text-decoration: none; color: inherit; border-bottom: 1px solid #F5F5F5; transition: background .12s;
+}
+.cl-row:last-child { border-bottom: none; }
+.cl-row:active { background: #FAFAFA; }
+
+.cl-icon {
+  width: 46px; height: 46px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 800; flex-shrink: 0; letter-spacing: -.5px;
+}
+.cl-row:nth-child(4n+1) .cl-icon { background: #FFF0E6; color: #D95B00; }
+.cl-row:nth-child(4n+2) .cl-icon { background: #EEF3FF; color: #3B6DDB; }
+.cl-row:nth-child(4n+3) .cl-icon { background: #F1EDFF; color: #6B3BE8; }
+.cl-row:nth-child(4n+0) .cl-icon { background: #E8F9EF; color: #12994A; }
+
+.cl-row-info { flex: 1; min-width: 0; }
+.cl-row-name { font-size: 14px; font-weight: 700; color: #1A1A1A; line-height: 1.2; }
+.cl-row-meta { font-size: 12px; color: #7A7A7A; margin-top: 3px; font-weight: 450; }
+
+/* Enrollment bar */
+.cl-enroll { margin-top: 7px; }
+.cl-enroll-bar {
+  height: 4px; background: #F0F0F0; border-radius: 99px; overflow: hidden;
+}
+.cl-enroll-fill { height: 100%; background: #FF7A00; border-radius: 99px; transition: width .6s; }
+
+.cl-row-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+.cl-count { font-size: 13px; font-weight: 700; color: #1A1A1A; }
+.cl-count-label { font-size: 10px; color: #AAAAAA; font-weight: 500; }
+.cl-pill { padding: 5px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.cl-pill.active { background: #EDF9F0; color: #15803D; border: 1px solid rgba(21,128,61,.12); }
+
+.cl-empty { padding: 48px 20px; text-align: center; color: #9A9A9A; }
+.cl-empty-title { font-size: 15px; font-weight: 700; color: #333; margin-bottom: 6px; }
+.cl-empty-sub { font-size: 13px; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
 {% endblock %}
 
 {% block content %}
-<div class="main page-container">
-        <div class="title">
-            <h3>Class Management</h3>
-            <h4>Manage classes, assignments, and capacity</h4>
-        </div>
+<div class="cl-page">
 
-        <div class="add">
-            {% if request.user.is_authenticated and request.user.is_staff %}
-                <button id="openFormBtn" class="add-class-btn">
-                    <img src="{% static 'images/add.png' %}" alt="">
-                    <span class="add-label">Add Class</span>
-                </button>
-
-                <div id="floatingForm" style="display:none;">
-                    <form method="POST" action="{% url 'classes' %}">
-                        {% csrf_token %}
-                        <div class="form-grid">
-                            {{ form.as_p }}
-                        </div>
-                        <div class="form-actions">
-                            <button type="submit" class="btn btn-primary">Create Class</button>
-                            <button type="button" id="closeFormBtn">Close</button>
-                        </div>
-                    </form>
-                </div>
-            {% endif %}
-        </div>
-
-        <!-- Classes Box -->
-        <div class="box">
-            <div class="text">
-                <h4>Classes (3)</h4>
-                <h5>All active classes in the system</h5>
-            </div>
-
-            <!-- Search -->
-            <div class="search">
-                <img src="{% static 'images/search1.png' %}" alt="">
-                <form id="search-form" method="GET">
-                    <input type="search" name="q" placeholder="Search Classes..." 
-                        onkeyup="document.getElementById('search-form').submit();">
-                </form>
-            </div>
-
-            <!-- Table Header -->
-            <div class="header">
-                <h5>Class</h5>
-                <h5>Grade</h5>
-                <h5>Homeroom</h5>
-                <h5>Teacher</h5>
-                <h5>Enrollment</h5>
-                <h5>Academic Year</h5>
-                <h5>Term</h5>
-                <h5>Action</h5>
-            </div>
-
-            {% for c in classes_info %}
-            <div class="sdata">
-                <h6>{{ c.obj.name }}</h6>
-                <h6>{{ c.obj.grade|default:'-' }}</h6>
-                <h6>{{ c.obj.room|default:'-' }}</h6>
-                <h6>{% if c.obj.class_teacher %}{{ c.obj.class_teacher.name }}{% else %}-{% endif %}</h6>
-                <div class="enroll">
-                    <img src="{% static 'images/people1.png' %}" alt="">
-                    <span>{{ c.enrolled }}/{{ c.obj.capacity }}</span>
-                    <div class="track">
-                        <div class="bar" data-fill="{{ c.pct }}"></div>
-                    </div>
-                </div>
-                <h6>{{ c.obj.academic_year|default:'-' }}</h6>
-                <h6>-</h6>
-                <div class="action">
-                    {% if c.can_edit %}
-                    <a href="{% url 'class_edit' class_id=c.obj.id %}"><div class="edit"><img src="{% static 'images/edit.png' %}" alt=""></div></a>
-                    {% endif %}
-                    <a href="{% url 'class_view' class_id=c.obj.id %}"><div class="view1"><img src="{% static 'images/view.png' %}" alt=""></div></a>
-                </div>
-            </div>
-            {% empty %}
-            <div class="no-data">No classes found.</div>
-            {% endfor %}
-        </div>
+  <header class="cl-header">
+    <a href="{% url 'home' %}" class="cl-back-btn" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </a>
+    <div class="cl-header-text">
+      <div class="cl-title">Classes</div>
+      <div class="cl-subtitle">Manage class sections, teachers and enrollment</div>
     </div>
+    <a href="{% url 'class_edit' 0 %}" class="cl-fab" aria-label="Add class">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+    </a>
+  </header>
+
+  <div class="cl-search-row">
+    <label class="cl-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input id="classSearch" type="search" placeholder="Search classes..." autocomplete="off">
+    </label>
+    <button class="cl-filter-btn" aria-label="Filter">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 6h16M7 12h10M10 18h4"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="cl-stats">
+    <div class="cl-stat">
+      <div class="cl-stat-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="cl-stat-num">{{ classes|length }}</div>
+        <div class="cl-stat-label">Classes</div>
+      </div>
+    </div>
+    <div class="cl-stat">
+      <div class="cl-stat-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="cl-stat-num">{{ total_students|default:"—" }}</div>
+        <div class="cl-stat-label">Students</div>
+      </div>
+    </div>
+    <div class="cl-stat">
+      <div class="cl-stat-icon purple">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+      </div>
+      <div>
+        <div class="cl-stat-num">{{ avg_size|default:"—" }}</div>
+        <div class="cl-stat-label">Avg Size</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cl-list-card" id="classList">
+    {% for cls in classes %}
+    <a href="{% url 'class_view' cls.id %}" class="cl-row class-card">
+      <div class="cl-icon">{{ cls.name|slice:":2"|upper }}</div>
+      <div class="cl-row-info">
+        <div class="cl-row-name">{{ cls.name }}</div>
+        <div class="cl-row-meta">{{ cls.class_teacher.name|default:"No class teacher" }}</div>
+        <div class="cl-enroll">
+          <div class="cl-enroll-bar">
+            <div class="cl-enroll-fill" style="width:70%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="cl-row-right">
+        <div>
+          <div class="cl-count">{{ cls.students.count }}</div>
+          <div class="cl-count-label">students</div>
+        </div>
+        <span class="cl-pill active">Active</span>
+      </div>
+    </a>
+    {% empty %}
+    <div class="cl-empty">
+      <div class="cl-empty-title">No classes yet</div>
+      <div class="cl-empty-sub">Tap + to create your first class.</div>
+    </div>
+    {% endfor %}
+  </div>
+
 </div>
 
 <script>
-<!------------- button form-------------- -->
-const openBtn = document.getElementById('openFormBtn');
-const closeBtn = document.getElementById('closeFormBtn');
-const form = document.getElementById('floatingForm');
-openBtn.onclick = () => form.style.display = 'block';
-closeBtn.onclick = () => form.style.display = 'none';
-// set enrollment bar widths from data-fill attributes
-document.addEventListener('DOMContentLoaded', function(){
-    document.querySelectorAll('.enroll .bar').forEach(bar => {
-        const val = parseFloat(bar.getAttribute('data-fill')) || 0;
-        bar.style.width = Math.max(0, Math.min(100, val)) + '%';
+  document.getElementById('classSearch')?.addEventListener('input', e => {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.class-card').forEach(r => {
+      r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
     });
-});
+  });
 </script>
 {% endblock %}

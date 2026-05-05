@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<title>Aldra — Health Card</title>
+<style>
+.hc-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.hc-header { display: flex; align-items: center; gap: 14px; padding: 20px 20px 0; }
+.hc-back-btn {
+  width: 40px; height: 40px; border-radius: 14px; background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.hc-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.hc-header-title { font-size: 18px; font-weight: 800; color: #1A1A1A; flex: 1; }
+
+.hc-id-card {
+  margin: 16px 20px 0; background: linear-gradient(135deg, #E8F9EF, #D1F5E0);
+  border: 1.5px solid #B2EDD0; border-radius: 24px; padding: 22px;
+  display: flex; align-items: center; gap: 16px;
+}
+.hc-id-av {
+  width: 64px; height: 64px; border-radius: 20px; background: #12994A;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 800; color: #FFF; flex-shrink: 0;
+}
+.hc-id-info { flex: 1; }
+.hc-id-name { font-size: 16px; font-weight: 800; color: #1A1A1A; letter-spacing: -.3px; }
+.hc-id-class { font-size: 12px; color: #555; margin-top: 3px; }
+.hc-id-dob { font-size: 11px; color: #888; margin-top: 2px; }
+.hc-healthy-badge { padding: 6px 14px; border-radius: 999px; background: #12994A; color: #FFF; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+
+.hc-vitals { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 14px 20px 0; }
+.hc-vital {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.hc-vital-icon { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+.hc-vital-icon.red    { background: #FFE4E4; }
+.hc-vital-icon.blue   { background: #EEF3FF; }
+.hc-vital-icon.green  { background: #E8F9EF; }
+.hc-vital-icon.orange { background: #FFF0E6; }
+.hc-vital-icon svg { width: 15px; height: 15px; stroke-width: 2; }
+.hc-vital-icon.red    svg { stroke: #CC2B2B; }
+.hc-vital-icon.blue   svg { stroke: #3B6DDB; }
+.hc-vital-icon.green  svg { stroke: #12994A; }
+.hc-vital-icon.orange svg { stroke: #FF7A00; }
+.hc-vital-num { font-size: 18px; font-weight: 800; color: #1A1A1A; letter-spacing: -.3px; }
+.hc-vital-label { font-size: 10.5px; color: #7A7A7A; font-weight: 500; margin-top: 2px; }
+
+.hc-section { padding: 18px 20px 8px; font-size: 11px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; }
+
+.hc-list-card {
+  margin: 0 20px; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 22px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.hc-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid #F5F5F5; }
+.hc-row:last-child { border-bottom: none; }
+.hc-row-label { font-size: 13px; font-weight: 500; color: #555; }
+.hc-row-value { font-size: 13px; font-weight: 700; color: #1A1A1A; }
+
+.hc-allergy-card {
+  margin: 0 20px; background: #FFF8E6; border: 1.5px solid #FFE0A0;
+  border-radius: 18px; padding: 14px 16px;
+}
+.hc-allergy-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.hc-allergy-icon { width: 28px; height: 28px; border-radius: 8px; background: #FFE4E4; display: flex; align-items: center; justify-content: center; }
+.hc-allergy-icon svg { width: 14px; height: 14px; stroke: #CC2B2B; stroke-width: 2; }
+.hc-allergy-title { font-size: 12px; font-weight: 700; color: #B45309; }
+.hc-allergy-items { display: flex; gap: 6px; flex-wrap: wrap; }
+.hc-allergy-tag { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #FFE4E4; color: #CC2B2B; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hc-page">
+
+  <header class="hc-header">
+    <a href="{% url 'parent_dashboard' %}" class="hc-back-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div class="hc-header-title">Health Card</div>
+  </header>
+
+  <div class="hc-id-card">
+    <div class="hc-id-av">{{ student.name|first|upper|default:"A" }}</div>
+    <div class="hc-id-info">
+      <div class="hc-id-name">{{ student.name|default:"Arjun Mehta" }}</div>
+      <div class="hc-id-class">{{ student.assigned_class|default:"Class 8-A" }}</div>
+      <div class="hc-id-dob">DOB: {{ student.date_of_birth|date:"M j, Y"|default:"Apr 12, 2011" }}</div>
+    </div>
+    <span class="hc-healthy-badge">Healthy</span>
+  </div>
+
+  <div class="hc-vitals">
+    <div class="hc-vital">
+      <div class="hc-vital-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/></svg>
+      </div>
+      <div class="hc-vital-num">{{ health.height|default:"148" }} cm</div>
+      <div class="hc-vital-label">Height</div>
+    </div>
+    <div class="hc-vital">
+      <div class="hc-vital-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      </div>
+      <div class="hc-vital-num">{{ health.weight|default:"42" }} kg</div>
+      <div class="hc-vital-label">Weight</div>
+    </div>
+    <div class="hc-vital">
+      <div class="hc-vital-icon red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </div>
+      <div class="hc-vital-num">{{ health.blood_group|default:"B+" }}</div>
+      <div class="hc-vital-label">Blood Group</div>
+    </div>
+    <div class="hc-vital">
+      <div class="hc-vital-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div class="hc-vital-num">{{ health.bmi|default:"19.2" }}</div>
+      <div class="hc-vital-label">BMI</div>
+    </div>
+  </div>
+
+  {% if student.allergies or True %}
+  <div class="hc-section">Allergies & Conditions</div>
+  <div class="hc-allergy-card">
+    <div class="hc-allergy-top">
+      <div class="hc-allergy-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div class="hc-allergy-title">Known Allergies</div>
+    </div>
+    <div class="hc-allergy-items">
+      {% for allergy in student.allergies %}
+      <span class="hc-allergy-tag">{{ allergy }}</span>
+      {% empty %}
+      <span class="hc-allergy-tag">Dust</span>
+      <span class="hc-allergy-tag">Pollen</span>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="hc-section">Medical Info</div>
+  <div class="hc-list-card">
+    <div class="hc-row">
+      <div class="hc-row-label">Vision</div>
+      <div class="hc-row-value">{{ health.vision|default:"Normal" }}</div>
+    </div>
+    <div class="hc-row">
+      <div class="hc-row-label">Dental</div>
+      <div class="hc-row-value">{{ health.dental|default:"Good" }}</div>
+    </div>
+    <div class="hc-row">
+      <div class="hc-row-label">Last Check-up</div>
+      <div class="hc-row-value">{{ health.last_checkup|date:"M j, Y"|default:"Jan 15, 2025" }}</div>
+    </div>
+    <div class="hc-row">
+      <div class="hc-row-label">Emergency Contact</div>
+      <div class="hc-row-value">{{ student.parent_phone|default:"+91 98765 43210" }}</div>
+    </div>
+    <div class="hc-row">
+      <div class="hc-row-label">Doctor</div>
+      <div class="hc-row-value">{{ health.doctor|default:"Dr. S. Mehta" }}</div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

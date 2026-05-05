@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Profile, Teacher, Student, Class, Subject, Mark
+from .models import Profile, Teacher, Student, Class, Subject, Mark, Period, TimetableEntry, Notification
 
 
 @admin.register(Profile)
@@ -38,3 +38,24 @@ class MarkAdmin(admin.ModelAdmin):
     
     def grade(self, obj):
         return obj.grade()
+
+
+@admin.register(Period)
+class PeriodAdmin(admin.ModelAdmin):
+    list_display = ('number', 'start_time', 'end_time', 'is_break', 'label')
+    ordering = ('number',)
+
+
+@admin.register(TimetableEntry)
+class TimetableEntryAdmin(admin.ModelAdmin):
+    list_display = ('day', 'period', 'class_room', 'subject', 'teacher', 'is_substitution')
+    list_filter = ('day', 'class_room', 'teacher', 'is_substitution')
+    search_fields = ('subject__name', 'teacher__name', 'class_room__name')
+
+
+@admin.register(Notification)
+class NotificationAdmin(admin.ModelAdmin):
+    list_display = ('title', 'recipient_role', 'category', 'is_read', 'created_at')
+    list_filter = ('recipient_role', 'category', 'is_read')
+    search_fields = ('title', 'message')
+    ordering = ('-created_at',)

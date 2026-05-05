@@ -1,207 +1,780 @@
 <!DOCTYPE html>
 {% load static %}
 <html lang="en">
-<head>{% block style%}
-  {% endblock%}
-<!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1"> -->
-  <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script> -->
 
+<head>
+  {% block style %}{% endblock %}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Aldra — Modern School Management System">
+  <title>Aldra | School Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'CSS/base.css' %}">
+  <link rel="stylesheet" href="{% static 'CSS/aldra-mobile.css' %}">
+  <link rel="manifest" href="{% static 'manifest.json' %}">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Aldra">
 </head>
+
 <body>
-<div class="navbar">
-  <div class="logo">
-    <img src="{% static 'images/menue.png' %}" alt="Logo">
-  </div>
 
-  <div class="section_main">
-        <div class="menu-item">
-          <a href="{% url 'home' %}">
-            <img src="{% static 'images/dashboard1.png' %}" alt="">
-            <span>Dashboard</span>
-          </a>
-        </div>
-        
-        
+{% if request.session.impersonating_school %}
+<div style="position:fixed;top:0;left:0;right:0;z-index:9999;background:#f59e0b;color:#000;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;font-size:.85rem;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.3);">
+  <span>Viewing as school: <strong>{{ request.session.school_name }}</strong> ({{ request.session.impersonating_school }}) — Super Admin mode</span>
+  <a href="{% url 'superadmin_end_impersonate' %}" style="background:#000;color:#f59e0b;padding:4px 14px;border-radius:6px;text-decoration:none;font-size:.8rem;">End Impersonation →</a>
+</div>
+<div style="height:40px;"></div>
+{% endif %}
 
-    
-      
-  {% if user.is_authenticated and user.is_staff or user.is_authenticated and user.profile.role == 'teacher' %}
-      <div class="menu-item view">
-        <a href="{% url 'students' %}">
-          <img src="{% static 'images/students.png' %}" alt="">
-          <span>Students</span>
-        </a>
-      </div>
-      
-      <div class="menu-item view">
-        <a href="{% url 'teachers' %}">
-          <img src="{% static 'images/classes.png' %}" alt="">
-          <span>Teachers</span>
-        </a>
-      </div>
+  <!-- ═══════════════════════════════════
+     ICON RAIL — slim fixed left sidebar
+  ═══════════════════════════════════ -->
+  <aside class="icon-rail" id="iconRail">
 
-      <div class="menu-item view">
-        <a href="{% url 'classes' %}">
-          <img src="{% static 'images/book1.png' %}" alt="">
-          <span>Classes</span>
-        </a>
+    <!-- Brand mark -->
+    <div class="rail-brand">
+      <div class="rail-logo">
+        <img src="{% static 'images/aldra_logo.png' %}" alt="Aldra" width="20" height="20">
       </div>
+    </div>
+
+    <!-- Hamburger -->
+    <button class="rail-hamburger" id="railHamburger">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round">
+        <line x1="4" y1="6" x2="20" y2="6" />
+        <line x1="4" y1="12" x2="20" y2="12" />
+        <line x1="4" y1="18" x2="20" y2="18" />
+      </svg>
+    </button>
+
+    <!-- Top icons -->
+    <nav class="rail-icons rail-top">
+      <button class="rail-btn" id="searchRailBtn" data-tip="Search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.35-4.35" />
+        </svg>
+      </button>
+
+      <a href="{% url 'announcements' %}"
+        class="rail-btn {% if '/announcements' in request.path %}rail-active{% endif %}" data-tip="Notices">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        </svg>
+      </a>
+
+      <a href="{% url 'timetable' %}" class="rail-btn {% if '/timetable' in request.path %}rail-active{% endif %}"
+        data-tip="Timetable">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+      </a>
+
+      <a href="{% url 'reports' %}" class="rail-btn {% if '/reports' in request.path %}rail-active{% endif %}"
+        data-tip="Reports">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10" />
+          <line x1="12" y1="20" x2="12" y2="4" />
+          <line x1="6" y1="20" x2="6" y2="14" />
+        </svg>
+      </a>
+
+      <button class="rail-btn" data-tip="Bookmarks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <polygon
+            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </svg>
+      </button>
+
+      <button class="rail-btn" data-tip="Help">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path
+            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Bottom: logout -->
+    <div class="rail-bottom">
+      {% if user.is_authenticated %}
+      <a href="{% url 'logout' %}" class="rail-btn rail-logout" data-tip="Logout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+      </a>
       {% endif %}
-
-
-
-
-
-    <div class="menu-item">
-      <a href="{% url 'reports' %}">
-        <img src="{% static 'images/reports.png' %}" alt="">
-        <span>Reports</span>
-      </a>
     </div>
 
-      <div class="menu-item">
-        <a href="{% url 'assignments' %}">
-          <img src="{% static 'images/Assignment.png' %}" alt="">
-          <span>Assignments</span>
-        </a>
+  </aside>
+
+  <!-- ═══════════════════════════════════
+     MAIN AREA — topbar + content
+  ═══════════════════════════════════ -->
+  <div class="shell-main">
+
+    <!-- TOP NAVBAR — brand + page links + user -->
+    <header class="topbar">
+
+      <!-- Left: brand -->
+      <div class="tb-left">
+        <div class="tb-brand">
+          <div class="tb-logo">
+            <img src="{% static 'images/aldra_logo.png' %}" alt="Aldra" width="18" height="18">
+          </div>
+          <span class="tb-brand-name">Aldra</span>
+        </div>
       </div>
 
-      <div class="menu-item">
-        <a href="{% url 'marks' %}">
-          <img src="{% static 'images/reports.png' %}" alt="">
-          <span>Marks</span>
+      <!-- Center: page nav links -->
+      <nav class="tb-nav">
+        {% if user.is_staff or user_role == 'admin' %}
+        <a href="{% url 'home' %}" class="tb-link {% if request.path == '/' %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Dashboard
         </a>
-      </div>
+        <a href="{% url 'students' %}" class="tb-link {% if '/students' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Students
+        </a>
+        <a href="{% url 'teachers' %}" class="tb-link {% if '/teachers' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Teachers
+        </a>
+        <a href="{% url 'classes' %}" class="tb-link {% if '/classes' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Classes
+        </a>
+        <a href="{% url 'timetable' %}" class="tb-link {% if '/timetable' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Timetable
+        </a>
+        <a href="{% url 'reports' %}" class="tb-link {% if '/reports' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Reports
+        </a>
+        <a href="{% url 'manage_periods' %}" class="tb-link {% if '/periods' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Periods
+        </a>
+        <a href="{% url 'lms_assignments' %}" class="tb-link {% if '/lms/assignments' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          LMS
+        </a>
+        <a href="{% url 'exams_list' %}" class="tb-link {% if '/lms/exams' in request.path or '/lms/results' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Exams
+        </a>
+        <a href="{% url 'messages_inbox' %}" class="tb-link {% if '/comms/' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Messages
+        </a>
+        <a href="{% url 'transport' %}" class="tb-link {% if '/transport' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 5v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          Transport
+        </a>
+        <a href="{% url 'documents' %}" class="tb-link {% if '/documents' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Documents
+        </a>
+        <a href="{% url 'ai_insights' %}" class="tb-link {% if '/ai/' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          AI Insights
+        </a>
+        <a href="{% url 'fee_dashboard' %}" class="tb-link {% if '/fees/' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Fees
+        </a>
+        <a href="{% url 'event_calendar' %}" class="tb-link {% if '/events/' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Events
+        </a>
 
-      <div class="menu-item">
-        <a href="{% url 'announcements' %}">
-          <img src="{% static 'images/notification1.png' %}" alt="">
-          <span>Announcements</span>
+        {% elif user.profile.role == 'teacher' or user_role == 'teacher' %}
+        <a href="{% url 'home' %}" class="tb-link {% if '/teacher/dashboard' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          My Dashboard
         </a>
-      </div>
-    </div>  <div class="bottom_section">
-    <div class="menu-item">
-      <a href="#">
-        <img src="{% static 'images/about.png' %}" alt="">
-        <span>About</span>
-      </a>
-    </div>
-    <div class="menu-item">
-      <a href="#">
-        <img src="{% static 'images/settings.png' %}" alt="">
-        <span>Settings</span>
-      </a>
-    </div>
+        <a href="{% url 'attendance' %}" class="tb-link {% if '/attendance' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 17 15 13"/></svg>
+          Attendance
+        </a>
+        <a href="{% url 'marks' %}" class="tb-link {% if '/marks' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Marks
+        </a>
+        <a href="{% url 'lms_assignments' %}" class="tb-link {% if '/lms/assignments' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          LMS
+        </a>
+        <a href="{% url 'exams_list' %}" class="tb-link {% if '/lms/exams' in request.path or '/lms/results' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Exams
+        </a>
+        <a href="{% url 'timetable' %}" class="tb-link {% if '/timetable' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Timetable
+        </a>
+        <a href="{% url 'messages_inbox' %}" class="tb-link {% if '/comms/' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Messages
+        </a>
+
+        {% else %}
+        <a href="{% url 'parent_dashboard' %}" class="tb-link {% if '/parent/dashboard' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Dashboard
+        </a>
+        <a href="{% url 'announcements' %}" class="tb-link {% if '/announcements' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Notices
+        </a>
+        <a href="{% url 'my_homework' %}" class="tb-link {% if '/lms/my-homework' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Homework
+        </a>
+        <a href="{% url 'messages_inbox' %}" class="tb-link {% if '/comms/' in request.path %}tb-active{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Messages
+        </a>
+        {% endif %}
+      </nav>
+
+      <!-- Right: icons + user avatar -->
+      <div class="tb-right">
+        <button class="tb-icon-btn" title="Notifications">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <line x1="3" y1="9" x2="21" y2="9" />
+          </svg>
+        </button>
+
+        <a href="{% url 'notifications' %}" class="tb-icon-btn notif-wrap" title="Notifications">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+          <span class="notif-badge{% if unread_notifications <= 0 %} notif-hidden{% endif %}" id="notifBadge">{{ unread_notifications }}</span>
+        </a>
+
         {% if user.is_authenticated %}
-        <div class="menu-item">
-          <a href="{% url 'logout' %}">
-            <img src="{% static 'images/settings.png' %}" alt="">
-            <span>Logout</span>
-          </a>
+        <div class="tb-user" id="tbUser">
+          <div class="tb-avatar">
+            <img src="https://i.pravatar.cc/40?u={{ user.username }}" alt="{{ user.username }}"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <span class="tb-avatar-fallback" style="display:none;">{{ user.username|first|upper }}</span>
+          </div>
+
+          <!-- Dropdown -->
+          <div class="tb-dropdown">
+            <div class="tbd-header">
+              <div class="tbd-avatar">{{ user.username|first|upper }}</div>
+              <div>
+                <div class="tbd-name">{{ user.username }}</div>
+                <div class="tbd-role">{% if user.is_staff %}Admin{% elif user.profile.role == 'teacher' %}Teacher{% else
+                  %}Student{% endif %}</div>
+              </div>
+            </div>
+            <div class="tbd-divider"></div>
+            <a href="{% url 'my_profile' %}" class="tbd-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              My Profile
+            </a>
+            <a href="#" class="tbd-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+              Settings
+            </a>
+            <div class="tbd-divider"></div>
+            <a href="{% url 'logout' %}" class="tbd-item tbd-danger">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+              Sign Out
+            </a>
+          </div>
         </div>
         {% else %}
-        <div class="menu-item">
-          <a href="{% url 'login' %}">
-            <img src="{% static 'images/home.png' %}" alt="">
-            <span>Login</span>
-          </a>
+        <a href="{% url 'login' %}" class="tb-signin">Sign In</a>
+        {% endif %}
+      </div>
+
+    </header>
+
+    <!-- SEARCH OVERLAY -->
+    <div class="search-overlay" id="searchOverlay">
+      <div class="search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.35-4.35" />
+        </svg>
+        <input type="text" id="searchInput" placeholder="Search students, teachers, classes…">
+        <button id="searchClose">ESC</button>
+      </div>
+    </div>
+
+    <!-- MOBILE TOP BAR — visible < 768px -->
+    <div class="mob-topbar">
+      <div class="mob-topbar-left">
+        <div class="mob-topbar-logo">
+          <img src="{% static 'images/aldra_logo.png' %}" alt="Aldra" width="18" height="18">
         </div>
-        <div class="menu-item">
-          <a href="{% url 'register' %}">
-            <img src="{% static 'images/add.png' %}" alt="">
-            <span>Register</span>
-          </a>
+        <span class="mob-topbar-name">Aldra</span>
+      </div>
+      <div class="mob-topbar-right">
+        <button class="mob-topbar-icon" aria-label="Calendar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </button>
+        <button class="mob-topbar-icon notif-wrap" aria-label="Notifications">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-dot"></span>
+        </button>
+        {% if user.is_authenticated %}
+        <div class="mob-topbar-avatar">
+          {% if user.profile.avatar %}
+          <img src="{{ user.profile.avatar.url }}" alt="">
+          {% else %}
+          <span>{{ user.username|first|upper }}</span>
+          {% endif %}
         </div>
         {% endif %}
+      </div>
+    </div>
+
+    <!-- PAGE CONTENT -->
+    <main class="page-content">
+      {% block content %}{% endblock %}
+    </main>
+
+  </div><!-- /.shell-main -->
+
+
+  <!-- ═══════════════════════════════════
+     MOBILE BOTTOM NAV — visible < 768px
+  ═══════════════════════════════════ -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav">
+    {% if user_role == 'teacher' %}
+    <a href="{% url 'teacher_dashboard' %}" class="mob-tab {% if '/teacher/dashboard' in request.path %}mob-active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V10.5z"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="{% url 'attendance' %}" class="mob-tab {% if '/attendance' in request.path %}mob-active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="m8 12 2.5 2.5L16 9"/></svg>
+      <span>Attendance</span>
+    </a>
+    <a href="{% url 'marks' %}" class="mob-tab {% if '/marks' in request.path or '/lms/' in request.path or '/timetable' in request.path or '/classes' in request.path %}mob-active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 8h10M7 12h5M8 22h8"/></svg>
+      <span>Academics</span>
+    </a>
+    <a href="{% url 'messages_inbox' %}" class="mob-tab {% if '/comms/' in request.path %}mob-active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+      <span>Messages</span>
+    </a>
+    {% elif user_role == 'student' or user_role == 'parent' %}
+    <a href="{% url 'parent_dashboard' %}" class="mob-tab {% if '/parent/dashboard' in request.path %}mob-active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V10.5z"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="{% url 'my_homework' %}" class="mob-tab {% if '/lms/my-homework' in request.path %}mob-active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Homework</span>
+    </a>
+    <a href="{% url 'exam_results' %}" class="mob-tab {% if '/lms/results' in request.path %}mob-active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 8h10M7 12h5M8 22h8"/></svg>
+      <span>Results</span>
+    </a>
+    <a href="{% url 'messages_inbox' %}" class="mob-tab {% if '/comms/' in request.path %}mob-active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+      <span>Messages</span>
+    </a>
+    {% else %}
+    <a href="{% url 'home' %}" class="mob-tab {% if request.path == '/' or '/dashboard' in request.path %}mob-active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V10.5z"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="{% url 'students' %}" class="mob-tab {% if '/students' in request.path %}mob-active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Students</span>
+    </a>
+    <a href="{% url 'marks' %}" class="mob-tab {% if '/marks' in request.path or '/lms/' in request.path or '/timetable' in request.path or '/classes' in request.path %}mob-active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 8h10M7 12h5M8 22h8"/></svg>
+      <span>Academics</span>
+    </a>
+    <a href="{% url 'fee_dashboard' %}" class="mob-tab {% if '/fees/' in request.path %}mob-active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.8 8.8c-.6-.5-1.4-.8-2.5-.8-1.5 0-2.6.8-2.6 1.9 0 1.2 1.1 1.6 2.7 2 1.8.4 2.9.9 2.9 2.2 0 1.2-1.1 2-2.8 2-1.1 0-2.2-.3-3-1"/><path d="M12 6.5v11"/></svg>
+      <span>Finance</span>
+    </a>
+    {% endif %}
+    <!-- More -->
+    <button id="moreTabBtn" class="mob-tab {% if user_role == 'teacher' and '/lms/assignments' in request.path or user_role == 'teacher' and '/lms/exams' in request.path or user_role == 'teacher' and '/lms/online-exams' in request.path or user_role == 'teacher' and '/materials' in request.path or user_role == 'teacher' and '/daily-log' in request.path or user_role == 'teacher' and '/ai/chat' in request.path or user_role == 'teacher' and '/announcements' in request.path or user_role == 'teacher' and '/notifications' in request.path or user_role == 'teacher' and '/leaves' in request.path or user_role == 'teacher' and '/accounts/profile' in request.path or user_role == 'student' and '/lms/online-exams' in request.path or user_role == 'parent' and '/lms/online-exams' in request.path or user_role == 'student' and '/lms/report-card' in request.path or user_role == 'parent' and '/lms/report-card' in request.path or user_role == 'student' and '/announcements' in request.path or user_role == 'parent' and '/announcements' in request.path or user_role == 'student' and '/fees/' in request.path or user_role == 'parent' and '/fees/' in request.path or user_role == 'student' and '/health' in request.path or user_role == 'parent' and '/health' in request.path or user_role == 'student' and '/timeline' in request.path or user_role == 'parent' and '/timeline' in request.path or user_role == 'student' and '/notifications' in request.path or user_role == 'parent' and '/notifications' in request.path or user_role == 'student' and '/accounts/profile' in request.path or user_role == 'parent' and '/accounts/profile' in request.path %}mob-active{% endif %}" type="button" aria-controls="mobMenuOverlay" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span>More</span>
+    </button>
+  </nav>
+
+  <style>
+    @media (max-width: 768px) {
+      html,
+      body {
+        background: #FCFCFC !important;
+      }
+      body {
+        padding-bottom: 0 !important;
+      }
+      .shell-main,
+      .page-content {
+        background: #FCFCFC !important;
+      }
+      .page-content,
+      .aldra-app,
+      .aldra-dashboard {
+        padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+    }
+
+    /* Native mobile bottom navigation */
+    .mobile-bottom-nav {
+      position: fixed !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      transform: none !important;
+      width: 100% !important;
+      max-width: none !important;
+      min-height: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+      height: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+      background: rgba(255,255,255,0.94) !important;
+      backdrop-filter: blur(18px) saturate(160%) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+      border: 0 !important;
+      border-top: 1px solid #EAEAEA !important;
+      border-radius: 18px 18px 0 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-around !important;
+      padding: 4px 0 env(safe-area-inset-bottom, 0px) !important;
+      z-index: 9999 !important;
+      box-shadow: 0 -8px 24px rgba(51,51,51,0.045) !important;
+    }
+    .mob-tab {
+      flex: 1 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 4px !important;
+      height: 62px !important;
+      color: #7A7A7A !important;
+      text-decoration: none !important;
+      background: none !important;
+      border: none !important;
+      cursor: pointer !important;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif !important;
+      padding: 0 !important;
+      position: relative !important;
+    }
+    .mob-tab svg { width: 20px !important; height: 20px !important; }
+    .mob-tab span {
+      font-size: 10px !important;
+      font-weight: 600 !important;
+      letter-spacing: 0.1px !important;
+    }
+    .mob-tab.mob-active {
+      color: #FF7A00 !important;
+    }
+    .mob-tab.mob-active svg { stroke: #FF7A00 !important; }
+
+    .mob-tab.more-open { color: #FF7A00 !important; }
+    .mob-tab.more-open svg { stroke: #FF7A00 !important; }
+
+    .mob-menu-overlay {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 10000 !important;
+      background: rgba(20, 20, 20, 0) !important;
+      backdrop-filter: blur(0) !important;
+      -webkit-backdrop-filter: blur(0) !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      transition: opacity 280ms ease, visibility 280ms ease, background 280ms ease, backdrop-filter 280ms ease !important;
+      display: block !important;
+    }
+
+    .mob-menu-overlay.open {
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+      background: rgba(20, 20, 20, 0.22) !important;
+      backdrop-filter: blur(5px) !important;
+      -webkit-backdrop-filter: blur(5px) !important;
+    }
+
+    .mob-menu {
+      position: absolute !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100% !important;
+      max-width: none !important;
+      height: min(82vh, 620px) !important;
+      margin: 0 !important;
+      padding: 10px 22px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+      border-radius: 24px 24px 0 0 !important;
+      border: 0 !important;
+      background: #FFFFFF !important;
+      box-shadow: 0 -18px 48px rgba(51, 51, 51, 0.12) !important;
+      transform: translateY(104%) !important;
+      transition: transform 280ms cubic-bezier(0.22, 0.8, 0.24, 1) !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+
+    .mob-menu-overlay.open .mob-menu {
+      transform: translateY(0) !important;
+    }
+
+    .mob-sheet-handle {
+      width: 42px !important;
+      height: 5px !important;
+      border: 0 !important;
+      border-radius: 999px !important;
+      background: #D8D8D8 !important;
+      display: block !important;
+      margin: 3px auto 18px !important;
+      padding: 0 !important;
+      cursor: pointer !important;
+    }
+
+    .mob-sheet-head {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      margin-bottom: 18px !important;
+    }
+
+    .mob-sheet-head strong {
+      display: block !important;
+      color: #333333 !important;
+      font-size: 22px !important;
+      line-height: 1.1 !important;
+      font-weight: 800 !important;
+      letter-spacing: -0.3px !important;
+    }
+
+    .mob-sheet-head span {
+      display: block !important;
+      margin-top: 5px !important;
+      color: #7A7A7A !important;
+      font-size: 13px !important;
+      line-height: 1.3 !important;
+      font-weight: 500 !important;
+    }
+
+    .mob-sheet-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 12px !important;
+    }
+
+    .mob-sheet-item {
+      min-height: 64px !important;
+      border: 1px solid #EAEAEA !important;
+      border-radius: 18px !important;
+      background: #FFFFFF !important;
+      color: #333333 !important;
+      text-decoration: none !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 12px !important;
+      padding: 0 14px !important;
+      box-shadow: 0 8px 22px rgba(51, 51, 51, 0.035) !important;
+    }
+
+    .mob-sheet-item svg {
+      width: 20px !important;
+      height: 20px !important;
+      stroke-width: 2 !important;
+      color: #FF7A00 !important;
+      flex: 0 0 auto !important;
+    }
+
+    .mob-sheet-item span {
+      color: #333333 !important;
+      font-size: 13px !important;
+      line-height: 1.2 !important;
+      font-weight: 700 !important;
+    }
+  </style>
+
+  <!-- MOBILE MORE BOTTOM SHEET -->
+  <div class="mob-menu-overlay" id="mobMenuOverlay" aria-hidden="true">
+    <div class="mob-menu" id="mobMenu" role="dialog" aria-modal="true" aria-label="More modules">
+      <button class="mob-sheet-handle" id="mobMenuClose" type="button" aria-label="Close menu"></button>
+      <div class="mob-sheet-head">
+        <div>
+          <strong>More</strong>
+          <span>School modules and settings</span>
+        </div>
+      </div>
+
+      <div class="mob-sheet-grid">
+        {% if user_role == 'teacher' %}
+        <a href="{% url 'lms_assignments' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Assignments</span></a>
+        <a href="{% url 'online_exams' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 12l2 2 4-4"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 2v4M16 2v4"/></svg><span>Online Exam</span></a>
+        <a href="{% url 'exams_list' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6M9 11h2"/></svg><span>Exams</span></a>
+        <a href="{% url 'materials' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9"/><path d="M3 15l4-4 4 4 4-5 6 6"/><path d="M4 20h16"/></svg><span>Materials</span></a>
+        <a href="{% url 'daily_log' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Daily Log</span></a>
+        <a href="{% url 'timetable' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg><span>Timetable</span></a>
+        <a href="{% url 'callback_tickets' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 3 5.18 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.72c.1.76.3 1.5.57 2.2"/></svg><span>Callbacks</span></a>
+        <a href="{% url 'exam_applications' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>Exam Apps</span></a>
+        <a href="{% url 'performance_predictor' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 14 4-4 3 3 5-6"/></svg><span>Predictor</span></a>
+        <a href="{% url 'ai_chat' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg><span>AI Chat</span></a>
+        <a href="{% url 'announcements' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 11h4l10-5v12L7 13H3z"/><path d="M7 13v5"/></svg><span>Announcements</span></a>
+        <a href="{% url 'notifications' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Notifications</span></a>
+        <a href="{% url 'leave_request' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Leave Request</span></a>
+        <a href="{% url 'my_profile' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg><span>Profile</span></a>
+        {% elif user_role == 'student' or user_role == 'parent' %}
+        <a href="{% if current_student_id %}{% url 'report_card' current_student_id %}{% else %}{% url 'parent_dashboard' %}{% endif %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>Report Card</span></a>
+        <a href="{% url 'online_exams' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 12l2 2 4-4"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 2v4M16 2v4"/></svg><span>Online Exams</span></a>
+        <a href="{% url 'announcements' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 11h4l10-5v12L7 13H3z"/><path d="M7 13v5"/></svg><span>Announcements</span></a>
+        <a href="{% url 'fee_dashboard' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 6.5v11"/><path d="M15 9c-.7-.6-1.5-.9-2.7-.9-1.5 0-2.5.8-2.5 1.9s1 1.5 2.7 1.9c1.8.4 2.8 1 2.8 2.2 0 1.3-1.1 2-2.8 2-1.1 0-2.1-.3-3-1"/></svg><span>Fee Status</span></a>
+        <a href="{% url 'timetable' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg><span>Timetable</span></a>
+        <a href="{% url 'performance_predictor' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 14 4-4 3 3 5-6"/></svg><span>Predictor</span></a>
+        <a href="{% url 'callback_tickets' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 3 5.18 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.72c.1.76.3 1.5.57 2.2"/></svg><span>Callback</span></a>
+        <a href="{% url 'exam_applications' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>Exam Apply</span></a>
+        <a href="{% url 'student_leave' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Apply Leave</span></a>
+        <a href="{% if current_student_id %}{% url 'health_card' current_student_id %}{% else %}{% url 'parent_dashboard' %}{% endif %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg><span>Health Card</span></a>
+        <a href="{% if current_student_id %}{% url 'growth_timeline' current_student_id %}{% else %}{% url 'parent_dashboard' %}{% endif %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 16v-5M12 16V8M16 16v-9"/></svg><span>Growth Timeline</span></a>
+        <a href="{% url 'notifications' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Notifications</span></a>
+        <a href="{% url 'my_profile' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg><span>Profile</span></a>
+        {% else %}
+        <a href="{% url 'home' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5 12 3l9 7.5V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Dashboard</span></a>
+        <a href="{% url 'teachers' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Teachers</span></a>
+        <a href="{% url 'classes' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Classes</span></a>
+        <a href="{% url 'attendance' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="m8 12 2.5 2.5L16 9"/></svg><span>Attendance</span></a>
+        <a href="{% url 'reports' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Reports</span></a>
+        <a href="{% url 'announcements' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Announcements</span></a>
+        <a href="{% url 'messages_inbox' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg><span>Messages</span></a>
+        <a href="{% url 'transport' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="1" y="5" width="15" height="12" rx="2"/><path d="M16 8h4l3 4v5h-7z"/><circle cx="5.5" cy="19" r="2"/><circle cx="18.5" cy="19" r="2"/></svg><span>Transport</span></a>
+        <a href="{% url 'documents' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H7a3 3 0 0 0-3 3v14a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V8z"/><path d="M14 2v6h6"/></svg><span>Documents</span></a>
+        <a href="{% url 'event_calendar' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg><span>Calendar</span></a>
+        <a href="{% url 'leave_request' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Leave</span></a>
+        <a href="{% url 'settings' %}" class="mob-sheet-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></a>
+        {% endif %}
+      </div>
+    </div>
   </div>
-</div>
 
 
-<!-- Mobile Glass Navigation (Lamp-Light Style) -->
-<!-- <div class="mobile-nav">
-  <a href="{% url 'home' %}" class="{% if request.path == '/' %}active{% endif %}">
-    <img src="{% static 'icons/home.png' %}" alt="Home">
-    <span>Home</span>
-  </a>
-  <a href="{% url 'students' %}" class="{% if '/students' in request.path %}active{% endif %}">
-    <img src="{% static 'icons/students.png' %}" alt="Students">
-    <span>Students</span>
-  </a>
-  <a href="{% url 'teachers' %}" class="{% if '/teachers' in request.path %}active{% endif %}">
-    <img src="{% static 'icons/teachers.png' %}" alt="Teachers">
-    <span>Teachers</span>
-  </a>
-  <a href="{% url 'classes' %}" class="{% if '/classes' in request.path %}active{% endif %}">
-    <img src="{% static 'icons/classes.png' %}" alt="Classes">
-    <span>Classes</span>
-  </a>
-  <a href="{% url 'reports' %}" class="{% if '/reports' in request.path %}active{% endif %}">
-    <img src="{% static 'icons/reports.png' %}" alt="Reports">
-    <span>Reports</span>
-  </a>
-</div> -->
-
-
-<div class="main">
-    {% block content %}
-    {% endblock content %}
-</div>
-
-
-<script>
-  let lastScrollY = window.scrollY;
-  const nav = document.querySelector('.mobile-nav');
-
-  window.addEventListener('scroll', () => {
-    const currentScroll = window.scrollY;
-    if (currentScroll > lastScrollY + 10) {
-      nav.classList.add('hidden');
-    } else if (currentScroll < lastScrollY - 10) {
-      nav.classList.remove('hidden');
-    }
-    lastScrollY = currentScroll <= 0 ? 0 : currentScroll;
-  });
-
-
-document.addEventListener("DOMContentLoaded", () => {
-  const navBar = document.querySelector(".navbar");
-  const logo = document.querySelector(".logo");
-  const navLinks = document.querySelectorAll(".menu-item a");
-
-  logo.addEventListener("click", () => {
-    navBar.classList.toggle("expanded");
-  });
-
-  const currentPath = window.location.pathname;
-  navLinks.forEach(link => {
-    const item = link.closest(".menu-item");
-    if (link.getAttribute("href") === currentPath) {
-      item.classList.add("active");
-    }
-  });
-  document.querySelector(".menu-toggle").addEventListener("click", function() {
-    document.body.classList.toggle("menu-expanded");
-  });
-
-
-  navLinks.forEach(link => {
-    link.addEventListener("click", e => {
-      e.preventDefault();
-      const targetUrl = link.getAttribute("href");
-      navBar.classList.remove("expanded");
-      setTimeout(() => {
-        window.location.href = targetUrl;
-      }, 300);
+  <script>
+    // ── Rail tooltips ──
+    document.querySelectorAll('.rail-btn[data-tip]').forEach(el => {
+      const tip = document.createElement('div');
+      tip.className = 'rail-tooltip';
+      tip.textContent = el.dataset.tip;
+      el.appendChild(tip);
     });
-  });
-});
-</script>
+
+    // ── Search overlay ──
+    const searchRailBtn = document.getElementById('searchRailBtn');
+    const searchOverlay = document.getElementById('searchOverlay');
+    const searchClose = document.getElementById('searchClose');
+    const searchInput = document.getElementById('searchInput');
+
+    searchRailBtn?.addEventListener('click', () => {
+      searchOverlay.classList.add('active');
+      setTimeout(() => searchInput?.focus(), 80);
+    });
+    searchClose?.addEventListener('click', () => searchOverlay.classList.remove('active'));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') searchOverlay.classList.remove('active');
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        searchOverlay.classList.add('active');
+        setTimeout(() => searchInput?.focus(), 80);
+      }
+    });
+
+    // ── User dropdown ──
+    const tbUser = document.getElementById('tbUser');
+    tbUser?.addEventListener('click', e => { tbUser.classList.toggle('open'); e.stopPropagation(); });
+    document.addEventListener('click', () => tbUser?.classList.remove('open'));
+
+    // ── Mobile menu ──
+    const moreTabBtn = document.getElementById('moreTabBtn');
+    const mobMenuOverlay = document.getElementById('mobMenuOverlay');
+    const mobMenuClose = document.getElementById('mobMenuClose');
+
+    function openMobMenu() {
+      mobMenuOverlay?.classList.add('open');
+      mobMenuOverlay?.setAttribute('aria-hidden', 'false');
+      moreTabBtn?.classList.add('more-open');
+      moreTabBtn?.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeMobMenu() {
+      mobMenuOverlay?.classList.remove('open');
+      mobMenuOverlay?.setAttribute('aria-hidden', 'true');
+      moreTabBtn?.classList.remove('more-open');
+      moreTabBtn?.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }
+
+    moreTabBtn?.addEventListener('click', openMobMenu);
+    mobMenuClose?.addEventListener('click', closeMobMenu);
+    mobMenuOverlay?.addEventListener('click', e => { if (e.target === mobMenuOverlay) closeMobMenu(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMobMenu(); });
+
+    // ── Notification Polling ──
+    setInterval(async () => {
+        try {
+            const resp = await fetch('/api/notifications/');
+            const data = await resp.json();
+            const badge = document.getElementById('notifBadge');
+            if (badge) {
+                badge.textContent = data.unread_count;
+                badge.style.display = data.unread_count > 0 ? 'flex' : 'none';
+            }
+        } catch (e) {}
+    }, 30000);
 
 
-
-
+    // ── PWA cleanup: keep mobile CSS fresh while install flow is disabled ──
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations?.().then(registrations => {
+        registrations.forEach(registration => registration.unregister());
+      }).catch(() => {});
+    }
+  </script>
 
 </body>
+
 </html>

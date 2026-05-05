@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Aldra - Choose Role</title>
+  <link rel="stylesheet" href="{% static 'CSS/aldra-mobile.css' %}">
+</head>
+<body>
+  <main class="aldra-auth role-screen">
+    <div class="auth-stepbar">
+      <a href="{% url 'school_login' %}" class="aldra-round-btn" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div class="step-dots">
+        <span class="step-dot active"></span>
+        <span class="step-dot future"></span>
+        <span class="step-dot future"></span>
+      </div>
+    </div>
+
+    <section style="margin-top:20px;">
+      <h1 class="aldra-title" style="font-size:27px;line-height:1.1;letter-spacing:-0.35px;font-weight:760;">Who’s logging in?</h1>
+      <p class="aldra-subtitle" style="font-size:14px;max-width:330px;margin-top:9px;">We’ll tailor your home screen and permissions to match.</p>
+    </section>
+
+    <section class="role-list" id="roleList">
+      <button type="button" class="role-card selected" data-url="{% url 'student_login' %}">
+        <span class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+        </span>
+        <span class="role-copy"><strong>Parent / Student</strong><span>Day, fees, chats, timetable & grades</span></span>
+        <span class="role-radio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>
+        </span>
+      </button>
+
+      <button type="button" class="role-card" data-url="{% url 'teacher_login' %}">
+        <span class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16"/><path d="M6 5v14h12V5"/><path d="M9 10h6M9 14h4"/></svg>
+        </span>
+        <span class="role-copy"><strong>Teacher</strong><span>Mark attendance, set homework</span></span>
+        <span class="role-radio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>
+        </span>
+      </button>
+
+      <button type="button" class="role-card" data-url="{% url 'admin_login' %}">
+        <span class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9l8-6 8 6v12"/><path d="M9 21v-7h6v7"/><path d="M8 11h.01M16 11h.01"/></svg>
+        </span>
+        <span class="role-copy"><strong>School Admin</strong><span>Run the whole institution</span></span>
+        <span class="role-radio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>
+        </span>
+      </button>
+    </section>
+
+    <div class="role-note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+        <span>You’ll need an invite code from your school for Teacher & Admin roles.</span>
+    </div>
+
+    <div class="role-continue">
+      <button type="button" class="aldra-primary" id="roleContinue">Continue</button>
+    </div>
+  </main>
+
+  <script>
+    const roleCards = Array.from(document.querySelectorAll('.role-card'));
+    const continueBtn = document.getElementById('roleContinue');
+    let selectedUrl = roleCards.find(card => card.classList.contains('selected'))?.dataset.url;
+
+    roleCards.forEach(card => {
+      card.addEventListener('click', () => {
+        roleCards.forEach(item => item.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedUrl = card.dataset.url;
+      });
+    });
+
+    continueBtn?.addEventListener('click', () => {
+      if (selectedUrl) window.location.href = selectedUrl;
+    });
+  </script>
+</body>
+</html>

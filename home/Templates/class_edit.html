@@ -1,44 +1,59 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block style %}
-<link rel="stylesheet" href="{% static 'CSS/class_view_edit.css' %}">
+<link rel="stylesheet" href="{% static 'CSS/view_edit.css' %}">
+<title>Aldra | Edit {{ class.name }}</title>
 {% endblock %}
 
 {% block content %}
-<div class="main page-container">
-  <div class="page-header small">
-    <div class="header-info">
+<div class="fade-up">
+
+  <!-- Header -->
+  <div class="ve-header">
+    <div class="ve-header-info">
       <h1>Edit Class</h1>
       <p>Update class details and assignments</p>
     </div>
-    <div class="header-actions">
-      <a href="{% url 'class_view' class.id %}" class="btn btn-secondary">Cancel</a>
+    <div class="ve-header-actions">
+      <a href="{% url 'class_view' class.id %}" class="ve-btn ve-btn-secondary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+        Cancel
+      </a>
     </div>
   </div>
 
-  <div class="box detail-box">
-    <form method="post" class="edit-form">
+  <!-- Form -->
+  <div class="ve-form-panel">
+    <form method="post">
       {% csrf_token %}
-      <div class="form-grid">
+      <div class="ve-form-grid">
         {% for field in form %}
-          <div class="form-group">
+          <div class="ve-form-group">
             {{ field.label_tag }}
             {{ field }}
-            {% if field.help_text %}<small class="helptext">{{ field.help_text }}</small>{% endif %}
+            {% if field.help_text %}<small class="ve-helptext">{{ field.help_text }}</small>{% endif %}
             {% if field.errors %}
-              <ul class="errorlist">
+              <ul class="ve-errorlist">
                 {% for err in field.errors %}<li>{{ err }}</li>{% endfor %}
               </ul>
             {% endif %}
           </div>
         {% endfor %}
       </div>
-      <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Save changes</button>
-        <a href="{% url 'class_view' class.id %}" class="btn btn-secondary">Back</a>
+      <div class="ve-form-actions">
+        <a href="{% url 'class_view' class.id %}" class="ve-btn ve-btn-secondary">Back</a>
+        <button type="submit" class="ve-btn ve-btn-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Save Changes
+        </button>
       </div>
     </form>
   </div>
-</div>
 
+</div>
 {% endblock content %}

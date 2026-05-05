@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block style %}
+<link rel="stylesheet" href="{% static 'CSS/pages.css' %}">
+<style>
+.stops-builder { border:1px solid var(--border); border-radius:8px; padding:12px; background:var(--bg); }
+.stop-row { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+.stop-row input { flex:1; }
+.stop-row .stop-time { width:90px; }
+.add-stop-btn { background:none; border:1px dashed var(--border); border-radius:6px; padding:6px 12px; cursor:pointer; color:var(--muted); font-size:.85rem; width:100%; margin-top:4px; }
+.add-stop-btn:hover { border-color:var(--accent); color:var(--accent); }
+.route-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:16px; }
+.route-card h3 { font-size:1.1rem; font-weight:600; margin-bottom:8px; }
+.stop-chip { display:inline-flex; align-items:center; gap:4px; background:#f3f4f6; border-radius:20px; padding:3px 10px; font-size:.75rem; margin:2px; }
+.stop-chip .time { color:var(--muted); font-size:.7rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash">
+
+  <div class="pg-header">
+    <div>
+      <h1 class="pg-title">Route Management</h1>
+      <p class="pg-subtitle">Define bus routes and stops</p>
+    </div>
+    <div class="pg-actions">
+      <a href="{% url 'transport' %}" class="pg-btn-secondary">← Fleet</a>
+      <a href="{% url 'transport_allocate' %}" class="pg-btn-secondary">Allocate Students</a>
+      <button class="pg-btn-primary" id="openRouteModal">+ New Route</button>
+    </div>
+  </div>
+
+  {% if messages %}
+  {% for msg in messages %}
+  <div class="pg-alert pg-alert-{{ msg.tags }}">{{ msg }}</div>
+  {% endfor %}
+  {% endif %}
+
+  {% if routes_detail %}
+    {% for rd in routes_detail %}
+    <div class="route-card">
+      <div style="display:flex;justify-content:space-between;align-items:start;">
+        <div>
+          <h3>{{ rd.route.name }}</h3>
+          <div style="font-size:.85rem;color:var(--muted);">
+            Bus: {{ rd.bus.number|default:"Not assigned" }} &bull;
+            Est. {{ rd.route.estimated_min|default:"?" }} min
+          </div>
+        </div>
+        <form method="post" onsubmit="return confirm('Delete this route?')">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete_route">
+          <input type="hidden" name="route_id" value="{{ rd.route.id }}">
+          <button type="submit" class="pg-action-btn" style="color:#ef4444;" title="Delete route">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+          </button>
+        </form>
+      </div>
+      <div style="margin-top:12px;">
+        {% for stop in rd.route.stops %}
+        <span class="stop-chip">
+          {{ stop.order }}. {{ stop.name }}
+          {% if stop.pickup_time %}<span class="time">↑{{ stop.pickup_time }}</span>{% endif %}
+          {% if stop.drop_time %}<span class="time">↓{{ stop.drop_time }}</span>{% endif %}
+        </span>
+        {% empty %}
+        <span style="color:var(--muted);font-size:.85rem;">No stops defined.</span>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="pg-empty-state" style="padding:60px;text-align:center;color:var(--muted);">
+      No routes yet. Add your first route →
+    </div>
+  {% endif %}
+
+</div>
+
+<!-- New Route Modal -->
+<div class="pg-modal-overlay" id="routeModal">
+  <div class="pg-modal" style="max-width:600px;">
+    <div class="pg-modal-header">
+      <h3 class="pg-modal-title">New Route</h3>
+      <button class="pg-modal-close" onclick="document.getElementById('routeModal').classList.remove('show')">✕</button>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_route">
+      <div class="pg-modal-body">
+        <div class="pg-form-grid">
+          <div class="pg-form-group">
+            <label>Route Name *</label>
+            <input type="text" name="name" required placeholder="e.g. North Zone">
+          </div>
+          <div class="pg-form-group">
+            <label>Assign Bus</label>
+            <select name="bus_id">
+              <option value="">— Select bus —</option>
+              {% for bus in buses %}
+              <option value="{{ bus.id }}">Bus {{ bus.number }} ({{ bus.registration_no }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="pg-form-group">
+            <label>Estimated Duration (min)</label>
+            <input type="number" name="estimated_min" placeholder="45" min="1">
+          </div>
+        </div>
+        <div style="margin-top:16px;">
+          <label style="font-weight:500;display:block;margin-bottom:8px;">Stops</label>
+          <div class="stops-builder" id="stopsContainer">
+            <div class="stop-row">
+              <input type="text" name="stop_name" placeholder="Stop name" required>
+              <input type="time" name="stop_pickup" class="stop-time" title="Pickup time">
+              <input type="time" name="stop_drop" class="stop-time" title="Drop time">
+              <button type="button" class="pg-action-btn remove-stop" title="Remove">✕</button>
+            </div>
+          </div>
+          <button type="button" class="add-stop-btn" id="addStopBtn">+ Add Stop</button>
+        </div>
+      </div>
+      <div class="pg-form-actions">
+        <button type="button" class="pg-form-cancel" onclick="document.getElementById('routeModal').classList.remove('show')">Cancel</button>
+        <button type="submit" class="pg-form-save">Create Route</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.getElementById('openRouteModal').onclick = () => document.getElementById('routeModal').classList.add('show');
+
+document.getElementById('addStopBtn').onclick = function() {
+  const row = document.createElement('div');
+  row.className = 'stop-row';
+  row.innerHTML = `<input type="text" name="stop_name" placeholder="Stop name">
+    <input type="time" name="stop_pickup" class="stop-time" title="Pickup time">
+    <input type="time" name="stop_drop" class="stop-time" title="Drop time">
+    <button type="button" class="pg-action-btn remove-stop" title="Remove">✕</button>`;
+  document.getElementById('stopsContainer').appendChild(row);
+  row.querySelector('.remove-stop').onclick = () => row.remove();
+};
+
+document.querySelectorAll('.remove-stop').forEach(btn => {
+  btn.onclick = () => btn.closest('.stop-row').remove();
+});
+</script>
+{% endblock content %}

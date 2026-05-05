@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block style %}
+<link rel="stylesheet" href="{% static 'CSS/pages.css' %}">
+<style>
+.alloc-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+@media(max-width:768px){ .alloc-grid{ grid-template-columns:1fr; } }
+.alloc-form-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:24px; }
+.route-stops-preview { margin-top:8px; display:flex; flex-wrap:wrap; gap:4px; min-height:24px; }
+.stop-opt { display:inline-block; background:#f3f4f6; border-radius:20px; padding:2px 10px; font-size:.75rem; cursor:pointer; }
+.stop-opt:hover { background:var(--accent); color:#fff; }
+.allocated-badge { display:inline-block; background:#dcfce7; color:#16a34a; border-radius:6px; padding:1px 8px; font-size:.72rem; font-weight:600; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash">
+
+  <div class="pg-header">
+    <div>
+      <h1 class="pg-title">Student Transport Allocation</h1>
+      <p class="pg-subtitle">Assign students to bus routes and stops</p>
+    </div>
+    <div class="pg-actions">
+      <a href="{% url 'transport' %}" class="pg-btn-secondary">← Fleet</a>
+      <a href="{% url 'transport_routes' %}" class="pg-btn-secondary">Routes</a>
+    </div>
+  </div>
+
+  {% if messages %}
+  {% for msg in messages %}
+  <div class="pg-alert pg-alert-{{ msg.tags }}">{{ msg }}</div>
+  {% endfor %}
+  {% endif %}
+
+  <div class="alloc-grid">
+
+    <!-- Allocate form -->
+    <div class="alloc-form-card">
+      <h3 style="font-weight:600;margin-bottom:16px;">Assign Student to Route</h3>
+      <form method="post" id="allocForm">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="allocate">
+        <div class="pg-form-group" style="margin-bottom:12px;">
+          <label>Student</label>
+          <select name="student_id" required id="studentSelect">
+            <option value="">— Select student —</option>
+            {% for student in students %}
+            <option value="{{ student.id }}" {% if student.id|stringformat:"s" in allocated_ids %}data-allocated="1"{% endif %}>
+              {{ student.name }} ({{ student.student_class.name|default:"No class" }})
+              {% if student.id|stringformat:"s" in allocated_ids %} ✓{% endif %}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="pg-form-group" style="margin-bottom:12px;">
+          <label>Route</label>
+          <select name="route_id" required id="routeSelect">
+            <option value="">— Select route —</option>
+            {% for route in routes %}
+            <option value="{{ route.id }}" data-stops='{% for s in route.stops %}{{ s.name }}{% if not forloop.last %},{% endif %}{% endfor %}'>
+              {{ route.name }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="pg-form-group" style="margin-bottom:16px;">
+          <label>Stop</label>
+          <input type="text" name="stop_name" id="stopInput" placeholder="Select a route first">
+          <div class="route-stops-preview" id="stopsPreview"></div>
+        </div>
+        <button type="submit" class="pg-form-save" style="width:100%;">Allocate</button>
+      </form>
+    </div>
+
+    <!-- Allocated students list -->
+    <div>
+      <div class="pg-table-card">
+        <div class="pg-table-header">
+          <span class="pg-table-title">Allocated Students</span>
+          <span class="pg-table-count">{{ alloc_display|length }}</span>
+        </div>
+        <div class="pg-table-wrap">
+          <table class="pg-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Route</th>
+                <th>Stop</th>
+                <th>Pickup</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in alloc_display %}
+              <tr>
+                <td>{{ item.student.name|default:"Unknown" }}</td>
+                <td>{{ item.route.name|default:"—" }}</td>
+                <td>{{ item.alloc.stop_name|default:"—" }}</td>
+                <td>{{ item.alloc.pickup_time|default:"—" }}</td>
+                <td>
+                  <form method="post" onsubmit="return confirm('Remove allocation?')">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="remove">
+                    <input type="hidden" name="alloc_id" value="{{ item.alloc.id }}">
+                    <button type="submit" class="pg-action-btn" style="color:#ef4444;" title="Remove">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" class="pg-empty">No students allocated yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+document.getElementById('routeSelect').addEventListener('change', function() {
+  const opt = this.options[this.selectedIndex];
+  const stops = opt.dataset.stops ? opt.dataset.stops.split(',') : [];
+  const preview = document.getElementById('stopsPreview');
+  const input = document.getElementById('stopInput');
+  preview.innerHTML = '';
+  input.value = '';
+  stops.forEach(s => {
+    if (!s.trim()) return;
+    const chip = document.createElement('span');
+    chip.className = 'stop-opt';
+    chip.textContent = s.trim();
+    chip.onclick = () => { input.value = s.trim(); };
+    preview.appendChild(chip);
+  });
+  if (stops.length) input.placeholder = 'Click a stop below or type';
+  else input.placeholder = 'Type stop name';
+});
+</script>
+{% endblock content %}

@@ -1,138 +1,241 @@
-
-{% extends 'base.html'%}
+{% extends 'base.html' %}
 {% load static %}
-{%  block style%}
-<link rel="stylesheet" href="{% static 'CSS/teachers.css' %}">
-{% endblock%}
+
+{% block style %}
+<title>Aldra — Teachers</title>
+<style>
+.t-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.t-header { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+
+.t-back-btn {
+  width: 40px; height: 40px; border-radius: 14px;
+  background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; margin-top: 2px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.t-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.t-header-text { flex: 1; min-width: 0; }
+.t-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; line-height: 1.1; }
+.t-subtitle { font-size: 13px; color: #7A7A7A; font-weight: 450; line-height: 1.45; margin-top: 4px; max-width: 240px; }
+
+.t-fab {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00);
+  border: none; color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 20px rgba(255,93,0,.28);
+  cursor: pointer; flex-shrink: 0; text-decoration: none;
+}
+.t-fab svg { width: 20px; height: 20px; stroke-width: 2.5; }
+
+.t-search-row { display: flex; align-items: center; gap: 10px; padding: 18px 20px 0; }
+.t-search {
+  flex: 1; display: flex; align-items: center; gap: 10px;
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 12px 16px; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.t-search svg { width: 17px; height: 17px; stroke: #9A9A9A; stroke-width: 2; flex-shrink: 0; }
+.t-search input { flex: 1; border: none; outline: none; background: transparent; font-family: inherit; font-size: 14px; color: #333; font-weight: 450; }
+.t-search input::placeholder { color: #AAAAAA; }
+.t-filter-btn {
+  width: 48px; height: 48px; border-radius: 16px; background: #FFF;
+  border: 1px solid #EAEAEA; display: inline-flex; align-items: center;
+  justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+  cursor: pointer; color: #333; flex-shrink: 0;
+}
+.t-filter-btn svg { width: 18px; height: 18px; stroke-width: 2; }
+
+.t-chips {
+  display: flex; gap: 8px; padding: 14px 20px 0;
+  overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.t-chips::-webkit-scrollbar { display: none; }
+.t-chip {
+  flex-shrink: 0; padding: 6px 14px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; border: 1px solid #EAEAEA;
+  background: #FFF; color: #555; cursor: pointer; white-space: nowrap; transition: all .15s;
+}
+.t-chip.active { background: #1A1A1A; color: #FFF; border-color: #1A1A1A; }
+
+.t-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 16px 20px 0; }
+.t-stat {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 14px 12px; display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.t-stat-icon { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.t-stat-icon.orange { background: #FFF0E6; color: #FF7A00; }
+.t-stat-icon.blue   { background: #EEF3FF; color: #3B6DDB; }
+.t-stat-icon.green  { background: #E8F9EF; color: #12994A; }
+.t-stat-icon svg { width: 15px; height: 15px; stroke-width: 2; }
+.t-stat-num { font-size: 16px; font-weight: 800; color: #1A1A1A; line-height: 1; letter-spacing: -.3px; }
+.t-stat-label { font-size: 10px; color: #7A7A7A; font-weight: 500; margin-top: 2px; line-height: 1; }
+
+.t-list-card {
+  margin: 16px 20px 0; background: #FFF;
+  border: 1px solid #EAEAEA; border-radius: 22px;
+  overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.t-row {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+  text-decoration: none; color: inherit; border-bottom: 1px solid #F5F5F5; transition: background .12s;
+}
+.t-row:last-child { border-bottom: none; }
+.t-row:active { background: #FAFAFA; }
+
+.t-av { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; letter-spacing: .3px; }
+.t-row:nth-child(5n+1) .t-av { background: #FFE8D6; color: #D95B00; }
+.t-row:nth-child(5n+2) .t-av { background: #E8E3FF; color: #5C3DC9; }
+.t-row:nth-child(5n+3) .t-av { background: #D6EFFF; color: #1869C4; }
+.t-row:nth-child(5n+4) .t-av { background: #E8F9EF; color: #12994A; }
+.t-row:nth-child(5n+0) .t-av { background: #FFE0E0; color: #CC2B2B; }
+
+.t-row-info { flex: 1; min-width: 0; }
+.t-row-name { font-size: 14px; font-weight: 700; color: #1A1A1A; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t-row-meta { font-size: 12px; color: #7A7A7A; margin-top: 3px; font-weight: 450; }
+.t-row-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+.t-pill { padding: 5px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.t-pill.active { background: #EDF9F0; color: #15803D; border: 1px solid rgba(21,128,61,.12); }
+.t-pill.inactive { background: #F4F4F4; color: #888; }
+.t-dots { color: #BBBBBB; font-size: 17px; line-height: 1; cursor: pointer; padding: 4px 2px; }
+
+.t-empty { padding: 48px 20px; text-align: center; color: #9A9A9A; }
+.t-empty-title { font-size: 15px; font-weight: 700; color: #333; margin-bottom: 6px; }
+.t-empty-sub { font-size: 13px; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
 
 {% block content %}
+<div class="t-page">
 
-<div class="main page-container">
-    <div class="title">
-        <div class="header-info">
-            <h3>Teacher Management</h3>
-            <h4>Manage teaching staff information and assignments</h4>
-        </div>
-        <!-- add button remains below; styled with .add-class-btn -->
+  <header class="t-header">
+    <a href="{% url 'home' %}" class="t-back-btn" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </a>
+    <div class="t-header-text">
+      <div class="t-title">Teachers</div>
+      <div class="t-subtitle">Manage faculty and subject assignments</div>
     </div>
-        <div class="add">
-            <button id="openFormBtn" class="add-class-btn">
-                <img src="{% static 'images/add.png' %}" alt="">
-                <span class="add-label">Add Teacher</span>
-            </button>
-            <div id="floatingForm">
-                <div class="form-header">
-                    <h2 class="form-title">Add New Teacher</h2>
-                </div>
-                <form method="post" class="add-form">
-                    {% csrf_token %}
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="id_name">Name</label>
-                            {{ form.name }}
-                        </div>
-                        <div class="form-group">
-                            <label for="id_email">Email</label>
-                            {{ form.email }}
-                        </div>
-                        <div class="form-group">
-                            <label for="id_phone">Phone</label>
-                            {{ form.phone }}
-                        </div>
-                        <div class="form-group">
-                            <label for="id_department">Department</label>
-                            {{ form.department }}
-                        </div>
-                        <div class="form-group">
-                            <label for="id_subject_specialization">Subject Specialization</label>
-                            {{ form.subject_specialization }}
-                        </div>
-                        <div class="form-group full-width">
-                            <label for="id_subjects">Subjects Teaching</label>
-                            {{ form.subjects }}
-                        </div>
-                    </div>
-                    <div class="form-actions">
-                        <button type="submit" class="btn-save">Add Teacher</button>
-                        <button type="button" id="closeFormBtn" class="btn-cancel">Cancel</button>
-                    </div>
-                </form>
-            </div>
-            <!-- form styles moved to Static/CSS/teachers.css -->
-        </div>
-        <div class="box">
-            <div class="text">
-                <h4>Teachers ({{ teachers|length }})</h4>
-                <h5>All registered teaching staff and assignments</h5>
-            </div>
+    <a href="{% url 'teacher_register' %}" class="t-fab" aria-label="Add teacher">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+    </a>
+  </header>
 
-            <!-- Search Box -->
-            <div class="search">
-                <img src="{% static 'images/search1.png' %}" alt="">
-                <input type="text" id="teacherSearch" placeholder="Search Teachers...">
-            </div>
+  <div class="t-search-row">
+    <label class="t-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input id="teacherSearch" type="search" placeholder="Search teachers..." autocomplete="off">
+    </label>
+    <button class="t-filter-btn" aria-label="Filter">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 6h16M7 12h10M10 18h4"/>
+      </svg>
+    </button>
+  </div>
 
-                      <div class="header">
-                <h5>Name</h5>
-                <h5>Email</h5>
-                <h5>Specialization</h5>
-                <h5>Class Teacher</h5>
-                <h5>Teacher</h5>
-                <h5>Status</h5>
-                <h5>Action</h5>
-            </div>
+  <div class="t-chips">
+    <div class="t-chip active">All</div>
+    <div class="t-chip">Maths</div>
+    <div class="t-chip">Science</div>
+    <div class="t-chip">English</div>
+    <div class="t-chip">Social</div>
+    <div class="t-chip">Hindi</div>
+    <div class="t-chip">PE</div>
+    <div class="t-chip">Computer</div>
+  </div>
 
-            <!-- table styles moved to Static/CSS/teachers.css -->
-            {% for teacher in teachers %}
-            <div class="sdata">
-                <h6>{{ teacher.name }}</h6>
-                <h6>{{ teacher.email }}</h6>
-                <h6>{{ teacher.subject_specialization|default:"Not specified" }}</h6>
-                <h6>{{ teacher.class_in_charge.name|default:"N/A" }}</h6>
-                <h6>{{ teacher.department|default:"Not assigned" }}</h6>
-                <span class="active">Active</span>
-                <div class="action">
-                    <a href="{% url 'teacher_edit' teacher.id %}" class="edit">
-                        <img src="{% static 'images/edit.png' %}" alt="Edit">
-                    </a>
-                    <a href="{% url 'teacher_view' teacher.id %}" class="view1">
-                        <img src="{% static 'images/view.png' %}" alt="View">
-                    </a>
-                </div>
-            </div>
-            {% empty %}
-            <div class="sdata no-data">
-                <h6>No teachers found</h6>
-            </div>
-            {% endfor %}
-        </div>
+  <div class="t-stats">
+    <div class="t-stat">
+      <div class="t-stat-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="t-stat-num">{{ teachers|length }}</div>
+        <div class="t-stat-label">Total</div>
+      </div>
+    </div>
+    <div class="t-stat">
+      <div class="t-stat-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <div>
+        <div class="t-stat-num">{{ teachers|length }}</div>
+        <div class="t-stat-label">Active</div>
+      </div>
+    </div>
+    <div class="t-stat">
+      <div class="t-stat-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="t-stat-num">{{ subjects_count|default:"—" }}</div>
+        <div class="t-stat-label">Subjects</div>
+      </div>
+    </div>
+  </div>
 
-                </div>
-                <hr class="hhr1">
-                </div>
+  <div class="t-list-card" id="teacherList">
+    {% for teacher in teachers %}
+    <a href="{% url 'teacher_view' teacher.id %}" class="t-row teacher-card">
+      <div class="t-av">{{ teacher.name|slice:":2"|upper }}</div>
+      <div class="t-row-info">
+        <div class="t-row-name">{{ teacher.name }}</div>
+        <div class="t-row-meta">{{ teacher.subject|default:"No subject" }}{% if teacher.employee_id %} · {{ teacher.employee_id }}{% endif %}</div>
+      </div>
+      <div class="t-row-right">
+        <span class="t-pill active">Active</span>
+        <span class="t-dots">⋮</span>
+      </div>
+    </a>
+    {% empty %}
+    <div class="t-empty">
+      <div class="t-empty-title">No teachers yet</div>
+      <div class="t-empty-sub">Tap + to register your first teacher.</div>
+    </div>
+    {% endfor %}
+  </div>
 
-
-
-
-
+</div>
 
 <script>
-<!------------- button form-------------- -->
-const openBtn = document.getElementById('openFormBtn');
-const closeBtn = document.getElementById('closeFormBtn');
-const form = document.getElementById('floatingForm');
-openBtn.onclick = () => form.style.display = 'block';
-closeBtn.onclick = () => form.style.display = 'none';
-
-// Search functionality
-document.getElementById('teacherSearch').addEventListener('input', function(e) {
-    const searchText = e.target.value.toLowerCase();
-    const rows = document.querySelectorAll('.sdata');
-    
-    rows.forEach(row => {
-        const text = row.textContent.toLowerCase();
-        row.style.display = text.includes(searchText) ? '' : 'none';
+  document.getElementById('teacherSearch')?.addEventListener('input', e => {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.teacher-card').forEach(r => {
+      r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
     });
-});
+  });
+  document.querySelectorAll('.t-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.t-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
 </script>
-{% endblock content %}
+{% endblock %}

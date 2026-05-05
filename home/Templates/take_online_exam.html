@@ -1,0 +1,262 @@
+{% extends 'base.html' %}
+{% block style %}
+<title>Aldra — Take Exam</title>
+<style>
+.tx-page{max-width:430px;margin:0 auto;min-height:100dvh;background:#FCFCFC;padding:20px 20px 120px;font-family:Inter,-apple-system,sans-serif;color:#222}
+.tx-head{display:flex;gap:14px;align-items:center}.tx-back{width:40px;height:40px;border-radius:14px;background:#fff;border:1px solid #EAEAEA;display:grid;place-items:center;color:#333;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.tx-title{font-size:25px;font-weight:800;letter-spacing:-.4px}.tx-sub{font-size:13px;color:#7A7A7A;margin-top:3px}
+.tx-hero{margin-top:18px;border-radius:24px;background:linear-gradient(135deg,#FF7A00,#FF4D00);padding:20px;color:#fff;box-shadow:0 14px 30px rgba(255,122,0,.18)}
+.tx-hero h1{font-size:23px;line-height:1.08;margin:0;font-weight:900}.tx-hero p{font-size:13px;line-height:1.45;opacity:.84;margin:8px 0 0}.tx-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.tx-pill{font-size:11px;font-weight:800;border-radius:999px;padding:6px 10px;background:rgba(255,255,255,.2)}
+.tx-card{margin-top:16px;background:#fff;border:1px solid #EAEAEA;border-radius:22px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.045)}
+.tx-precheck{display:block}.tx-exam-body{display:none}.tx-live .tx-precheck{display:none}.tx-live .tx-exam-body{display:block}
+.tx-q-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.tx-q-no{font-size:12px;font-weight:900;color:#AAA;text-transform:uppercase;letter-spacing:.5px}.tx-time{font-size:11px;font-weight:900;color:#FF7A00;background:#FFF4EA;border:1px solid #FFE0C2;border-radius:999px;padding:6px 10px;white-space:nowrap}.tx-text{font-size:15px;font-weight:800;line-height:1.35;margin-top:10px}.tx-marks{font-size:12px;color:#777;margin-top:5px}
+.tx-options{display:grid;gap:9px;margin-top:14px}.tx-option{display:flex;gap:10px;align-items:center;border:1px solid #EAEAEA;background:#FAFAFA;border-radius:15px;padding:12px;font-size:13px;color:#333}.tx-option input{accent-color:#FF7A00}
+.tx-answer{width:100%;border:1px solid #EAEAEA;background:#FAFAFA;border-radius:15px;padding:13px 14px;font:inherit;font-size:13px;margin-top:14px;outline:none}.tx-answer:focus{border-color:#FFB47A;background:#fff;box-shadow:0 0 0 4px rgba(255,122,0,.08)}
+.tx-btn{width:100%;border:0;border-radius:17px;background:linear-gradient(135deg,#FF7A00,#FF4D00);color:#fff;font-weight:900;padding:15px;margin-top:18px;box-shadow:0 12px 24px rgba(255,122,0,.18)}
+.tx-secondary{background:#fff;color:#FF7A00;border:1px solid #FFD8B7;box-shadow:none}.tx-note{margin-top:14px;border-radius:17px;background:#FFF4EA;border:1px solid #FFE0C2;color:#A84A00;font-size:12px;line-height:1.45;padding:13px}
+.tx-rule{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #F5F5F5;font-size:13px;color:#555;line-height:1.35}.tx-rule:last-child{border-bottom:0}.tx-rule b{color:#222}.tx-dot{width:8px;height:8px;border-radius:50%;background:#FF7A00;margin-top:5px;flex:0 0 auto}.tx-locked{background:#FFF4EA;border-color:#FFE0C2;color:#A84A00}
+.tx-camera{width:100%;height:120px;object-fit:cover;border-radius:18px;background:#F3F3F3;margin-top:12px;border:1px solid #EAEAEA;display:none}.tx-camera.tx-on{display:block}
+.tx-alert{position:fixed;top:16px;left:50%;transform:translateX(-50%);width:min(390px,calc(100% - 32px));background:#222;color:#fff;border-radius:16px;padding:12px 14px;font-size:12px;font-weight:800;z-index:10000;box-shadow:0 16px 30px rgba(0,0,0,.18);display:none}.tx-alert.show{display:block}
+.tx-one .tx-card[data-seconds]{display:none}.tx-one .tx-card.tx-active{display:block}.tx-nav{display:flex;gap:10px;margin-top:12px}.tx-nav button{flex:1;border:1px solid #EAEAEA;background:#fff;border-radius:14px;padding:12px;font-weight:800;color:#555}.tx-nav .tx-next{background:#FFF4EA;border-color:#FFE0C2;color:#FF7A00}
+@media(max-width:768px){.page-content{padding:0!important}.topbar,.icon-rail{display:none!important}.shell-main{margin-left:0!important}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="tx-page">
+  <div class="tx-head">
+    <a class="tx-back" href="{% url 'online_exams' %}">‹</a>
+    <div><div class="tx-title">Online Exam</div><div class="tx-sub">Answer and submit inside Aldra</div></div>
+  </div>
+
+  <div class="tx-hero">
+    <h1>{{ exam.title }}</h1>
+    <p>{{ exam.description|default:"Complete every question before submitting." }}</p>
+    <div class="tx-pills">
+      <span class="tx-pill">{{ exam.questions.count }} Questions</span>
+      <span class="tx-pill">{{ exam.total_marks }} Marks</span>
+      {% if exam.subject %}<span class="tx-pill">{{ exam.subject.name }}</span>{% endif %}
+    </div>
+  </div>
+
+  {% if attempt.status == 'submitted' %}
+  <div class="tx-card">
+    <div class="tx-text">You already submitted this exam.</div>
+    <div class="tx-marks">Score: {{ attempt.score }} / {{ exam.total_marks }}</div>
+  </div>
+  {% else %}
+  <div id="examShell" class="{% if exam.one_question_at_time %}tx-one{% endif %}">
+    <div class="tx-precheck">
+      <div class="tx-card">
+        <div class="tx-q-no">Before You Start</div>
+        <div class="tx-rule"><span class="tx-dot"></span><span><b>Duration:</b> {{ exam.duration_minutes }} minutes. The exam auto-submits when time ends.</span></div>
+        <div class="tx-rule"><span class="tx-dot"></span><span><b>Screen monitoring:</b> changing tabs, leaving fullscreen, copy/paste, or app switching will be logged.</span></div>
+        <div class="tx-rule"><span class="tx-dot"></span><span><b>Violation limit:</b> after {{ exam.auto_submit_violations }} warnings, Aldra submits the exam automatically.</span></div>
+        {% if exam.require_camera %}<div class="tx-rule"><span class="tx-dot"></span><span><b>Camera:</b> permission is required before starting this exam.</span></div>{% endif %}
+        {% if exam.instructions %}<div class="tx-note">{{ exam.instructions }}</div>{% endif %}
+        <video id="cameraPreview" class="tx-camera" autoplay muted playsinline></video>
+        {% if exam_locked %}
+        <div class="tx-note tx-locked">{{ lock_message }}</div>
+        <a class="tx-btn tx-secondary" href="{% url 'online_exams' %}" style="display:block;text-align:center;text-decoration:none">Back to Exams</a>
+        {% else %}
+        <button id="startExamBtn" class="tx-btn" type="button">Start Secure Exam</button>
+        {% endif %}
+        <button class="tx-btn tx-secondary" type="button" onclick="history.back()">Go Back</button>
+      </div>
+    </div>
+
+  <form method="post" id="examForm" class="tx-exam-body">
+    {% csrf_token %}
+    <input type="hidden" name="auto_submit_reason" id="autoSubmitReason">
+    {% for question in questions %}
+    <div class="tx-card {% if forloop.first %}tx-active{% endif %}" data-seconds="{{ question.time_limit_seconds }}">
+      <div class="tx-q-top">
+        <div class="tx-q-no">Question {{ forloop.counter }}</div>
+        <div class="tx-time"><span class="tx-count">{{ question.time_limit_seconds }}</span>s</div>
+      </div>
+      <div class="tx-text">{{ question.question_text }}</div>
+      <div class="tx-marks">{{ question.marks }} mark{{ question.marks|pluralize }}</div>
+      {% if question.question_type == 'mcq' %}
+      <div class="tx-options">
+        {% for option in question.option_list %}
+        <label class="tx-option"><input type="radio" name="question_{{ question.id }}" value="{{ option }}"> {{ option }}</label>
+        {% endfor %}
+      </div>
+      {% else %}
+      <input class="tx-answer" name="question_{{ question.id }}" placeholder="Type your answer">
+      {% endif %}
+    </div>
+    {% endfor %}
+    <div class="tx-note">Each teacher-set timer starts when you begin that question. Keep this screen active until submission.</div>
+    <button class="tx-btn">Submit Exam</button>
+  </form>
+  </div>
+  {% endif %}
+</div>
+<div id="proctorAlert" class="tx-alert"></div>
+<script>
+  const examShell = document.getElementById('examShell');
+  const examForm = document.getElementById('examForm');
+  const autoReason = document.getElementById('autoSubmitReason');
+  const alertBox = document.getElementById('proctorAlert');
+  const startButton = document.getElementById('startExamBtn');
+  const violationLimit = Number('{{ exam.auto_submit_violations|default:3 }}');
+  const fullscreenRequired = {{ exam.require_fullscreen|yesno:"true,false" }};
+  const cameraRequired = {{ exam.require_camera|yesno:"true,false" }};
+  let submitted = false;
+  let examStarted = false;
+  let violations = Number('{{ violation_count|default:0 }}');
+
+  function getCsrfToken() {
+    const input = document.querySelector('[name=csrfmiddlewaretoken]');
+    return input ? input.value : '';
+  }
+
+  function showAlert(message) {
+    if (!alertBox) return;
+    alertBox.textContent = message;
+    alertBox.classList.add('show');
+    setTimeout(() => alertBox.classList.remove('show'), 2800);
+  }
+
+  async function logEvent(eventType, severity = 'medium', metadata = {}) {
+    if (submitted) return;
+    try {
+      const response = await fetch("{% url 'log_exam_proctor_event' attempt.id %}", {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken()},
+        body: JSON.stringify({event_type: eventType, severity, metadata})
+      });
+      const data = await response.json();
+      violations = data.violation_count || violations + 1;
+      if (data.auto_submit || violations >= violationLimit) {
+        autoSubmit('Auto-submitted after exam rule violations');
+      } else if (eventType !== 'camera_ready') {
+        showAlert(`Exam warning ${violations}/${violationLimit}: please stay on the exam screen.`);
+      }
+    } catch (error) {
+      if (eventType !== 'camera_ready') showAlert('Exam warning recorded locally. Please stay on this screen.');
+    }
+  }
+
+  function autoSubmit(reason) {
+    if (!examForm || submitted) return;
+    submitted = true;
+    autoReason.value = reason;
+    examForm.submit();
+  }
+
+  function requestFullscreen() {
+    if (!fullscreenRequired) return Promise.resolve();
+    const root = document.documentElement;
+    if (root.requestFullscreen) {
+      return root.requestFullscreen().catch(() => {
+        showAlert('Fullscreen could not start. Stay on this exam screen.');
+        if (examStarted) logEvent('fullscreen_exit', 'high');
+      });
+    }
+    return Promise.resolve();
+  }
+
+  async function startCamera() {
+    const preview = document.getElementById('cameraPreview');
+    if (!cameraRequired) return true;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      await logEvent('camera_blocked', 'high', {reason: 'unsupported'});
+      showAlert('Camera is required for this exam.');
+      return false;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'user'}, audio: false});
+      if (preview) {
+        preview.srcObject = stream;
+        preview.classList.add('tx-on');
+      }
+      await logEvent('camera_ready', 'low');
+      return true;
+    } catch (error) {
+      await logEvent('camera_blocked', 'high', {reason: error.name});
+      showAlert('Camera permission is required to start.');
+      return false;
+    }
+  }
+
+  startButton?.addEventListener('click', async () => {
+    startButton.disabled = true;
+    startButton.textContent = 'Starting...';
+    const cameraOk = await startCamera();
+    if (!cameraOk) {
+      startButton.disabled = false;
+      startButton.textContent = 'Start Secure Exam';
+      return;
+    }
+    examStarted = true;
+    examShell.classList.add('tx-live');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    startExamDurationTimer();
+    requestFullscreen();
+  });
+
+  function startExamDurationTimer() {
+    const totalSeconds = Number('{{ exam.duration_minutes|default:30 }}') * 60;
+    if (!totalSeconds) return;
+    setTimeout(() => autoSubmit('Exam duration ended'), totalSeconds * 1000);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && examStarted) logEvent('tab_changed', 'high');
+  });
+  window.addEventListener('blur', () => {
+    if (examStarted) logEvent('window_blur', 'medium');
+  });
+  document.addEventListener('fullscreenchange', () => {
+    if (examStarted && fullscreenRequired && !document.fullscreenElement) {
+      logEvent('fullscreen_exit', 'high');
+    }
+  });
+  ['copy', 'paste'].forEach(type => document.addEventListener(type, event => {
+    if (!examShell?.classList.contains('tx-live')) return;
+    event.preventDefault();
+    logEvent(type === 'copy' ? 'copy_attempt' : 'paste_attempt', 'medium');
+  }));
+  document.addEventListener('contextmenu', event => {
+    if (!examShell?.classList.contains('tx-live')) return;
+    event.preventDefault();
+    logEvent('context_menu', 'low');
+  });
+
+  document.querySelectorAll('.tx-card[data-seconds]').forEach(card => {
+    const label = card.querySelector('.tx-count');
+    let started = false;
+    card.addEventListener('focusin', () => {
+      if (started || !label) return;
+      started = true;
+      let seconds = Number(card.dataset.seconds || 0);
+      if (seconds <= 0) return;
+      const timer = setInterval(() => {
+        seconds -= 1;
+        label.textContent = Math.max(seconds, 0);
+        if (seconds <= 0) {
+          clearInterval(timer);
+          card.querySelectorAll('input').forEach(input => input.disabled = true);
+          card.style.opacity = '.72';
+        }
+      }, 1000);
+    }, { once: true });
+  });
+
+  const cards = Array.from(document.querySelectorAll('.tx-card[data-seconds]'));
+  if (examShell?.classList.contains('tx-one') && cards.length) {
+    const nav = document.createElement('div');
+    nav.className = 'tx-nav';
+    nav.innerHTML = '<button type="button" class="tx-prev">Previous</button><button type="button" class="tx-next">Next</button>';
+    examForm?.insertBefore(nav, examForm.querySelector('.tx-note'));
+    let active = 0;
+    function renderCard() {
+      cards.forEach((card, index) => card.classList.toggle('tx-active', index === active));
+    }
+    nav.querySelector('.tx-prev').addEventListener('click', () => { active = Math.max(0, active - 1); renderCard(); });
+    nav.querySelector('.tx-next').addEventListener('click', () => { active = Math.min(cards.length - 1, active + 1); renderCard(); });
+    renderCard();
+  }
+</script>
+{% endblock %}

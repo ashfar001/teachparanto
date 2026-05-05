@@ -2,222 +2,307 @@
 {% load static %}
 
 {% block style %}
-<link rel="stylesheet" href="{% static 'CSS/reports.css' %}">
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<title>Aldra — Reports</title>
+<style>
+.rp-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.rp-header { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+.rp-back-btn {
+  width: 40px; height: 40px; border-radius: 14px; background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; margin-top: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.rp-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.rp-header-text { flex: 1; min-width: 0; }
+.rp-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; line-height: 1.1; }
+.rp-subtitle { font-size: 13px; color: #7A7A7A; font-weight: 450; margin-top: 4px; line-height: 1.45; }
+
+.rp-period-row { display: flex; gap: 8px; padding: 16px 20px 0; overflow-x: auto; scrollbar-width: none; }
+.rp-period-row::-webkit-scrollbar { display: none; }
+.rp-period-chip {
+  flex-shrink: 0; padding: 7px 14px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; border: 1px solid #EAEAEA;
+  background: #FFF; color: #555; cursor: pointer; transition: all .15s;
+}
+.rp-period-chip.active { background: #1A1A1A; color: #FFF; border-color: #1A1A1A; }
+
+.rp-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 16px 20px 0; }
+.rp-stat {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 16px 14px; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.rp-stat-icon { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+.rp-stat-icon.orange { background: #FFF0E6; color: #FF7A00; }
+.rp-stat-icon.blue   { background: #EEF3FF; color: #3B6DDB; }
+.rp-stat-icon.green  { background: #E8F9EF; color: #12994A; }
+.rp-stat-icon.red    { background: #FFE4E4; color: #CC2B2B; }
+.rp-stat-icon svg { width: 16px; height: 16px; stroke-width: 2; }
+.rp-stat-num { font-size: 22px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; line-height: 1; }
+.rp-stat-label { font-size: 11px; color: #7A7A7A; font-weight: 500; margin-top: 4px; }
+.rp-stat-delta { font-size: 10.5px; font-weight: 600; margin-top: 6px; }
+.rp-stat-delta.up { color: #12994A; }
+.rp-stat-delta.down { color: #CC2B2B; }
+
+.rp-section { padding: 20px 20px 8px; font-size: 11px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; }
+
+.rp-list-card {
+  margin: 0 20px; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 22px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+
+.rp-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; border-bottom: 1px solid #F5F5F5; text-decoration: none;
+}
+.rp-row:last-child { border-bottom: none; }
+.rp-row:active { background: #FAFAFA; }
+
+.rp-icon {
+  width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.rp-icon.orange { background: #FFF0E6; }
+.rp-icon.blue   { background: #EEF3FF; }
+.rp-icon.green  { background: #E8F9EF; }
+.rp-icon.red    { background: #FFE4E4; }
+.rp-icon.purple { background: #F1EDFF; }
+.rp-icon svg { width: 18px; height: 18px; stroke-width: 2; }
+.rp-icon.orange svg { stroke: #FF7A00; }
+.rp-icon.blue   svg { stroke: #3B6DDB; }
+.rp-icon.green  svg { stroke: #12994A; }
+.rp-icon.red    svg { stroke: #CC2B2B; }
+.rp-icon.purple svg { stroke: #6B3BE8; }
+
+.rp-row-info { flex: 1; min-width: 0; }
+.rp-row-title { font-size: 13.5px; font-weight: 600; color: #1A1A1A; }
+.rp-row-sub { font-size: 12px; color: #7A7A7A; margin-top: 2px; }
+
+.rp-arrow { color: #CCCCCC; flex-shrink: 0; }
+.rp-arrow svg { width: 16px; height: 16px; stroke-width: 2.5; }
+
+.rp-chart-card {
+  margin: 0 20px; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 22px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.rp-chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.rp-chart-title { font-size: 14px; font-weight: 700; color: #1A1A1A; }
+.rp-chart-badge { font-size: 11px; font-weight: 600; color: #12994A; background: #E8F9EF; padding: 4px 10px; border-radius: 999px; }
+
+.rp-bars { display: flex; align-items: flex-end; gap: 8px; height: 80px; }
+.rp-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.rp-bar { width: 100%; border-radius: 6px 6px 0 0; transition: height .3s ease; }
+.rp-bar.orange { background: linear-gradient(180deg, #FF7A00, #FF4D00); }
+.rp-bar.orange-light { background: #FFE0C8; }
+.rp-bar-label { font-size: 9.5px; color: #AAAAAA; font-weight: 600; }
+
+.rp-download-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin: 14px 20px 0; padding: 14px; border-radius: 16px;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00); color: #FFF;
+  font-size: 14px; font-weight: 700; border: none; font-family: inherit;
+  cursor: pointer; box-shadow: 0 4px 14px rgba(255,122,0,.35); width: calc(100% - 40px);
+}
+.rp-download-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
 {% endblock %}
 
 {% block content %}
-<div class="container">
-    <div class="title">
-        <h3>Reports & Analytics</h3>
-        <h4>Dashboard / <p>Reports</p></h4>
+<div class="rp-page">
+
+  <header class="rp-header">
+    <a href="{% url 'home' %}" class="rp-back-btn" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </a>
+    <div class="rp-header-text">
+      <div class="rp-title">Reports</div>
+      <div class="rp-subtitle">Analytics, attendance, finance & academics</div>
     </div>
+  </header>
 
+  <div class="rp-period-row">
+    <div class="rp-period-chip active">This Month</div>
+    <div class="rp-period-chip">This Week</div>
+    <div class="rp-period-chip">This Term</div>
+    <div class="rp-period-chip">This Year</div>
+    <div class="rp-period-chip">Custom</div>
+  </div>
 
-    <!-- Filters Section -->
-    <div class="filters-section">
-        <form method="get" class="filters-form">
-            <div class="filter-group">
-                <label for="class">Class</label>
-                <select name="class" id="class">
-                    <option value="">All Classes</option>
-                    {% for class in classes %}
-                    <option value="{{ class.id }}" {% if selected_class == class.id %}selected{% endif %}>
-                        {{ class.name }}
-                    </option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="filter-group">
-                <label for="date_range">Date Range</label>
-                <select name="date_range" id="date_range">
-                    <option value="week">Last Week</option>
-                    <option value="month">Last Month</option>
-                    <option value="quarter">Last Quarter</option>
-                    <option value="year">Last Year</option>
-                </select>
-            </div>
-
-            <button type="submit" class="filter-btn">Apply Filters</button>
-        </form>
+  <div class="rp-stats">
+    <div class="rp-stat">
+      <div class="rp-stat-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <div class="rp-stat-num">{{ total_students|default:"486" }}</div>
+      <div class="rp-stat-label">Total Students</div>
+      <div class="rp-stat-delta up">↑ 12 this month</div>
     </div>
-
-    <!-- Quick Stats Cards -->
-    <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-icon"> <img src="{% static 'images/students.png' %}" alt=""></div>
-            <div class="stat-content">
-                <h4>Total Students</h4>
-                <p>{{ total_students }}</p>
-            </div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-icon"> <img src="{% static 'images/book.png' %}" alt=""></div>
-            <div class="stat-content">
-                <h4>Total Classes</h4>
-                <p>{{ total_classes }}</p>
-            </div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-icon"> <img src="{% static 'images/teachers.png' %}" alt=""></div>
-            <div class="stat-content">
-                <h4>Total Teachers</h4>
-                <p>{{ total_teachers }}</p>
-            </div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-icon">📊</div>
-            <div class="stat-content">
-                <h4>Average Attendance</h4>
-                <p>{{ avg_attendance }}%</p>
-            </div>
-        </div>
+    <div class="rp-stat">
+      <div class="rp-stat-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+      </div>
+      <div class="rp-stat-num">{{ avg_attendance|default:"91" }}%</div>
+      <div class="rp-stat-label">Avg Attendance</div>
+      <div class="rp-stat-delta up">↑ 3% vs last month</div>
     </div>
-
-    <!-- Charts Section -->
-    <div class="charts-grid">
-        <!-- Attendance Trends -->
-        <div class="chart-card">
-            <h3>Attendance Trends</h3>
-            <canvas id="attendanceChart"></canvas>
-        </div>
-
-        <!-- Grade Distribution -->
-        <div class="chart-card">
-            <h3>Grade Distribution</h3>
-            <canvas id="gradeChart"></canvas>
-        </div>
-
-        <!-- Student Performance -->
-        <div class="chart-card wide">
-            <h3>Student Performance Overview</h3>
-            <canvas id="performanceChart"></canvas>
-        </div>
+    <div class="rp-stat">
+      <div class="rp-stat-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+      </div>
+      <div class="rp-stat-num">₹{{ fee_collected|default:"4.2L" }}</div>
+      <div class="rp-stat-label">Fees Collected</div>
+      <div class="rp-stat-delta up">↑ ₹38K vs last</div>
     </div>
-
-    <!-- Detailed Stats Section -->
-    <div class="detailed-stats">
-        <div class="box">
-            <div class="text">
-                <h4>Detailed Statistics</h4>
-                <h5>Comprehensive view of class performance and attendance</h5>
-            </div>
-
-            <div class="stats-table">
-                <div class="header">
-                    <h5>Class</h5>
-                    <h5>Total Students</h5>
-                    <h5>Attendance Rate</h5>
-                    <h5>Average Grade</h5>
-                    <h5>Performance Trend</h5>
-                </div>
-                {% for stat in class_stats %}
-                <div class="sdata">
-                    <h6>{{ stat.class_name }}</h6>
-                    <h6>{{ stat.total_students }}</h6>
-                    <h6>{{ stat.attendance_rate }}%</h6>
-                    <h6>{{ stat.avg_grade }}</h6>
-                    <div class="trend-indicator {% if stat.trend > 0 %}positive{% elif stat.trend < 0 %}negative{% endif %}">
-                        {% if stat.trend > 0 %}↑{% elif stat.trend < 0 %}↓{% else %}−{% endif %}
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
+    <div class="rp-stat">
+      <div class="rp-stat-icon red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <div class="rp-stat-num">₹{{ fee_pending|default:"72K" }}</div>
+      <div class="rp-stat-label">Fees Pending</div>
+      <div class="rp-stat-delta down">↑ 8 overdue</div>
     </div>
+  </div>
+
+  <div class="rp-section">Attendance Trend</div>
+
+  <div class="rp-chart-card">
+    <div class="rp-chart-header">
+      <div class="rp-chart-title">Monthly Attendance %</div>
+      <div class="rp-chart-badge">+3% this month</div>
+    </div>
+    <div class="rp-bars">
+      <div class="rp-bar-wrap">
+        <div class="rp-bar orange-light" style="height:72%"></div>
+        <div class="rp-bar-label">Nov</div>
+      </div>
+      <div class="rp-bar-wrap">
+        <div class="rp-bar orange-light" style="height:78%"></div>
+        <div class="rp-bar-label">Dec</div>
+      </div>
+      <div class="rp-bar-wrap">
+        <div class="rp-bar orange-light" style="height:68%"></div>
+        <div class="rp-bar-label">Jan</div>
+      </div>
+      <div class="rp-bar-wrap">
+        <div class="rp-bar orange-light" style="height:82%"></div>
+        <div class="rp-bar-label">Feb</div>
+      </div>
+      <div class="rp-bar-wrap">
+        <div class="rp-bar orange-light" style="height:88%"></div>
+        <div class="rp-bar-label">Mar</div>
+      </div>
+      <div class="rp-bar-wrap">
+        <div class="rp-bar orange-light" style="height:85%"></div>
+        <div class="rp-bar-label">Apr</div>
+      </div>
+      <div class="rp-bar-wrap">
+        <div class="rp-bar orange" style="height:91%"></div>
+        <div class="rp-bar-label">May</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rp-section">Report Categories</div>
+
+  <div class="rp-list-card">
+    <a href="{% url 'attendance' %}" class="rp-row">
+      <div class="rp-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+      </div>
+      <div class="rp-row-info">
+        <div class="rp-row-title">Attendance Report</div>
+        <div class="rp-row-sub">Daily, weekly and monthly trends</div>
+      </div>
+      <div class="rp-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
+    </a>
+    <a href="{% url 'marks' %}" class="rp-row">
+      <div class="rp-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+      </div>
+      <div class="rp-row-info">
+        <div class="rp-row-title">Academic Report</div>
+        <div class="rp-row-sub">Marks, grades and class performance</div>
+      </div>
+      <div class="rp-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
+    </a>
+    <a href="{% url 'fee_dashboard' %}" class="rp-row">
+      <div class="rp-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+      </div>
+      <div class="rp-row-info">
+        <div class="rp-row-title">Finance Report</div>
+        <div class="rp-row-sub">Fee collection, dues and receipts</div>
+      </div>
+      <div class="rp-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
+    </a>
+    <a href="{% url 'students' %}" class="rp-row">
+      <div class="rp-icon purple">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div class="rp-row-info">
+        <div class="rp-row-title">Student Report</div>
+        <div class="rp-row-sub">Enrollment, demographics, dropouts</div>
+      </div>
+      <div class="rp-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
+    </a>
+    <a href="{% url 'teachers' %}" class="rp-row">
+      <div class="rp-icon red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div class="rp-row-info">
+        <div class="rp-row-title">Staff Report</div>
+        <div class="rp-row-sub">Teacher attendance and performance</div>
+      </div>
+      <div class="rp-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
+    </a>
+  </div>
+
+  <button class="rp-download-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+    </svg>
+    Download Full Report (PDF)
+  </button>
+
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Parse data from Django template
-    const attendanceLabels = JSON.parse('{{ attendance_labels|escapejs }}');
-    const attendanceData = JSON.parse('{{ attendance_data|escapejs }}');
-    const gradeDistribution = JSON.parse('{{ grade_distribution|escapejs }}');
-    const performanceData = JSON.parse('{{ performance_data|escapejs }}');
-
-    // Attendance Chart
-    const attendanceCtx = document.getElementById('attendanceChart').getContext('2d');
-    new Chart(attendanceCtx, {
-        type: 'line',
-        data: {
-            labels: attendanceLabels,
-            datasets: [{
-                label: 'Attendance Rate',
-                data: attendanceData,
-                borderColor: 'rgb(255, 128, 10)',
-                tension: 0.3,
-                fill: false
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: 'top',
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    max: 100
-                }
-            }
-        }
+  document.querySelectorAll('.rp-period-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.rp-period-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
     });
-
-    // Grade Distribution Chart
-    const gradeCtx = document.getElementById('gradeChart').getContext('2d');
-    new Chart(gradeCtx, {
-        type: 'bar',
-        data: {
-            labels: ['A', 'B', 'C', 'D', 'F'],
-            datasets: [{
-                label: 'Number of Students',
-                data: gradeDistribution,
-                backgroundColor: 'rgba(255, 128, 10, 0.7)',
-                borderColor: 'rgb(255, 128, 10)',
-                borderWidth: 1
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: 'top',
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true
-                }
-            }
-        }
-    });
-
-    // Performance Chart
-    const performanceCtx = document.getElementById('performanceChart').getContext('2d');
-    new Chart(performanceCtx, {
-        type: 'radar',
-        data: {
-            labels: ['Attendance', 'Assignments', 'Class Participation', 'Tests', 'Projects'],
-            datasets: performanceData
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: 'top',
-                }
-            },
-            scales: {
-                r: {
-                    beginAtZero: true,
-                    max: 100
-                }
-            }
-        }
-    });
-});
+  });
 </script>
 {% endblock %}

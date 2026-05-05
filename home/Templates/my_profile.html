@@ -1,33 +1,211 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block style %}
-<link rel="stylesheet" href="{% static 'CSS/auth.css' %}">
+<title>Aldra — My Profile</title>
+<style>
+.pr-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.pr-header { display: flex; align-items: center; gap: 14px; padding: 20px 20px 0; }
+.pr-back-btn {
+  width: 40px; height: 40px; border-radius: 14px; background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.pr-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.pr-header-title { font-size: 18px; font-weight: 800; color: #1A1A1A; flex: 1; }
+.pr-logout-btn {
+  padding: 9px 16px; border-radius: 12px; background: #FFF; border: 1px solid #EAEAEA;
+  font-family: inherit; font-size: 12px; font-weight: 600; color: #CC2B2B; cursor: pointer;
+}
+
+.pr-avatar-card {
+  margin: 16px 20px 0; background: linear-gradient(135deg, #1A1A1A, #2D2D2D);
+  border-radius: 22px; padding: 24px; display: flex; align-items: center; gap: 16px;
+  position: relative; overflow: hidden;
+}
+.pr-avatar-card::before {
+  content: ''; position: absolute; top: -40px; right: -40px;
+  width: 140px; height: 140px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,122,0,.25) 0%, transparent 70%);
+}
+.pr-av {
+  width: 68px; height: 68px; border-radius: 22px; background: #FF7A00;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; font-weight: 800; color: #FFF; flex-shrink: 0;
+}
+.pr-av-info { flex: 1; }
+.pr-av-name { font-size: 18px; font-weight: 800; color: #FFF; letter-spacing: -.3px; }
+.pr-av-role { font-size: 12px; color: rgba(255,255,255,.55); margin-top: 3px; }
+.pr-av-school { font-size: 11px; color: rgba(255,255,255,.4); margin-top: 2px; }
+.pr-edit-av-btn {
+  width: 34px; height: 34px; border-radius: 11px; background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.15); display: flex; align-items: center; justify-content: center;
+  color: rgba(255,255,255,.7); cursor: pointer; flex-shrink: 0;
+}
+.pr-edit-av-btn svg { width: 15px; height: 15px; stroke-width: 2; }
+
+.pr-section { padding: 18px 20px 8px; font-size: 11px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; }
+
+.pr-list-card {
+  margin: 0 20px; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 22px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.pr-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; border-bottom: 1px solid #F5F5F5;
+}
+.pr-row:last-child { border-bottom: none; }
+.pr-row-icon { width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pr-row-icon.orange { background: #FFF0E6; }
+.pr-row-icon.blue   { background: #EEF3FF; }
+.pr-row-icon.green  { background: #E8F9EF; }
+.pr-row-icon.red    { background: #FFE4E4; }
+.pr-row-icon.purple { background: #F1EDFF; }
+.pr-row-icon svg { width: 16px; height: 16px; stroke-width: 2; }
+.pr-row-icon.orange svg { stroke: #FF7A00; }
+.pr-row-icon.blue   svg { stroke: #3B6DDB; }
+.pr-row-icon.green  svg { stroke: #12994A; }
+.pr-row-icon.red    svg { stroke: #CC2B2B; }
+.pr-row-icon.purple svg { stroke: #6B3BE8; }
+.pr-row-info { flex: 1; }
+.pr-row-label { font-size: 11px; color: #AAAAAA; font-weight: 600; }
+.pr-row-value { font-size: 13.5px; font-weight: 600; color: #1A1A1A; margin-top: 1px; }
+.pr-row-chevron { color: #CCCCCC; }
+.pr-row-chevron svg { width: 16px; height: 16px; stroke-width: 2.5; }
+
+.pr-danger-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin: 14px 20px 0; width: calc(100% - 40px);
+  padding: 14px; border-radius: 16px; border: 1.5px solid #FFE4E4;
+  background: #FFF; font-family: inherit; font-size: 14px; font-weight: 700;
+  color: #CC2B2B; cursor: pointer;
+}
+.pr-danger-btn svg { width: 18px; height: 18px; stroke-width: 2; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
 {% endblock %}
 
 {% block content %}
-<div class="page-container">
-  <div class="box">
-    <div class="text">
-      <h4>My Profile</h4>
-      <p class="muted">Update your student details</p>
-    </div>
-    <div class="card-body">
-      {% if messages %}
-        <div class="messages">
-          {% for message in messages %}
-            <div class="{{ message.tags }}">{{ message }}</div>
-          {% endfor %}
-        </div>
-      {% endif %}
+<div class="pr-page">
 
-      <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        {% for field in form.visible_fields %}
-          <div class="form-group">{{ field.label_tag }}{{ field }}{% if field.errors %}<div class="error">{{ field.errors }}</div>{% endif %}</div>
-        {% endfor %}
-        <button class="btn-save" type="submit">Save</button>
-      </form>
+  <header class="pr-header">
+    <a href="{% if user_role == 'student' or user_role == 'parent' %}{% url 'parent_dashboard' %}{% else %}{% url 'home' %}{% endif %}" class="pr-back-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div class="pr-header-title">My Profile</div>
+    <a href="{% if school_id %}{% url 'tenant_logout' %}{% else %}{% url 'logout' %}{% endif %}">
+      <button class="pr-logout-btn">Sign Out</button>
+    </a>
+  </header>
+
+  <div class="pr-avatar-card">
+    <div class="pr-av">{{ profile_name|default:user_name_session|first|upper|default:"U" }}</div>
+    <div class="pr-av-info">
+      <div class="pr-av-name">{{ profile_name|default:user_name_session|default:"User" }}</div>
+      <div class="pr-av-role">{{ profile_role|default:user_role|title|default:"User" }}</div>
+      <div class="pr-av-school">{{ school_name|default:"Aldra School" }}</div>
+    </div>
+    <div class="pr-edit-av-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
     </div>
   </div>
+
+  <div class="pr-section">Account Details</div>
+  <div class="pr-list-card">
+    <div class="pr-row">
+      <div class="pr-row-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div class="pr-row-info">
+        <div class="pr-row-label">Full Name</div>
+        <div class="pr-row-value">{{ profile_name|default:user_name_session|default:"User" }}</div>
+      </div>
+      <div class="pr-row-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
+    </div>
+    <div class="pr-row">
+      <div class="pr-row-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      </div>
+      <div class="pr-row-info">
+        <div class="pr-row-label">Email</div>
+        <div class="pr-row-value">{{ profile_email|default:"—" }}</div>
+      </div>
+      <div class="pr-row-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
+    </div>
+    <div class="pr-row">
+      <div class="pr-row-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.99 12 19.79 19.79 0 0 1 1.93 3.37 2 2 0 0 1 3.9 1.17h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </div>
+      <div class="pr-row-info">
+        <div class="pr-row-label">Phone</div>
+        <div class="pr-row-value">{{ profile_phone|default:"—" }}</div>
+      </div>
+      <div class="pr-row-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
+    </div>
+  </div>
+
+  <div class="pr-section">School Info</div>
+  <div class="pr-list-card">
+    <div class="pr-row">
+      <div class="pr-row-icon purple">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </div>
+      <div class="pr-row-info">
+        <div class="pr-row-label">{% if user_role == 'student' or user_role == 'parent' %}Admission No.{% else %}Subject{% endif %}</div>
+        <div class="pr-row-value">{% if user_role == 'student' or user_role == 'parent' %}{{ student.admission_number|default:"—" }}{% else %}{{ profile_subject|default:"—" }}{% endif %}</div>
+      </div>
+    </div>
+    <div class="pr-row">
+      <div class="pr-row-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="pr-row-info">
+        <div class="pr-row-label">Assigned Class</div>
+        <div class="pr-row-value">{{ profile_class|default:student.student_class.name|default:"—" }}</div>
+      </div>
+    </div>
+    <div class="pr-row">
+      <div class="pr-row-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+      <div class="pr-row-info">
+        <div class="pr-row-label">Joined</div>
+        <div class="pr-row-value">{{ profile_joined|default:"—" }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pr-section">Security</div>
+  <div class="pr-list-card">
+    <a href="{% url 'tenant_change_password' %}" class="pr-row" style="text-decoration:none">
+      <div class="pr-row-icon red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <div class="pr-row-info">
+        <div class="pr-row-label">Security</div>
+        <div class="pr-row-value">Change Password</div>
+      </div>
+      <div class="pr-row-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
+    </a>
+  </div>
+
+  <a href="{% if school_id %}{% url 'tenant_logout' %}{% else %}{% url 'logout' %}{% endif %}">
+    <button class="pr-danger-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sign Out
+    </button>
+  </a>
+
 </div>
 {% endblock %}

@@ -1,36 +1,124 @@
-{% extends 'base.html' %}
-{% load static%}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Aldra · Teacher Registration</title>
+  <link rel="stylesheet" href="{% static 'CSS/aldra-mobile.css' %}">
+  <style>
+    /* Style Django form widgets */
+    .m-field input,
+    .m-field select,
+    .m-field textarea {
+      height: 54px;
+      border-radius: var(--radius);
+      background: #fff;
+      border: 1.5px solid var(--hair);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      font-size: 16px;
+      width: 100%;
+      font-family: var(--font);
+      color: var(--ink);
+      outline: none;
+      transition: border-color 200ms, box-shadow 200ms;
+    }
+    .m-field select { padding-right: 36px; appearance: none; }
+    .m-field textarea { height: 100px; padding: 14px 16px; resize: vertical; }
+    .m-field input:focus,
+    .m-field select:focus,
+    .m-field textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(243, 112, 33, 0.10);
+    }
+    .m-field .errorlist {
+      list-style: none;
+      padding: 0;
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--danger);
+      font-weight: 600;
+    }
+    .m-field label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      color: var(--ink-2);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .section-title-sm {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+      margin: 24px 0 12px;
+    }
+  </style>
+</head>
+<body style="background:var(--paper);display:flex;flex-direction:column;min-height:100vh;padding-bottom:0;">
 
-{% block style %}
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
-  <link rel="stylesheet" href="{% static 'CSS/auth.css' %}">
-{% endblock %}
+  <div style="flex:1;display:flex;flex-direction:column;padding:0 28px;overflow-y:auto;">
 
-{% block content %}
-<div class="auth-page">
-  <div class="auth-box">
-    <h2>Teacher Registration</h2>
-    <p class="muted">Register your account and provide basic teacher details. Admin will approve and assign teacher role.</p>
+    <!-- Top bar -->
+    <div class="m-top-bar" style="padding:16px 0 0;">
+      <a href="{% url 'login' %}" class="m-back-btn">
+        <svg width="9" height="14" viewBox="0 0 9 14" fill="none"><path d="M7.5 1L1.5 7l6 6" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="step-dots">
+        <div class="step-dot past"></div>
+        <div class="step-dot past"></div>
+        <div class="step-dot active"></div>
+      </div>
+      <div style="width:36px;"></div>
+    </div>
 
-    <form method="post">
-      {% csrf_token %}
-      <h4>Account</h4>
-      <div class="form-group">{{ user_form.username.label_tag }}{{ user_form.username }}</div>
-      <div class="form-group">{{ user_form.email.label_tag }}{{ user_form.email }}</div>
-      <div class="form-group">{{ user_form.password1.label_tag }}{{ user_form.password1 }}</div>
-      <div class="form-group">{{ user_form.password2.label_tag }}{{ user_form.password2 }}</div>
+    <!-- Content -->
+    <div style="margin-top:20px;flex:1;">
+      <div class="display-mid">Teacher Registration</div>
+      <div class="body-sub" style="margin-top:8px;margin-bottom:8px;">Create your account. Admin will approve and assign your role.</div>
 
-      <h4>Teacher Details</h4>
-      {% for field in teacher_form.visible_fields %}
-        <div class="form-group">{{ field.label_tag }}{{ field }}{% if field.errors %}<div class="error">{{ field.errors }}</div>{% endif %}</div>
+      <div class="m-info-banner" style="margin-bottom:20px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <span>After registration, your account will need admin approval before you can access the system.</span>
+      </div>
+
+      {% if messages %}
+      {% for message in messages %}
+      <div class="m-alert {% if 'error' in message.tags %}m-alert-error{% elif 'success' in message.tags %}m-alert-success{% else %}m-alert-info{% endif %}" style="margin-bottom:16px;">{{ message }}</div>
       {% endfor %}
+      {% endif %}
 
-      <button type="submit">Register</button>
-    </form>
+      <form method="post">
+        {% csrf_token %}
 
-    <div class="bottom-text">
-      <a href="{% url 'login' %}">Back to login</a>
+        <div class="section-title-sm">Account</div>
+        <div class="m-field">{{ user_form.username.label_tag }}{{ user_form.username }}{% if user_form.username.errors %}<div class="errorlist">{{ user_form.username.errors }}</div>{% endif %}</div>
+        <div class="m-field">{{ user_form.email.label_tag }}{{ user_form.email }}{% if user_form.email.errors %}<div class="errorlist">{{ user_form.email.errors }}</div>{% endif %}</div>
+        <div class="m-field">{{ user_form.password1.label_tag }}{{ user_form.password1 }}{% if user_form.password1.errors %}<div class="errorlist">{{ user_form.password1.errors }}</div>{% endif %}</div>
+        <div class="m-field">{{ user_form.password2.label_tag }}{{ user_form.password2 }}{% if user_form.password2.errors %}<div class="errorlist">{{ user_form.password2.errors }}</div>{% endif %}</div>
+
+        <div class="section-title-sm">Teacher Details</div>
+        {% for field in teacher_form.visible_fields %}
+        <div class="m-field">{{ field.label_tag }}{{ field }}{% if field.errors %}<div class="errorlist">{{ field.errors }}</div>{% endif %}</div>
+        {% endfor %}
+
+        <div style="margin-top:12px;margin-bottom:16px;">
+          <button type="submit" class="m-btn-primary">Register →</button>
+        </div>
+      </form>
+
+      <div style="text-align:center;padding:8px 0 16px;">
+        <a href="{% url 'login' %}" style="font-size:14px;color:var(--ink-2);text-decoration:none;">
+          Already have an account? <span style="color:var(--primary);font-weight:600;">Sign in</span>
+        </a>
+      </div>
     </div>
   </div>
-</div>
-{% endblock %}
+
+  <div class="m-home-indicator"><div class="m-home-bar"></div></div>
+</body>
+</html>

@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<title>Aldra — Periods</title>
+<style>
+.pd-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.pd-header { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+.pd-back-btn {
+  width: 40px; height: 40px; border-radius: 14px;
+  background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; margin-top: 2px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.pd-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.pd-header-text { flex: 1; min-width: 0; }
+.pd-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; line-height: 1.1; }
+.pd-subtitle { font-size: 13px; color: #7A7A7A; font-weight: 450; line-height: 1.45; margin-top: 4px; max-width: 240px; }
+.pd-fab {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00);
+  border: none; color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 20px rgba(255,93,0,.28);
+  cursor: pointer; flex-shrink: 0; text-decoration: none;
+}
+.pd-fab svg { width: 20px; height: 20px; stroke-width: 2.5; }
+
+.pd-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 18px 20px 0; }
+.pd-stat {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 14px 12px; display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.pd-stat-icon { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pd-stat-icon.orange { background: #FFF0E6; color: #FF7A00; }
+.pd-stat-icon.green  { background: #E8F9EF; color: #12994A; }
+.pd-stat-icon.blue   { background: #EEF3FF; color: #3B6DDB; }
+.pd-stat-icon svg { width: 15px; height: 15px; stroke-width: 2; }
+.pd-stat-num { font-size: 16px; font-weight: 800; color: #1A1A1A; line-height: 1; letter-spacing: -.3px; }
+.pd-stat-label { font-size: 10px; color: #7A7A7A; font-weight: 500; margin-top: 2px; line-height: 1; }
+
+.pd-section { padding: 18px 20px 8px; font-size: 11px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; }
+
+.pd-list-card {
+  margin: 0 20px; background: #FFF;
+  border: 1px solid #EAEAEA; border-radius: 22px;
+  overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.pd-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; border-bottom: 1px solid #F5F5F5;
+}
+.pd-row:last-child { border-bottom: none; }
+
+/* Time badge */
+.pd-time-badge {
+  width: 56px; height: 56px; border-radius: 16px;
+  background: #F7F7F7; border: 1px solid #EAEAEA;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; flex-shrink: 0;
+}
+.pd-time-h { font-size: 15px; font-weight: 800; color: #1A1A1A; line-height: 1; }
+.pd-time-m { font-size: 10px; font-weight: 500; color: #AAAAAA; }
+
+.pd-row-info { flex: 1; min-width: 0; }
+.pd-row-name { font-size: 14px; font-weight: 700; color: #1A1A1A; line-height: 1.2; }
+.pd-row-meta { font-size: 12px; color: #7A7A7A; margin-top: 3px; font-weight: 450; }
+
+/* Duration pill */
+.pd-duration {
+  padding: 4px 10px; border-radius: 999px;
+  background: #FFF0E6; color: #FF7A00;
+  font-size: 11px; font-weight: 700; white-space: nowrap;
+}
+
+.pd-row-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.pd-action-btn {
+  width: 32px; height: 32px; border-radius: 10px;
+  border: 1px solid #EAEAEA; background: #FFF;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: #555; transition: all .15s;
+}
+.pd-action-btn:hover { background: #FF7A00; border-color: #FF7A00; color: #FFF; }
+.pd-action-btn svg { width: 14px; height: 14px; stroke-width: 2; }
+
+/* Add period form card */
+.pd-add-card {
+  margin: 16px 20px 0; background: #FFF;
+  border: 1px solid #EAEAEA; border-radius: 22px;
+  padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.pd-add-title { font-size: 14px; font-weight: 700; color: #1A1A1A; margin-bottom: 14px; }
+.pd-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.pd-form-group { display: flex; flex-direction: column; gap: 4px; }
+.pd-form-label { font-size: 11px; font-weight: 600; color: #7A7A7A; text-transform: uppercase; letter-spacing: .4px; }
+.pd-form-input {
+  padding: 10px 14px; background: #F7F7F7; border: 1px solid #EAEAEA;
+  border-radius: 12px; font-family: inherit; font-size: 13px;
+  color: #333; outline: none; font-weight: 500;
+}
+.pd-form-input:focus { border-color: #FF7A00; background: #FFF; box-shadow: 0 0 0 3px rgba(255,122,0,.1); }
+.pd-form-save {
+  width: 100%; margin-top: 6px; padding: 13px;
+  border-radius: 14px; background: linear-gradient(135deg, #FF7A00, #FF4D00);
+  border: none; color: #fff; font-family: inherit; font-size: 14px; font-weight: 700;
+  cursor: pointer; box-shadow: 0 4px 14px rgba(255,93,0,.25);
+}
+
+.pd-empty { padding: 40px 20px; text-align: center; color: #9A9A9A; }
+.pd-empty-title { font-size: 15px; font-weight: 700; color: #333; margin-bottom: 6px; }
+.pd-empty-sub { font-size: 13px; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pd-page">
+
+  <header class="pd-header">
+    <a href="{% url 'home' %}" class="pd-back-btn" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </a>
+    <div class="pd-header-text">
+      <div class="pd-title">Periods</div>
+      <div class="pd-subtitle">Manage school periods and time slots</div>
+    </div>
+    <button class="pd-fab" onclick="document.getElementById('addPeriodCard').scrollIntoView({behavior:'smooth'})" aria-label="Add period">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+    </button>
+  </header>
+
+  <div class="pd-stats">
+    <div class="pd-stat">
+      <div class="pd-stat-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+      </div>
+      <div>
+        <div class="pd-stat-num">{{ periods|length }}</div>
+        <div class="pd-stat-label">Total</div>
+      </div>
+    </div>
+    <div class="pd-stat">
+      <div class="pd-stat-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <div>
+        <div class="pd-stat-num">{{ periods|length }}</div>
+        <div class="pd-stat-label">Active</div>
+      </div>
+    </div>
+    <div class="pd-stat">
+      <div class="pd-stat-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+      </div>
+      <div>
+        <div class="pd-stat-num">8</div>
+        <div class="pd-stat-label">Max/Day</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pd-section">All Periods</div>
+
+  <div class="pd-list-card">
+    {% for period in periods %}
+    <div class="pd-row">
+      <div class="pd-time-badge">
+        <div class="pd-time-h">{{ period.start_time|time:"g:i" }}</div>
+        <div class="pd-time-m">{{ period.start_time|time:"A" }}</div>
+      </div>
+      <div class="pd-row-info">
+        <div class="pd-row-name">{{ period.name }}</div>
+        <div class="pd-row-meta">{{ period.start_time|time:"g:i A" }} – {{ period.end_time|time:"g:i A" }}</div>
+      </div>
+      <div class="pd-row-right">
+        <span class="pd-duration">{{ period.duration|default:"45 min" }}</span>
+        <a href="#" class="pd-action-btn" title="Edit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+    {% empty %}
+    <div class="pd-row">
+      <div class="pd-time-badge"><div class="pd-time-h">9:00</div><div class="pd-time-m">AM</div></div>
+      <div class="pd-row-info"><div class="pd-row-name">Period 1</div><div class="pd-row-meta">9:00 AM – 9:45 AM</div></div>
+      <div class="pd-row-right"><span class="pd-duration">45 min</span></div>
+    </div>
+    <div class="pd-row">
+      <div class="pd-time-badge"><div class="pd-time-h">9:45</div><div class="pd-time-m">AM</div></div>
+      <div class="pd-row-info"><div class="pd-row-name">Period 2</div><div class="pd-row-meta">9:45 AM – 10:30 AM</div></div>
+      <div class="pd-row-right"><span class="pd-duration">45 min</span></div>
+    </div>
+    <div class="pd-row">
+      <div class="pd-time-badge"><div class="pd-time-h">10:45</div><div class="pd-time-m">AM</div></div>
+      <div class="pd-row-info"><div class="pd-row-name">Period 3</div><div class="pd-row-meta">10:45 AM – 11:30 AM</div></div>
+      <div class="pd-row-right"><span class="pd-duration">45 min</span></div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Add period form -->
+  <div class="pd-add-card" id="addPeriodCard">
+    <div class="pd-add-title">Add New Period</div>
+    <form method="post" action="#">
+      {% csrf_token %}
+      <div class="pd-form-row">
+        <div class="pd-form-group">
+          <label class="pd-form-label">Period Name</label>
+          <input type="text" name="name" class="pd-form-input" placeholder="e.g. Period 1">
+        </div>
+        <div class="pd-form-group">
+          <label class="pd-form-label">Day</label>
+          <input type="text" name="day" class="pd-form-input" placeholder="Monday">
+        </div>
+      </div>
+      <div class="pd-form-row">
+        <div class="pd-form-group">
+          <label class="pd-form-label">Start Time</label>
+          <input type="time" name="start_time" class="pd-form-input">
+        </div>
+        <div class="pd-form-group">
+          <label class="pd-form-label">End Time</label>
+          <input type="time" name="end_time" class="pd-form-input">
+        </div>
+      </div>
+      <button type="submit" class="pd-form-save">Add Period</button>
+    </form>
+  </div>
+
+</div>
+{% endblock %}

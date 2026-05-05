@@ -1,124 +1,138 @@
-
 {% extends 'base.html' %}
 {% load static %}
 {% block style %}
-<link rel="stylesheet" href="{% static 'CSS/class_view_edit.css' %}">
+<link rel="stylesheet" href="{% static 'CSS/view_edit.css' %}">
+<title>Aldra | {{ class.name }}</title>
 {% endblock %}
+
 {% block content %}
-<div class="page-container">
-    <div class="class-header">
-        <div class="class-info">
-            <h1>{{ class.name }}</h1>
-            <p>{{ class.grade }} - Room {{ class.room }}</p>
+<div class="fade-up">
+
+  <!-- Header -->
+  <div class="ve-header">
+    <div class="ve-header-info">
+      <h1>{{ class.name }}</h1>
+      <p>{{ class.grade }} · Room {{ class.room }}</p>
+    </div>
+    <div class="ve-header-actions">
+      {% if can_edit %}
+      <a href="{% url 'class_edit' class.id %}" class="ve-btn ve-btn-primary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
+        </svg>
+        Edit Class
+      </a>
+      {% endif %}
+      <a href="{% url 'classes' %}" class="ve-btn ve-btn-secondary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        Back
+      </a>
+    </div>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="ve-stats-row">
+    <div class="ve-stat-card ve-stat-highlight">
+      <p class="ve-stat-label">Total Students</p>
+      <p class="ve-stat-value">{{ students|length }}</p>
+    </div>
+    <div class="ve-stat-card">
+      <p class="ve-stat-label">Class Teacher</p>
+      <p class="ve-stat-value ve-stat-text">{{ class.class_teacher.name|default:"Not Assigned" }}</p>
+    </div>
+    <div class="ve-stat-card">
+      <p class="ve-stat-label">Academic Year</p>
+      <p class="ve-stat-value ve-stat-text">{{ class.academic_year }}</p>
+    </div>
+    <div class="ve-stat-card">
+      <p class="ve-stat-label">Capacity</p>
+      <p class="ve-stat-value">{{ class.capacity }}</p>
+    </div>
+  </div>
+
+  <!-- Students Table -->
+  <div class="ve-table-panel">
+    <div class="ve-table-header">
+      <span class="ve-table-title">Students</span>
+      <div class="ve-table-controls">
+        <div class="ve-search-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.35-4.35"/>
+          </svg>
+          <input type="text" id="studentSearch" placeholder="Search students…">
         </div>
-        {% if can_edit %}
-        <a href="{% url 'class_edit' class.id %}" class="btn btn-edit">Edit Class</a>
-        {% endif %}
+        <select class="ve-sort-select" id="sortStudents">
+          <option value="name">Sort by Name</option>
+          <option value="roll_no">Sort by Roll No</option>
+          <option value="admission_number">Sort by Admission No</option>
+        </select>
+      </div>
     </div>
 
-    <div class="class-stats">
-        <div class="stat-card">
-            <h3>Total Students</h3>
-            <p>{{ students|length }}</p>
-        </div>
-        <div class="stat-card">
-            <h3>Class Teacher</h3>
-            <p>{{ class.class_teacher.name|default:"Not Assigned" }}</p>
-        </div>
-        <div class="stat-card">
-            <h3>Academic Year</h3>
-            <p>{{ class.academic_year }}</p>
-        </div>
-        <div class="stat-card">
-            <h3>Capacity</h3>
-            <p>{{ class.capacity }}</p>
-        </div>
+    <div class="ve-table-wrap">
+      <table class="ve-data-table">
+        <thead>
+          <tr>
+            <th>Roll No</th>
+            <th>Name</th>
+            <th>Admission No</th>
+            <th>Email</th>
+            <th>Parent Contact</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="studentTableBody">
+          {% for student in students %}
+          <tr>
+            <td>{{ student.roll_no }}</td>
+            <td>{{ student.name }}</td>
+            <td class="ve-td-muted">{{ student.admission_number }}</td>
+            <td class="ve-td-muted">{{ student.student_email|default:"N/A" }}</td>
+            <td class="ve-td-muted">{{ student.parent_contact|default:"N/A" }}</td>
+            <td>
+              <span class="ve-student-status status-{{ student.status }}">
+                ● {{ student.status|title }}
+              </span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="ve-table-empty">No students found in this class</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
+  </div>
 
-    <div class="students-section">
-        <div class="section-header">
-            <h2>Students</h2>
-            <div class="search-sort">
-                <div class="search-box">
-                    <img src="{% static 'images/search1.png' %}" alt="Search">
-                    <input type="text" id="studentSearch" placeholder="Search students...">
-                </div>
-                <div class="sort-box">
-                    <select id="sortStudents">
-                        <option value="name">Sort by Name</option>
-                        <option value="roll_no">Sort by Roll No</option>
-                        <option value="admission_number">Sort by Admission No</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Roll No</th>
-                    <th>Name</th>
-                    <th>Admission Number</th>
-                    <th>Email</th>
-                    <th>Parent Contact</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody id="studentTableBody">
-                {% for student in students %}
-                <tr>
-                    <td>{{ student.roll_no }}</td>
-                    <td>{{ student.name }}</td>
-                    <td>{{ student.admission_number }}</td>
-                    <td>{{ student.student_email|default:"N/A" }}</td>
-                    <td>{{ student.parent_contact|default:"N/A" }}</td>
-                    <td><span class="student-status status-{{ student.status }}">{{ student.status|title }}</span></td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="6" style="text-align: center;">No students found in this class</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
 </div>
 
 <script>
-// Search functionality
+// Search
 document.getElementById('studentSearch').addEventListener('input', function(e) {
-    const searchText = e.target.value.toLowerCase();
-    const rows = document.querySelectorAll('#studentTableBody tr');
-    
-    rows.forEach(row => {
-        const text = row.textContent.toLowerCase();
-        row.style.display = text.includes(searchText) ? '' : 'none';
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('#studentTableBody tr').forEach(r => {
+        r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
     });
 });
 
-// Sorting functionality
+// Sort
 document.getElementById('sortStudents').addEventListener('change', function(e) {
     const sortBy = e.target.value;
     const tbody = document.getElementById('studentTableBody');
     const rows = Array.from(tbody.querySelectorAll('tr'));
 
     rows.sort((a, b) => {
-        let aValue, bValue;
+        let aVal, bVal;
         switch(sortBy) {
-            case 'name':
-                aValue = a.cells[1].textContent;
-                bValue = b.cells[1].textContent;
-                break;
-            case 'roll_no':
-                aValue = a.cells[0].textContent;
-                bValue = b.cells[0].textContent;
-                break;
-            case 'admission_number':
-                aValue = a.cells[2].textContent;
-                bValue = b.cells[2].textContent;
-                break;
+            case 'name':       aVal = a.cells[1].textContent; bVal = b.cells[1].textContent; break;
+            case 'roll_no':    aVal = a.cells[0].textContent; bVal = b.cells[0].textContent; break;
+            case 'admission_number': aVal = a.cells[2].textContent; bVal = b.cells[2].textContent; break;
         }
-        return aValue.localeCompare(bValue);
+        return aVal.localeCompare(bVal);
     });
 
     rows.forEach(row => tbody.appendChild(row));

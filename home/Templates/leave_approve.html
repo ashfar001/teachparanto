@@ -1,0 +1,313 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<title>Aldra — Leave Approval</title>
+<style>
+.lv-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.lv-header { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+.lv-back-btn {
+  width: 40px; height: 40px; border-radius: 14px; background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; margin-top: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.lv-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.lv-header-text { flex: 1; min-width: 0; }
+.lv-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; line-height: 1.1; }
+.lv-subtitle { font-size: 13px; color: #7A7A7A; font-weight: 450; margin-top: 4px; max-width: 240px; line-height: 1.45; }
+
+.lv-chips { display: flex; gap: 8px; padding: 18px 20px 0; overflow-x: auto; scrollbar-width: none; }
+.lv-chips::-webkit-scrollbar { display: none; }
+.lv-chip {
+  flex-shrink: 0; padding: 6px 14px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; border: 1px solid #EAEAEA;
+  background: #FFF; color: #555; cursor: pointer; white-space: nowrap; transition: all .15s;
+}
+.lv-chip.active { background: #1A1A1A; color: #FFF; border-color: #1A1A1A; }
+
+.lv-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 14px 20px 0; }
+.lv-stat {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 14px 12px; display: flex; align-items: center; gap: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.lv-stat-icon { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.lv-stat-icon.orange { background: #FFF0E6; color: #FF7A00; }
+.lv-stat-icon.green  { background: #E8F9EF; color: #12994A; }
+.lv-stat-icon.red    { background: #FFE4E4; color: #CC2B2B; }
+.lv-stat-icon svg { width: 15px; height: 15px; stroke-width: 2; }
+.lv-stat-num { font-size: 16px; font-weight: 800; color: #1A1A1A; line-height: 1; letter-spacing: -.3px; }
+.lv-stat-label { font-size: 10px; color: #7A7A7A; font-weight: 500; margin-top: 2px; line-height: 1; }
+
+.lv-section { padding: 18px 20px 8px; font-size: 11px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; }
+
+/* Leave request card */
+.lv-list { margin: 0 20px; display: flex; flex-direction: column; gap: 12px; }
+.lv-card {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 20px;
+  padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.lv-card-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+
+.lv-av {
+  width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700;
+}
+.lv-card:nth-child(4n+1) .lv-av { background: #FFE8D6; color: #D95B00; }
+.lv-card:nth-child(4n+2) .lv-av { background: #E8E3FF; color: #5C3DC9; }
+.lv-card:nth-child(4n+3) .lv-av { background: #D6EFFF; color: #1869C4; }
+.lv-card:nth-child(4n+0) .lv-av { background: #E8F9EF; color: #12994A; }
+
+.lv-card-info { flex: 1; min-width: 0; }
+.lv-card-name { font-size: 14px; font-weight: 700; color: #1A1A1A; }
+.lv-card-role { font-size: 11px; color: #7A7A7A; margin-top: 2px; font-weight: 450; }
+.lv-pill { padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+.lv-pill.pending  { background: #FFF0E6; color: #FF7A00; border: 1px solid rgba(255,122,0,.15); }
+.lv-pill.approved { background: #EDF9F0; color: #15803D; border: 1px solid rgba(21,128,61,.12); }
+.lv-pill.rejected { background: #FFE4E4; color: #CC2B2B; border: 1px solid rgba(204,43,43,.12); }
+
+/* Reason box */
+.lv-reason {
+  background: #F7F7F7; border-radius: 12px; padding: 10px 14px;
+  font-size: 12.5px; color: #555; line-height: 1.5; margin-bottom: 12px; font-style: italic;
+}
+
+/* Date info */
+.lv-dates { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.lv-date-tag {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 999px;
+  background: #F7F7F7; color: #555; font-size: 11px; font-weight: 600;
+}
+.lv-date-tag svg { width: 12px; height: 12px; stroke-width: 2; }
+
+/* Action buttons */
+.lv-actions { display: flex; gap: 8px; }
+.lv-btn-approve {
+  flex: 1; padding: 11px; border-radius: 14px;
+  background: linear-gradient(135deg, #12994A, #0e7a3a); border: none;
+  color: #FFF; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  box-shadow: 0 4px 14px rgba(18,153,74,.2);
+}
+.lv-btn-approve svg { width: 14px; height: 14px; stroke-width: 2.5; }
+.lv-btn-reject {
+  flex: 1; padding: 11px; border-radius: 14px;
+  background: #F7F7F7; border: 1px solid #EAEAEA;
+  color: #CC2B2B; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.lv-btn-reject svg { width: 14px; height: 14px; stroke-width: 2.5; }
+.lv-btn-reject:hover { background: #FFE4E4; border-color: #CC2B2B; }
+
+/* Already actioned card */
+.lv-actioned { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+.lv-actioned.approved { background: #EDF9F0; color: #15803D; }
+.lv-actioned.rejected { background: #FFE4E4; color: #CC2B2B; }
+.lv-actioned svg { width: 14px; height: 14px; stroke-width: 2.5; }
+
+.lv-empty { padding: 48px 20px; text-align: center; color: #9A9A9A; background: #FFF; border: 1px solid #EAEAEA; border-radius: 20px; }
+.lv-empty-title { font-size: 15px; font-weight: 700; color: #333; margin-bottom: 6px; }
+.lv-empty-sub { font-size: 13px; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="lv-page">
+
+  <header class="lv-header">
+    <a href="{% url 'home' %}" class="lv-back-btn" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </a>
+    <div class="lv-header-text">
+      <div class="lv-title">Leave Approval</div>
+      <div class="lv-subtitle">Review and approve staff and student leave requests</div>
+    </div>
+  </header>
+
+  <div class="lv-chips">
+    <div class="lv-chip active">All</div>
+    <div class="lv-chip">Pending</div>
+    <div class="lv-chip">Approved</div>
+    <div class="lv-chip">Rejected</div>
+    <div class="lv-chip">Students</div>
+    <div class="lv-chip">Teachers</div>
+  </div>
+
+  <div class="lv-stats">
+    <div class="lv-stat">
+      <div class="lv-stat-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+      </div>
+      <div>
+        <div class="lv-stat-num">{{ pending_count|default:"5" }}</div>
+        <div class="lv-stat-label">Pending</div>
+      </div>
+    </div>
+    <div class="lv-stat">
+      <div class="lv-stat-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <div>
+        <div class="lv-stat-num">{{ approved_count|default:"12" }}</div>
+        <div class="lv-stat-label">Approved</div>
+      </div>
+    </div>
+    <div class="lv-stat">
+      <div class="lv-stat-icon red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </div>
+      <div>
+        <div class="lv-stat-num">{{ rejected_count|default:"2" }}</div>
+        <div class="lv-stat-label">Rejected</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lv-section">Pending Requests</div>
+
+  <div class="lv-list">
+    {% for req in leave_requests %}
+    <div class="lv-card">
+      <div class="lv-card-top">
+        <div class="lv-av">{{ req.applicant.name|slice:":2"|upper }}</div>
+        <div class="lv-card-info">
+          <div class="lv-card-name">{{ req.applicant.name }}</div>
+          <div class="lv-card-role">{{ req.applicant_type|title }} · Applied {{ req.created_at|date:"M d" }}</div>
+        </div>
+        <span class="lv-pill {{ req.status }}">{{ req.status|title }}</span>
+      </div>
+      <div class="lv-reason">"{{ req.reason }}"</div>
+      <div class="lv-dates">
+        <span class="lv-date-tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          {{ req.start_date|date:"M d" }} – {{ req.end_date|date:"M d" }}
+        </span>
+        <span class="lv-date-tag">{{ req.days }} day{{ req.days|pluralize }}</span>
+        <span class="lv-date-tag">{{ req.leave_type|title }}</span>
+      </div>
+      {% if req.status == 'pending' %}
+      <div class="lv-actions">
+        <form method="post" action="{% url 'leave_approve' req.id %}" style="flex:1;">
+          {% csrf_token %}<input type="hidden" name="action" value="approve">
+          <button type="submit" class="lv-btn-approve" style="width:100%;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Approve
+          </button>
+        </form>
+        <form method="post" action="{% url 'leave_approve' req.id %}" style="flex:1;">
+          {% csrf_token %}<input type="hidden" name="action" value="reject">
+          <button type="submit" class="lv-btn-reject" style="width:100%;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            Reject
+          </button>
+        </form>
+      </div>
+      {% elif req.status == 'approved' %}
+      <div class="lv-actioned approved">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Approved by {{ req.approved_by|default:"Admin" }}
+      </div>
+      {% else %}
+      <div class="lv-actioned rejected">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        Rejected
+      </div>
+      {% endif %}
+    </div>
+    {% empty %}
+    <div class="lv-card">
+      <div class="lv-card-top">
+        <div class="lv-av">PR</div>
+        <div class="lv-card-info">
+          <div class="lv-card-name">Priya Sharma (Teacher)</div>
+          <div class="lv-card-role">Teacher · Applied May 3</div>
+        </div>
+        <span class="lv-pill pending">Pending</span>
+      </div>
+      <div class="lv-reason">"Attending a family wedding in hometown. Will arrange substitute for my classes."</div>
+      <div class="lv-dates">
+        <span class="lv-date-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>May 8 – May 10</span>
+        <span class="lv-date-tag">3 days</span>
+        <span class="lv-date-tag">Casual Leave</span>
+      </div>
+      <div class="lv-actions">
+        <button class="lv-btn-approve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Approve</button>
+        <button class="lv-btn-reject"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Reject</button>
+      </div>
+    </div>
+    <div class="lv-card">
+      <div class="lv-card-top">
+        <div class="lv-av">AR</div>
+        <div class="lv-card-info">
+          <div class="lv-card-name">Arjun Mehta (Student)</div>
+          <div class="lv-card-role">Student · Class 8-A · Applied May 4</div>
+        </div>
+        <span class="lv-pill pending">Pending</span>
+      </div>
+      <div class="lv-reason">"Medical appointment — dental surgery. Doctor's note attached."</div>
+      <div class="lv-dates">
+        <span class="lv-date-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>May 6</span>
+        <span class="lv-date-tag">1 day</span>
+        <span class="lv-date-tag">Medical</span>
+      </div>
+      <div class="lv-actions">
+        <button class="lv-btn-approve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Approve</button>
+        <button class="lv-btn-reject"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Reject</button>
+      </div>
+    </div>
+    <div class="lv-card">
+      <div class="lv-card-top">
+        <div class="lv-av">RK</div>
+        <div class="lv-card-info">
+          <div class="lv-card-name">Ramesh Kumar (Driver)</div>
+          <div class="lv-card-role">Staff · Applied May 2</div>
+        </div>
+        <span class="lv-pill approved">Approved</span>
+      </div>
+      <div class="lv-reason">"Festival holiday — Eid Al-Fitr family celebrations."</div>
+      <div class="lv-dates">
+        <span class="lv-date-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>May 3 – May 4</span>
+        <span class="lv-date-tag">2 days</span>
+        <span class="lv-date-tag">Festival</span>
+      </div>
+      <div class="lv-actioned approved">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Approved by Admin
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+
+<script>
+  document.querySelectorAll('.lv-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.lv-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+</script>
+{% endblock %}

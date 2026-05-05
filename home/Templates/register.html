@@ -1,41 +1,52 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>SchoolConnect Registration</title>
-  <link rel="stylesheet" href="{% static 'CSS/auth.css' %}">
+  <title>Aldra | Create Account</title>
+  <link rel="stylesheet" href="{% static 'CSS/aldra-mobile.css' %}">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 </head>
-<body class="auth-page">
- <div class="main">
-  <div class="auth-page">
-  <div class="auth-box">
-    <h2>Create account</h2>
-    <p class="muted">Register a new account to access the portal</p>
-    <form method="post">
+<body>
+  <main class="aldra-auth">
+    <div class="aldra-top" style="margin-top:8px;">
+      <a href="{% url 'school_login' %}" class="aldra-round-btn" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div style="width:46px;"></div>
+    </div>
+
+    <section style="margin-top:28px;">
+      <img src="/media/Brand/logo%20png.png" alt="Aldra" style="width:62px;height:54px;object-fit:contain;margin-bottom:28px;">
+      <h1 class="aldra-title" style="font-size:30px;">Create account</h1>
+      <p class="aldra-subtitle" style="font-size:14px;max-width:none;">Start your Aldra school workspace</p>
+    </section>
+
+    {% if messages %}
+      {% for message in messages %}
+      <div class="m-alert {% if message.tags == 'error' %}m-alert-error{% else %}m-alert-info{% endif %}" style="margin-top:20px;">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="post" class="aldra-register-form" style="display:grid;gap:12px;margin-top:26px;">
       {% csrf_token %}
-      {% if messages %}
-        <div class="messages">
-          {% for message in messages %}
-            <div class="{{ message.tags }}">{{ message }}</div>
-          {% endfor %}
-        </div>
-      {% endif %}
-      {# Render fields but hide the role field for public registrations (force 'student') #}
       {% for field in form.visible_fields %}
         {% if field.name != 'role' %}
-          <div class="form-group">{{ field.label_tag }}{{ field }}{% if field.errors %}<div class="error">{{ field.errors }}</div>{% endif %}</div>
+        <label style="display:grid;gap:7px;">
+          <span style="font-size:12px;font-weight:700;color:#7A7A7A;">{{ field.label }}</span>
+          {{ field }}
+          {% if field.errors %}<span style="font-size:11px;color:#EF4444;">{{ field.errors }}</span>{% endif %}
+        </label>
         {% endif %}
       {% endfor %}
-      <button type="submit">Register</button>
+      <button type="submit" class="aldra-primary" style="margin-top:4px;">Create account</button>
+      <a class="aldra-secondary" href="{% url 'school_login' %}">Sign In</a>
     </form>
-
-    <div class="bottom-text">
-      <a href="{% url 'login' %}">Back to login</a>
-    </div>
-  </div>
-</div>
- </div>
+  </main>
+  <script>
+    document.querySelectorAll('.aldra-register-form input, .aldra-register-form select, .aldra-register-form textarea').forEach(el => {
+      el.classList.add('aldra-input');
+    });
+  </script>
 </body>
 </html>

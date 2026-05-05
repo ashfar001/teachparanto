@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block style %}
+<title>Aldra — Exam Starter</title>
+<style>
+.ea-page{max-width:430px;margin:0 auto;min-height:100dvh;background:#FCFCFC;padding:20px 20px 120px;font-family:Inter,-apple-system,sans-serif}
+.ea-head{display:flex;gap:14px;align-items:center}
+.ea-back{width:40px;height:40px;border-radius:14px;background:#fff;border:1px solid #EAEAEA;display:grid;place-items:center;color:#333;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.ea-title{font-size:25px;font-weight:800;color:#1A1A1A;letter-spacing:-.4px}.ea-sub{font-size:13px;color:#7A7A7A;margin-top:3px}
+.ea-hero{margin-top:18px;border-radius:24px;background:linear-gradient(135deg,#FF7A00,#FF4D00);padding:22px;color:#fff;box-shadow:0 14px 30px rgba(255,122,0,.18)}
+.ea-hero-k{font-size:12px;font-weight:700;opacity:.78}.ea-hero-t{font-size:24px;font-weight:900;line-height:1.1;margin-top:7px}.ea-hero-p{font-size:13px;line-height:1.45;opacity:.82;margin-top:8px}
+.ea-start-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.ea-start{min-height:92px;border:1px solid #EAEAEA;border-radius:20px;background:#fff;text-decoration:none;color:#222;padding:15px;box-shadow:0 2px 8px rgba(0,0,0,.045)}
+.ea-start svg{width:22px;height:22px;stroke:#FF7A00;stroke-width:2.2}.ea-start strong{display:block;font-size:14px;margin-top:10px}.ea-start span{display:block;font-size:11px;color:#777;margin-top:3px;line-height:1.3}
+.ea-card{margin-top:16px;background:#fff;border:1px solid #EAEAEA;border-radius:22px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.ea-section{font-size:11px;font-weight:800;color:#AAA;letter-spacing:.6px;text-transform:uppercase;margin:18px 0 8px}
+.ea-input,.ea-text{width:100%;border:1px solid #EAEAEA;border-radius:14px;background:#FAFAFA;padding:12px 14px;margin-top:10px;font:inherit}.ea-text{height:82px;resize:none}
+.ea-btn{width:100%;border:0;border-radius:15px;background:linear-gradient(135deg,#FF7A00,#FF4D00);color:#fff;font-weight:800;padding:14px;margin-top:12px}
+.ea-item{padding:13px 0;border-bottom:1px solid #F5F5F5}.ea-item:last-child{border-bottom:0}.ea-name{font-size:14px;font-weight:800}.ea-meta{font-size:12px;color:#777;margin-top:3px}.ea-pill{display:inline-block;margin-top:8px;font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;background:#EEF3FF;color:#3B6DDB}
+@media(max-width:768px){.page-content{padding:0!important}.topbar,.icon-rail{display:none!important}.shell-main{margin-left:0!important}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="ea-page">
+  <div class="ea-head">
+    <a class="ea-back" href="{% if is_parent %}{% url 'parent_dashboard' %}{% else %}{% url 'teacher_dashboard' %}{% endif %}">‹</a>
+    <div><div class="ea-title">Exam Starter</div><div class="ea-sub">Plan, apply, analyze and publish results</div></div>
+  </div>
+
+  <div class="ea-hero">
+    <div class="ea-hero-k">EXAM WORKFLOW</div>
+    <div class="ea-hero-t">{% if is_parent %}Apply for an exam review{% else %}Start exam operations{% endif %}</div>
+    <div class="ea-hero-p">{% if is_parent %}Submit exam applications and check readiness before results.{% else %}Open exams, enter results, review applications, and predict student performance.{% endif %}</div>
+  </div>
+
+  <div class="ea-start-grid">
+    <a href="{% url 'online_exams' %}" class="ea-start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 12l2 2 4-4"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 2v4M16 2v4"/></svg><strong>Online Exam</strong><span>Create timed in-app tests</span></a>
+    <a href="{% url 'exams_list' %}" class="ea-start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><strong>Exam List</strong><span>Schedule and exam list</span></a>
+    <a href="{% url 'exam_results' %}" class="ea-start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 14 4-4 3 3 5-6"/></svg><strong>Results</strong><span>Marks and grades</span></a>
+    <a href="{% url 'performance_predictor' %}" class="ea-start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><strong>Predictor</strong><span>Future performance</span></a>
+    <a href="#applications" class="ea-start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><strong>Applications</strong><span>Apply or review</span></a>
+  </div>
+
+  {% if is_parent %}
+  <div class="ea-section">New Application</div>
+  <form method="post" class="ea-card">
+    {% csrf_token %}<input type="hidden" name="action" value="create">
+    <input class="ea-input" name="exam_name" placeholder="Exam name">
+    <input class="ea-input" name="subject" placeholder="Subject">
+    <textarea class="ea-text" name="reason" placeholder="Reason"></textarea>
+    <button class="ea-btn">Submit Application</button>
+  </form>
+  {% endif %}
+
+  <div class="ea-section" id="applications">{% if is_parent %}My Applications{% else %}Applications to Review{% endif %}</div>
+  <div class="ea-card">
+    {% for app in applications %}
+    <div class="ea-item">
+      <div class="ea-name">{{ app.exam_name }}{% if app.subject %} · {{ app.subject }}{% endif %}</div>
+      <div class="ea-meta">{{ app.student.name }} · {{ app.performance_note }}</div>
+      <span class="ea-pill">{{ app.get_status_display }}</span>
+      {% if not is_parent %}
+      <form method="post" style="margin-top:10px">
+        {% csrf_token %}<input type="hidden" name="action" value="review"><input type="hidden" name="application_id" value="{{ app.id }}">
+        <select class="ea-input" name="status"><option value="reviewed">Reviewed</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select>
+        <input class="ea-input" name="reviewer_note" placeholder="Reviewer note"><button class="ea-btn">Update</button>
+      </form>
+      {% endif %}
+    </div>
+    {% empty %}
+    <div class="ea-meta">No applications yet. Use the starter cards above to open exams, results, or predictor.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<title>Aldra — Exams</title>
+<style>
+.ex-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.ex-header { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+.ex-back-btn {
+  width: 40px; height: 40px; border-radius: 14px; background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; margin-top: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.ex-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.ex-header-text { flex: 1; }
+.ex-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; }
+.ex-subtitle { font-size: 13px; color: #7A7A7A; margin-top: 4px; }
+
+.ex-chips { display: flex; gap: 8px; padding: 14px 20px 0; overflow-x: auto; scrollbar-width: none; }
+.ex-chips::-webkit-scrollbar { display: none; }
+.ex-chip {
+  flex-shrink: 0; padding: 6px 14px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; border: 1px solid #EAEAEA;
+  background: #FFF; color: #555; cursor: pointer; transition: all .15s;
+}
+.ex-chip.active { background: #1A1A1A; color: #FFF; border-color: #1A1A1A; }
+
+.ex-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 14px 20px 0; }
+.ex-stat {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 14px 12px; box-shadow: 0 1px 4px rgba(0,0,0,.05); text-align: center;
+}
+.ex-stat-num { font-size: 18px; font-weight: 800; color: #1A1A1A; }
+.ex-stat-label { font-size: 10px; color: #7A7A7A; font-weight: 500; margin-top: 3px; }
+
+.ex-section { padding: 18px 20px 8px; font-size: 11px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; }
+
+.ex-list-card {
+  margin: 0 20px; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 22px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.ex-card { padding: 14px 16px; border-bottom: 1px solid #F5F5F5; }
+.ex-card:last-child { border-bottom: none; }
+.ex-card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.ex-card-name { font-size: 14px; font-weight: 700; color: #1A1A1A; }
+.ex-pill { font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+.ex-pill.upcoming  { background: #EEF3FF; color: #3B6DDB; }
+.ex-pill.ongoing   { background: #FFF0E6; color: #FF7A00; }
+.ex-pill.completed { background: #E8F9EF; color: #12994A; }
+.ex-card-meta { font-size: 12px; color: #7A7A7A; margin-top: 5px; }
+.ex-tags { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.ex-tag { font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #F5F5F5; color: #555; }
+
+.ex-fab {
+  position: fixed; bottom: 90px; right: 20px;
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00); border: none;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(255,122,0,.45); z-index: 10;
+}
+.ex-fab svg { width: 22px; height: 22px; stroke: #FFF; stroke-width: 2.5; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ex-page">
+
+  <header class="ex-header">
+    <a href="{% url 'teacher_dashboard' %}" class="ex-back-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div class="ex-header-text">
+      <div class="ex-title">Exams</div>
+      <div class="ex-subtitle">Schedule, papers and results</div>
+    </div>
+  </header>
+
+  <div class="ex-chips">
+    <div class="ex-chip active">All</div>
+    <div class="ex-chip">Upcoming</div>
+    <div class="ex-chip">Ongoing</div>
+    <div class="ex-chip">Completed</div>
+  </div>
+
+  <div class="ex-stats">
+    <div class="ex-stat">
+      <div class="ex-stat-num">{{ total_exams|default:"6" }}</div>
+      <div class="ex-stat-label">Total</div>
+    </div>
+    <div class="ex-stat">
+      <div class="ex-stat-num">{{ upcoming_exams|default:"2" }}</div>
+      <div class="ex-stat-label">Upcoming</div>
+    </div>
+    <div class="ex-stat">
+      <div class="ex-stat-num">{{ completed_exams|default:"4" }}</div>
+      <div class="ex-stat-label">Done</div>
+    </div>
+  </div>
+
+  <div class="ex-section">Upcoming</div>
+
+  <div class="ex-list-card">
+    {% for exam in upcoming %}
+    <div class="ex-card">
+      <div class="ex-card-top">
+        <div class="ex-card-name">{{ exam.name }}</div>
+        <span class="ex-pill upcoming">Upcoming</span>
+      </div>
+      <div class="ex-card-meta">{{ exam.date }} · {{ exam.class_name }} · {{ exam.duration }}</div>
+      <div class="ex-tags">
+        <span class="ex-tag">{{ exam.subject }}</span>
+        <span class="ex-tag">{{ exam.max_marks }} marks</span>
+      </div>
+    </div>
+    {% empty %}
+    <div class="ex-card">
+      <div class="ex-card-top">
+        <div class="ex-card-name">Unit Test 3 — Mathematics</div>
+        <span class="ex-pill upcoming">Upcoming</span>
+      </div>
+      <div class="ex-card-meta">May 12, 2025 · Class 8-A · 1 hour</div>
+      <div class="ex-tags">
+        <span class="ex-tag">Mathematics</span>
+        <span class="ex-tag">50 marks</span>
+        <span class="ex-tag">Chapters 6–8</span>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-card-top">
+        <div class="ex-card-name">Mid-Term Exam — Science</div>
+        <span class="ex-pill upcoming">Upcoming</span>
+      </div>
+      <div class="ex-card-meta">May 20, 2025 · Class 9-A · 2 hours</div>
+      <div class="ex-tags">
+        <span class="ex-tag">Science</span>
+        <span class="ex-tag">100 marks</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="ex-section">Completed</div>
+
+  <div class="ex-list-card" style="margin-bottom:0">
+    {% for exam in completed %}
+    <div class="ex-card">
+      <div class="ex-card-top">
+        <div class="ex-card-name">{{ exam.name }}</div>
+        <span class="ex-pill completed">Completed</span>
+      </div>
+      <div class="ex-card-meta">{{ exam.date }} · {{ exam.class_name }}</div>
+      <div class="ex-tags">
+        <span class="ex-tag">Avg: {{ exam.avg_marks }}%</span>
+      </div>
+    </div>
+    {% empty %}
+    <div class="ex-card">
+      <div class="ex-card-top">
+        <div class="ex-card-name">Unit Test 2 — Mathematics</div>
+        <span class="ex-pill completed">Completed</span>
+      </div>
+      <div class="ex-card-meta">Apr 14, 2025 · Class 8-A</div>
+      <div class="ex-tags">
+        <span class="ex-tag">Avg: 74%</span>
+        <span class="ex-tag">38 students</span>
+      </div>
+    </div>
+    <div class="ex-card">
+      <div class="ex-card-top">
+        <div class="ex-card-name">Quarterly Exam — All Subjects</div>
+        <span class="ex-pill completed">Completed</span>
+      </div>
+      <div class="ex-card-meta">Mar 28, 2025 · All Classes</div>
+      <div class="ex-tags">
+        <span class="ex-tag">Avg: 68%</span>
+        <span class="ex-tag">Reports ready</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+
+<a href="{% url 'online_exams' %}" class="ex-fab" title="Create Online Exam" aria-label="Create Online Exam">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</a>
+
+<script>
+  document.querySelectorAll('.ex-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.ex-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+</script>
+{% endblock %}

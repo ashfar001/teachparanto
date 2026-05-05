@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<title>Aldra — Growth Timeline</title>
+<style>
+.gt-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.gt-header { display: flex; align-items: center; gap: 14px; padding: 20px 20px 0; }
+.gt-back-btn {
+  width: 40px; height: 40px; border-radius: 14px; background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.gt-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.gt-header-text { flex: 1; }
+.gt-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; }
+.gt-subtitle { font-size: 13px; color: #7A7A7A; margin-top: 4px; }
+
+.gt-summary {
+  margin: 16px 20px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+}
+.gt-sum-card {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 14px 12px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.gt-sum-num { font-size: 18px; font-weight: 800; color: #1A1A1A; }
+.gt-sum-label { font-size: 10px; color: #7A7A7A; font-weight: 500; margin-top: 3px; }
+
+.gt-section { padding: 18px 20px 8px; font-size: 11px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; }
+
+.gt-timeline { padding: 0 20px; }
+.gt-entry { display: flex; gap: 14px; padding-bottom: 20px; position: relative; }
+.gt-entry:last-child { padding-bottom: 0; }
+.gt-spine { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+.gt-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.gt-dot.green  { background: #12994A; box-shadow: 0 0 0 3px rgba(18,153,74,.18); }
+.gt-dot.orange { background: #FF7A00; box-shadow: 0 0 0 3px rgba(255,122,0,.18); }
+.gt-dot.blue   { background: #3B6DDB; box-shadow: 0 0 0 3px rgba(59,109,219,.18); }
+.gt-dot.purple { background: #6B3BE8; box-shadow: 0 0 0 3px rgba(107,59,232,.18); }
+.gt-line { flex: 1; width: 2px; background: #EAEAEA; margin-top: 6px; }
+.gt-entry:last-child .gt-line { display: none; }
+.gt-card {
+  flex: 1; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 18px; padding: 14px 16px; box-shadow: 0 1px 6px rgba(0,0,0,.04);
+}
+.gt-card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.gt-card-date { font-size: 11px; color: #BBBBBB; font-weight: 500; }
+.gt-card-type { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+.gt-card-type.academic   { background: #EEF3FF; color: #3B6DDB; }
+.gt-card-type.health     { background: #E8F9EF; color: #12994A; }
+.gt-card-type.activity   { background: #FFF0E6; color: #FF7A00; }
+.gt-card-type.achievement{ background: #F1EDFF; color: #6B3BE8; }
+.gt-card-title { font-size: 13.5px; font-weight: 700; color: #1A1A1A; margin-top: 6px; }
+.gt-card-desc { font-size: 12.5px; color: #7A7A7A; margin-top: 4px; line-height: 1.5; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="gt-page">
+
+  <header class="gt-header">
+    <a href="{% url 'parent_dashboard' %}" class="gt-back-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div class="gt-header-text">
+      <div class="gt-title">Growth Timeline</div>
+      <div class="gt-subtitle">{{ student.name|default:"Arjun's" }} journey and milestones</div>
+    </div>
+  </header>
+
+  <div class="gt-summary">
+    <div class="gt-sum-card">
+      <div class="gt-sum-num">{{ total_events|default:"18" }}</div>
+      <div class="gt-sum-label">Milestones</div>
+    </div>
+    <div class="gt-sum-card">
+      <div class="gt-sum-num">{{ achievements|default:"5" }}</div>
+      <div class="gt-sum-label">Achievements</div>
+    </div>
+    <div class="gt-sum-card">
+      <div class="gt-sum-num">{{ years_enrolled|default:"3" }}yr</div>
+      <div class="gt-sum-label">Enrolled</div>
+    </div>
+  </div>
+
+  <div class="gt-section">Timeline</div>
+
+  <div class="gt-timeline">
+    {% for event in events %}
+    <div class="gt-entry">
+      <div class="gt-spine">
+        <div class="gt-dot {{ event.color }}"></div>
+        <div class="gt-line"></div>
+      </div>
+      <div class="gt-card">
+        <div class="gt-card-top">
+          <div class="gt-card-date">{{ event.date|date:"M j, Y" }}</div>
+          <span class="gt-card-type {{ event.category }}">{{ event.get_category_display }}</span>
+        </div>
+        <div class="gt-card-title">{{ event.title }}</div>
+        <div class="gt-card-desc">{{ event.description }}</div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="gt-entry">
+      <div class="gt-spine"><div class="gt-dot purple"></div><div class="gt-line"></div></div>
+      <div class="gt-card">
+        <div class="gt-card-top"><div class="gt-card-date">May 2, 2025</div><span class="gt-card-type achievement">Achievement</span></div>
+        <div class="gt-card-title">Ranked 3rd in Class — Mid-Term</div>
+        <div class="gt-card-desc">Scored 87% overall. Highest in Mathematics (91/100).</div>
+      </div>
+    </div>
+    <div class="gt-entry">
+      <div class="gt-spine"><div class="gt-dot green"></div><div class="gt-line"></div></div>
+      <div class="gt-card">
+        <div class="gt-card-top"><div class="gt-card-date">Apr 10, 2025</div><span class="gt-card-type health">Health</span></div>
+        <div class="gt-card-title">Annual Health Check-up</div>
+        <div class="gt-card-desc">Height 148cm, Weight 42kg. BMI normal. Vision and dental — no issues.</div>
+      </div>
+    </div>
+    <div class="gt-entry">
+      <div class="gt-spine"><div class="gt-dot orange"></div><div class="gt-line"></div></div>
+      <div class="gt-card">
+        <div class="gt-card-top"><div class="gt-card-date">Mar 20, 2025</div><span class="gt-card-type activity">Activity</span></div>
+        <div class="gt-card-title">Inter-school Science Exhibition</div>
+        <div class="gt-card-desc">Represented school with a solar energy model. Won second prize.</div>
+      </div>
+    </div>
+    <div class="gt-entry">
+      <div class="gt-spine"><div class="gt-dot blue"></div><div class="gt-line"></div></div>
+      <div class="gt-card">
+        <div class="gt-card-top"><div class="gt-card-date">Jan 5, 2025</div><span class="gt-card-type academic">Academic</span></div>
+        <div class="gt-card-title">Promoted to Class 8-A</div>
+        <div class="gt-card-desc">Passed Class 7 with 84% overall. Promoted to Grade 8.</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

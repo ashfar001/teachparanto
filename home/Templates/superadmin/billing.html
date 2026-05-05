@@ -1,0 +1,153 @@
+{% extends 'superadmin/base.html' %}
+{% block title %}Billing — Super Admin{% endblock %}
+{% block header_title %}Subscription Billing{% endblock %}
+
+{% block content %}
+
+<div class="sa-stats" style="margin-bottom:24px;">
+  <div class="sa-stat">
+    <div class="num green">₹{{ total_collected|floatformat:0 }}</div>
+    <div class="lbl">Collected — {{ month_filter }}</div>
+  </div>
+  <div class="sa-stat">
+    <div class="num red">₹{{ total_pending|floatformat:0 }}</div>
+    <div class="lbl">Pending / Outstanding</div>
+  </div>
+  <div class="sa-stat">
+    <div class="num">{{ payments|length }}</div>
+    <div class="lbl">Transactions This Month</div>
+  </div>
+</div>
+
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px;align-items:center;">
+  <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;">
+    <select name="month" onchange="this.form.submit()" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:.875rem;">
+      {% for m in months %}<option value="{{ m }}" {% if month_filter == m %}selected{% endif %}>{{ m }}</option>{% endfor %}
+    </select>
+    <select name="status" onchange="this.form.submit()" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:.875rem;">
+      <option value="">All statuses</option>
+      <option value="paid" {% if status_filter == 'paid' %}selected{% endif %}>Paid</option>
+      <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+      <option value="overdue" {% if status_filter == 'overdue' %}selected{% endif %}>Overdue</option>
+    </select>
+  </form>
+  <button class="sa-btn sa-btn-primary" id="openRecordPayment">+ Record Payment</button>
+</div>
+
+<div class="sa-two-col" style="margin-bottom:24px;">
+
+  <!-- Monthly billing status per school -->
+  <div class="sa-card">
+    <div class="sa-section-title">Due vs Collected — {{ month_filter }}</div>
+    <div class="sa-table-wrap">
+      <table class="sa-table">
+        <thead><tr><th>School</th><th>Plan</th><th>Due</th><th>Paid</th><th>Balance</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for b in billing_summary %}
+          <tr>
+            <td>
+              <div style="font-weight:600;">{{ b.school_name }}</div>
+              <div style="font-size:.72rem;color:var(--muted);">{{ b.school_code }}</div>
+            </td>
+            <td><span class="badge badge-{% if b.plan == 'premium' %}purple{% elif b.plan == 'basic' %}blue{% else %}gray{% endif %}">{{ b.plan|title }}</span></td>
+            <td>₹{{ b.due|floatformat:0 }}</td>
+            <td style="color:var(--green);">₹{{ b.paid|floatformat:0 }}</td>
+            <td style="font-weight:700;color:{% if b.balance > 0 %}var(--red){% else %}var(--green){% endif %};">₹{{ b.balance|floatformat:0 }}</td>
+            <td><span class="badge badge-{% if b.status == 'active' %}green{% elif b.status == 'overdue' %}red{% elif b.status == 'trial' %}yellow{% else %}gray{% endif %}">{{ b.status|title }}</span></td>
+            <td>
+              {% if b.balance > 0 %}
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="mark_overdue">
+                <input type="hidden" name="school_code" value="{{ b.school_code }}">
+                <button type="submit" class="sa-btn sa-btn-danger sa-btn-sm">Mark Overdue</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">No schools with monthly plans.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Transaction log -->
+  <div class="sa-card">
+    <div class="sa-section-title">Transaction Log</div>
+    <div class="sa-table-wrap">
+      <table class="sa-table">
+        <thead><tr><th>School</th><th>Amount</th><th>Method</th><th>Ref</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for p in payments %}
+          <tr>
+            <td>
+              <div style="font-weight:600;">{{ p.school_name|default:p.school_code }}</div>
+              <div style="font-size:.72rem;color:var(--muted);">{{ p.month }}</div>
+            </td>
+            <td style="font-weight:700;color:var(--green);">₹{{ p.amount|floatformat:0 }}</td>
+            <td>{{ p.payment_method|title }}</td>
+            <td style="font-size:.75rem;color:var(--muted);">{{ p.reference_no|default:"—" }}</td>
+            <td style="color:var(--muted);font-size:.8rem;">{{ p.payment_date }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">No transactions for {{ month_filter }}.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Record Payment Modal -->
+<div class="sa-modal-overlay" id="recordPaymentModal">
+  <div class="sa-modal">
+    <div class="sa-modal-header">
+      <h3>Record Payment</h3>
+      <button class="sa-close" onclick="document.getElementById('recordPaymentModal').classList.remove('show')">✕</button>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="record_payment">
+      <div class="sa-modal-body">
+        <div class="sa-form-grid">
+          <div class="sa-form-group"><label>School</label>
+            <select name="school_code" required>
+              <option value="">— Select school —</option>
+              {% for s in schools_list %}<option value="{{ s.code }}">{{ s.name }} ({{ s.code }})</option>{% endfor %}
+            </select>
+          </div>
+          <div class="sa-form-group"><label>Month</label>
+            <select name="month">
+              {% for m in months %}<option value="{{ m }}" {% if month_filter == m %}selected{% endif %}>{{ m }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="sa-form-group"><label>Amount (₹) *</label><input type="number" name="amount" required min="1" placeholder="999"></div>
+          <div class="sa-form-group"><label>Payment Date</label><input type="date" name="payment_date"></div>
+          <div class="sa-form-group"><label>Method</label>
+            <select name="payment_method">
+              <option value="upi">UPI</option><option value="bank_transfer">Bank Transfer</option>
+              <option value="cash">Cash</option><option value="cheque">Cheque</option><option value="other">Other</option>
+            </select>
+          </div>
+          <div class="sa-form-group"><label>Reference No.</label><input type="text" name="reference_no" placeholder="UTR / Txn ID"></div>
+          <div class="sa-form-group full"><label>Notes</label><input type="text" name="notes" placeholder="Optional notes"></div>
+        </div>
+      </div>
+      <div class="sa-modal-footer">
+        <button type="button" class="sa-btn sa-btn-outline" onclick="document.getElementById('recordPaymentModal').classList.remove('show')">Cancel</button>
+        <button type="submit" class="sa-btn sa-btn-primary">Record</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('openRecordPayment').onclick = () => document.getElementById('recordPaymentModal').classList.add('show');
+</script>
+{% endblock %}

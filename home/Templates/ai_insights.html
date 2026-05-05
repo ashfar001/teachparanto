@@ -1,0 +1,291 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<title>Aldra — AI Insights</title>
+<style>
+.ai-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ai-header { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+.ai-back-btn {
+  width: 40px; height: 40px; border-radius: 14px; background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; margin-top: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.ai-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.ai-header-text { flex: 1; min-width: 0; }
+.ai-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; line-height: 1.1; }
+.ai-subtitle { font-size: 13px; color: #7A7A7A; font-weight: 450; margin-top: 4px; line-height: 1.45; }
+.ai-chat-btn {
+  width: 40px; height: 40px; border-radius: 14px; background: #FFF0E6; border: 1px solid #FFDDC0;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #FF7A00; text-decoration: none; margin-top: 2px;
+}
+.ai-chat-btn svg { width: 18px; height: 18px; stroke-width: 2; }
+
+.ai-summary-card {
+  margin: 16px 20px 0;
+  background: linear-gradient(135deg, #1A1A1A 0%, #2D2D2D 100%);
+  border-radius: 22px; padding: 20px;
+  position: relative; overflow: hidden;
+}
+.ai-summary-card::before {
+  content: ''; position: absolute; top: -30px; right: -30px;
+  width: 120px; height: 120px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,122,0,.25) 0%, transparent 70%);
+}
+.ai-summary-label { font-size: 10px; font-weight: 700; color: rgba(255,255,255,.45); letter-spacing: .8px; text-transform: uppercase; margin-bottom: 10px; }
+.ai-summary-text { font-size: 16px; font-weight: 700; color: #FFF; line-height: 1.5; }
+.ai-summary-footer { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.ai-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ADE80; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+.ai-live-label { font-size: 11px; color: rgba(255,255,255,.5); font-weight: 500; }
+
+.ai-chips { display: flex; gap: 8px; padding: 16px 20px 0; overflow-x: auto; scrollbar-width: none; }
+.ai-chips::-webkit-scrollbar { display: none; }
+.ai-chip {
+  flex-shrink: 0; padding: 6px 14px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; border: 1px solid #EAEAEA;
+  background: #FFF; color: #555; cursor: pointer; white-space: nowrap; transition: all .15s;
+}
+.ai-chip.active { background: #1A1A1A; color: #FFF; border-color: #1A1A1A; }
+
+.ai-section { padding: 18px 20px 8px; font-size: 11px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; }
+
+.ai-list-card {
+  margin: 0 20px; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 22px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.ai-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #F5F5F5; }
+.ai-item:last-child { border-bottom: none; }
+
+.ai-icon {
+  width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.ai-icon.orange { background: #FFF0E6; }
+.ai-icon.blue   { background: #EEF3FF; }
+.ai-icon.green  { background: #E8F9EF; }
+.ai-icon.red    { background: #FFE4E4; }
+.ai-icon.purple { background: #F1EDFF; }
+.ai-icon svg { width: 18px; height: 18px; stroke-width: 2; }
+.ai-icon.orange svg { stroke: #FF7A00; }
+.ai-icon.blue   svg { stroke: #3B6DDB; }
+.ai-icon.green  svg { stroke: #12994A; }
+.ai-icon.red    svg { stroke: #CC2B2B; }
+.ai-icon.purple svg { stroke: #6B3BE8; }
+
+.ai-info { flex: 1; min-width: 0; }
+.ai-item-title { font-size: 13.5px; font-weight: 700; color: #1A1A1A; line-height: 1.3; }
+.ai-item-body { font-size: 12px; color: #7A7A7A; margin-top: 3px; line-height: 1.5; }
+.ai-item-meta { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.ai-priority { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+.ai-priority.high { background: #FFE4E4; color: #CC2B2B; }
+.ai-priority.medium { background: #FFF0E6; color: #FF7A00; }
+.ai-priority.low { background: #E8F9EF; color: #12994A; }
+.ai-category { font-size: 10.5px; color: #AAAAAA; font-weight: 500; }
+
+.ai-action-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 10px; border: 1px solid #EAEAEA;
+  background: #FAFAFA; font-size: 12px; font-weight: 600; color: #555;
+  font-family: inherit; cursor: pointer; margin-top: 10px;
+}
+.ai-action-btn svg { width: 13px; height: 13px; stroke-width: 2.5; }
+
+.ai-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 14px 20px 0; }
+.ai-stat {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 14px 12px; display: flex; flex-direction: column; align-items: flex-start; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.ai-stat-num { font-size: 18px; font-weight: 800; color: #1A1A1A; letter-spacing: -.3px; }
+.ai-stat-label { font-size: 10px; color: #7A7A7A; font-weight: 500; margin-top: 2px; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ai-page">
+
+  <header class="ai-header">
+    <a href="{% url 'home' %}" class="ai-back-btn" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </a>
+    <div class="ai-header-text">
+      <div class="ai-title">AI Insights</div>
+      <div class="ai-subtitle">Smart recommendations for your school</div>
+    </div>
+    <a href="{% url 'ai_chat' %}" class="ai-chat-btn" aria-label="AI Chat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+    </a>
+  </header>
+
+  <div class="ai-summary-card">
+    <div class="ai-summary-label">AI Summary</div>
+    <div class="ai-summary-text">Attendance is trending up 8% this week. Fee follow-ups needed in 2 classes. 3 students flagged for academic risk.</div>
+    <div class="ai-summary-footer">
+      <div class="ai-live-dot"></div>
+      <div class="ai-live-label">Updated just now · Powered by Aldra AI</div>
+    </div>
+  </div>
+
+  <div class="ai-stats">
+    <div class="ai-stat">
+      <div class="ai-stat-num">{{ total_insights|default:"14" }}</div>
+      <div class="ai-stat-label">Insights</div>
+    </div>
+    <div class="ai-stat">
+      <div class="ai-stat-num">{{ urgent_count|default:"3" }}</div>
+      <div class="ai-stat-label">Urgent</div>
+    </div>
+    <div class="ai-stat">
+      <div class="ai-stat-num">{{ resolved_count|default:"8" }}</div>
+      <div class="ai-stat-label">Resolved</div>
+    </div>
+  </div>
+
+  <div class="ai-chips">
+    <div class="ai-chip active">All</div>
+    <div class="ai-chip">Attendance</div>
+    <div class="ai-chip">Finance</div>
+    <div class="ai-chip">Academic</div>
+    <div class="ai-chip">Behaviour</div>
+  </div>
+
+  <div class="ai-section">Action Required</div>
+
+  <div class="ai-list-card">
+    {% for insight in insights %}
+    <div class="ai-item">
+      <div class="ai-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+        </svg>
+      </div>
+      <div class="ai-info">
+        <div class="ai-item-title">{{ insight.title }}</div>
+        <div class="ai-item-body">{{ insight.body|truncatechars:100 }}</div>
+        <div class="ai-item-meta">
+          <span class="ai-priority medium">Medium</span>
+          <span class="ai-category">AI Generated</span>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="ai-item">
+      <div class="ai-icon red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <div class="ai-info">
+        <div class="ai-item-title">3 students at academic risk</div>
+        <div class="ai-item-body">Rahul Mehta, Sneha Patel, and Arjun Singh have scored below 40% in the last two assessments.</div>
+        <div class="ai-item-meta">
+          <span class="ai-priority high">High</span>
+          <span class="ai-category">Academic</span>
+        </div>
+        <button class="ai-action-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          View Students
+        </button>
+      </div>
+    </div>
+    <div class="ai-item">
+      <div class="ai-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+      </div>
+      <div class="ai-info">
+        <div class="ai-item-title">12 fee invoices overdue this week</div>
+        <div class="ai-item-body">Q2 fee dues from Class 7-B and 9-A parents. Total outstanding: ₹1,44,000.</div>
+        <div class="ai-item-meta">
+          <span class="ai-priority high">High</span>
+          <span class="ai-category">Finance</span>
+        </div>
+        <button class="ai-action-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.99 12 19.79 19.79 0 0 1 1.93 3.37 2 2 0 0 1 3.9 1.17h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          Send Reminders
+        </button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="ai-section">Positive Trends</div>
+
+  <div class="ai-list-card" style="margin-bottom:0">
+    <div class="ai-item">
+      <div class="ai-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+      </div>
+      <div class="ai-info">
+        <div class="ai-item-title">Attendance up 8% school-wide</div>
+        <div class="ai-item-body">Consistent improvement over 3 weeks. Class 8-A leads with 97% this week.</div>
+        <div class="ai-item-meta">
+          <span class="ai-priority low">Positive</span>
+          <span class="ai-category">Attendance</span>
+        </div>
+      </div>
+    </div>
+    <div class="ai-item">
+      <div class="ai-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+      </div>
+      <div class="ai-info">
+        <div class="ai-item-title">Assignment completion rate 84%</div>
+        <div class="ai-item-body">Best this term. Science and Math assignments are seeing highest compliance.</div>
+        <div class="ai-item-meta">
+          <span class="ai-priority low">Positive</span>
+          <span class="ai-category">Academic</span>
+        </div>
+      </div>
+    </div>
+    <div class="ai-item">
+      <div class="ai-icon purple">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+        </svg>
+      </div>
+      <div class="ai-info">
+        <div class="ai-item-title">Parent engagement increased 22%</div>
+        <div class="ai-item-body">More parents are logging in via the app this month. Broadcast open rates improved.</div>
+        <div class="ai-item-meta">
+          <span class="ai-priority low">Positive</span>
+          <span class="ai-category">Communication</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  document.querySelectorAll('.ai-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.ai-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<title>Aldra — Fee Status</title>
+<style>
+.fd-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.fd-header { display: flex; align-items: center; gap: 14px; padding: 20px 20px 0; }
+.fd-back-btn {
+  width: 40px; height: 40px; border-radius: 14px; background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.fd-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.fd-header-text { flex: 1; }
+.fd-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; }
+.fd-subtitle { font-size: 13px; color: #7A7A7A; margin-top: 4px; }
+
+.fd-balance-card {
+  margin: 16px 20px 0; background: linear-gradient(135deg, #1A1A1A, #2D2D2D);
+  border-radius: 24px; padding: 24px; position: relative; overflow: hidden;
+}
+.fd-balance-card::before {
+  content: ''; position: absolute; top: -50px; right: -50px;
+  width: 160px; height: 160px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(74,222,128,.25) 0%, transparent 70%);
+}
+.fd-balance-label { font-size: 11px; color: rgba(255,255,255,.45); font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
+.fd-balance-num { font-size: 36px; font-weight: 900; color: #FFF; letter-spacing: -1px; margin-top: 4px; }
+.fd-balance-status { display: inline-block; margin-top: 10px; padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.fd-balance-status.paid    { background: rgba(74,222,128,.2); color: #4ADE80; }
+.fd-balance-status.due     { background: rgba(255,122,0,.25); color: #FF9A40; }
+.fd-balance-status.overdue { background: rgba(204,43,43,.3); color: #FF6B6B; }
+.fd-balance-year { font-size: 11.5px; color: rgba(255,255,255,.4); margin-top: 8px; }
+
+.fd-progress-card {
+  margin: 12px 20px 0; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 20px; padding: 18px; box-shadow: 0 1px 6px rgba(0,0,0,.05);
+}
+.fd-progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.fd-progress-title { font-size: 13px; font-weight: 700; color: #1A1A1A; }
+.fd-progress-pct { font-size: 13px; font-weight: 800; color: #12994A; }
+.fd-progress-bar { height: 8px; background: #F0F0F0; border-radius: 999px; overflow: hidden; }
+.fd-progress-fill { height: 100%; background: linear-gradient(90deg, #12994A, #4ADE80); border-radius: 999px; }
+.fd-progress-labels { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; color: #AAAAAA; font-weight: 500; }
+
+.fd-section { padding: 18px 20px 8px; font-size: 11px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; }
+
+.fd-list-card {
+  margin: 0 20px; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 22px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.fd-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #F5F5F5; }
+.fd-row:last-child { border-bottom: none; }
+.fd-row-icon { width: 40px; height: 40px; border-radius: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.fd-row-icon.green  { background: #E8F9EF; }
+.fd-row-icon.orange { background: #FFF0E6; }
+.fd-row-icon.red    { background: #FFE4E4; }
+.fd-row-icon svg { width: 18px; height: 18px; stroke-width: 2; }
+.fd-row-icon.green  svg { stroke: #12994A; }
+.fd-row-icon.orange svg { stroke: #FF7A00; }
+.fd-row-icon.red    svg { stroke: #CC2B2B; }
+.fd-row-info { flex: 1; }
+.fd-row-title { font-size: 13.5px; font-weight: 600; color: #1A1A1A; }
+.fd-row-sub { font-size: 12px; color: #7A7A7A; margin-top: 2px; }
+.fd-row-amount { text-align: right; }
+.fd-row-amt-num { font-size: 14px; font-weight: 800; color: #1A1A1A; }
+.fd-row-pill { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; margin-top: 4px; display: inline-block; }
+.fd-row-pill.paid    { background: #E8F9EF; color: #12994A; }
+.fd-row-pill.pending { background: #FFF0E6; color: #FF7A00; }
+.fd-row-pill.overdue { background: #FFE4E4; color: #CC2B2B; }
+
+.fd-pay-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin: 14px 20px 0; width: calc(100% - 40px);
+  padding: 14px; border-radius: 16px;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00); color: #FFF;
+  font-size: 14px; font-weight: 700; border: none; font-family: inherit;
+  cursor: pointer; box-shadow: 0 4px 14px rgba(255,122,0,.35);
+}
+.fd-pay-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="fd-page">
+
+  <header class="fd-header">
+    <a href="{% url 'parent_dashboard' %}" class="fd-back-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div class="fd-header-text">
+      <div class="fd-title">Fee Status</div>
+      <div class="fd-subtitle">Payment history and dues</div>
+    </div>
+  </header>
+
+  <div class="fd-balance-card">
+    <div class="fd-balance-label">Outstanding Balance</div>
+    <div class="fd-balance-num">₹{{ outstanding|default:"0" }}</div>
+    <div class="fd-balance-status {{ balance_status|default:'paid' }}">{{ balance_label|default:"All Paid" }}</div>
+    <div class="fd-balance-year">Academic Year {{ academic_year|default:"2024–25" }}</div>
+  </div>
+
+  <div class="fd-progress-card">
+    <div class="fd-progress-header">
+      <div class="fd-progress-title">Annual Fee Progress</div>
+      <div class="fd-progress-pct">{{ paid_percent|default:"75" }}% paid</div>
+    </div>
+    <div class="fd-progress-bar">
+      <div class="fd-progress-fill" style="width:{{ paid_percent|default:75 }}%"></div>
+    </div>
+    <div class="fd-progress-labels">
+      <span>₹{{ total_paid|default:"37,500" }} paid</span>
+      <span>₹{{ total_fee|default:"50,000" }} total</span>
+    </div>
+  </div>
+
+  <div class="fd-section">Fee History</div>
+
+  <div class="fd-list-card">
+    {% for payment in payments %}
+    <div class="fd-row">
+      <div class="fd-row-icon {{ payment.status }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div class="fd-row-info">
+        <div class="fd-row-title">{{ payment.term }}</div>
+        <div class="fd-row-sub">{{ payment.paid_on|date:"M j, Y" }}</div>
+      </div>
+      <div class="fd-row-amount">
+        <div class="fd-row-amt-num">₹{{ payment.amount }}</div>
+        <span class="fd-row-pill {{ payment.status }}">{{ payment.get_status_display }}</span>
+      </div>
+    </div>
+    {% empty %}
+    <div class="fd-row">
+      <div class="fd-row-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div class="fd-row-info"><div class="fd-row-title">Q1 Fee — Apr 2025</div><div class="fd-row-sub">Paid on Apr 2, 2025</div></div>
+      <div class="fd-row-amount"><div class="fd-row-amt-num">₹12,500</div><span class="fd-row-pill paid">Paid</span></div>
+    </div>
+    <div class="fd-row">
+      <div class="fd-row-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div class="fd-row-info"><div class="fd-row-title">Q2 Fee — Jan 2025</div><div class="fd-row-sub">Paid on Jan 3, 2025</div></div>
+      <div class="fd-row-amount"><div class="fd-row-amt-num">₹12,500</div><span class="fd-row-pill paid">Paid</span></div>
+    </div>
+    <div class="fd-row">
+      <div class="fd-row-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div class="fd-row-info"><div class="fd-row-title">Q3 Fee — Jul 2025</div><div class="fd-row-sub">Due July 10, 2025</div></div>
+      <div class="fd-row-amount"><div class="fd-row-amt-num">₹12,500</div><span class="fd-row-pill pending">Upcoming</span></div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if outstanding %}
+  <button class="fd-pay-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+    Pay Now — ₹{{ outstanding }}
+  </button>
+  {% endif %}
+
+</div>
+{% endblock %}

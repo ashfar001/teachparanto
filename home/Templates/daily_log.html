@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<title>Aldra — Daily Log</title>
+<style>
+.dl-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.dl-header { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+.dl-back-btn {
+  width: 40px; height: 40px; border-radius: 14px; background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; margin-top: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.dl-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.dl-header-text { flex: 1; }
+.dl-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; line-height: 1.1; }
+.dl-subtitle { font-size: 13px; color: #7A7A7A; margin-top: 4px; }
+
+.dl-date-row { display: flex; gap: 8px; padding: 16px 20px 0; overflow-x: auto; scrollbar-width: none; }
+.dl-date-row::-webkit-scrollbar { display: none; }
+.dl-date-chip {
+  flex-shrink: 0; display: flex; flex-direction: column; align-items: center;
+  padding: 8px 14px; border-radius: 14px; border: 1px solid #EAEAEA;
+  background: #FFF; cursor: pointer; transition: all .15s;
+}
+.dl-date-chip.active { background: #1A1A1A; border-color: #1A1A1A; }
+.dl-date-chip .day { font-size: 10px; font-weight: 600; color: #AAAAAA; text-transform: uppercase; }
+.dl-date-chip .num { font-size: 16px; font-weight: 800; color: #1A1A1A; margin-top: 2px; }
+.dl-date-chip.active .day, .dl-date-chip.active .num { color: #FFF; }
+
+.dl-compose {
+  margin: 14px 20px 0; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 22px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.dl-compose-title { font-size: 13px; font-weight: 700; color: #1A1A1A; margin-bottom: 12px; }
+.dl-compose select, .dl-compose textarea {
+  width: 100%; border: 1px solid #EAEAEA; border-radius: 12px;
+  padding: 11px 14px; font-family: inherit; font-size: 13px; color: #1A1A1A;
+  background: #FAFAFA; outline: none; box-sizing: border-box; margin-bottom: 10px;
+}
+.dl-compose select:focus, .dl-compose textarea:focus { border-color: #FF7A00; background: #FFF; }
+.dl-compose textarea { resize: none; height: 88px; line-height: 1.5; }
+.dl-compose-footer { display: flex; justify-content: flex-end; }
+.dl-save-btn {
+  padding: 11px 22px; border-radius: 14px;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00); color: #FFF;
+  font-size: 13px; font-weight: 700; border: none; font-family: inherit;
+  cursor: pointer; box-shadow: 0 4px 12px rgba(255,122,0,.3);
+}
+
+.dl-section { padding: 18px 20px 8px; font-size: 11px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; }
+
+.dl-list-card {
+  margin: 0 20px; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 22px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.dl-log-item { padding: 14px 16px; border-bottom: 1px solid #F5F5F5; }
+.dl-log-item:last-child { border-bottom: none; }
+.dl-log-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.dl-log-class { font-size: 12px; font-weight: 700; color: #FF7A00; }
+.dl-log-time { font-size: 11px; color: #BBBBBB; font-weight: 500; }
+.dl-log-text { font-size: 13px; color: #333; margin-top: 5px; line-height: 1.5; }
+.dl-log-tag { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; margin-top: 8px; }
+.dl-log-tag.teaching  { background: #EEF3FF; color: #3B6DDB; }
+.dl-log-tag.behavior  { background: #FFF0E6; color: #FF7A00; }
+.dl-log-tag.remark    { background: #F1EDFF; color: #6B3BE8; }
+.dl-log-tag.incident  { background: #FFE4E4; color: #CC2B2B; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dl-page">
+
+  <header class="dl-header">
+    <a href="{% url 'teacher_dashboard' %}" class="dl-back-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div class="dl-header-text">
+      <div class="dl-title">Daily Log</div>
+      <div class="dl-subtitle">Classroom notes, remarks and incidents</div>
+    </div>
+  </header>
+
+  <div class="dl-date-row">
+    <div class="dl-date-chip"><div class="day">Mon</div><div class="num">28</div></div>
+    <div class="dl-date-chip"><div class="day">Tue</div><div class="num">29</div></div>
+    <div class="dl-date-chip"><div class="day">Wed</div><div class="num">30</div></div>
+    <div class="dl-date-chip"><div class="day">Thu</div><div class="num">1</div></div>
+    <div class="dl-date-chip active"><div class="day">Fri</div><div class="num">2</div></div>
+  </div>
+
+  <div class="dl-compose">
+    <div class="dl-compose-title">Add entry for today</div>
+    <form method="post">
+      {% csrf_token %}
+      <select name="class_id">
+        <option value="">Select class…</option>
+        {% for cls in classes %}
+        <option value="{{ cls.id }}">{{ cls.name }}</option>
+        {% empty %}
+        <option>Class 8-A</option>
+        <option>Class 7-B</option>
+        <option>Class 9-A</option>
+        {% endfor %}
+      </select>
+      <select name="category">
+        <option value="teaching">Teaching Note</option>
+        <option value="behavior">Behavior</option>
+        <option value="remark">Remark</option>
+        <option value="incident">Incident</option>
+      </select>
+      <textarea name="note" placeholder="Write your observation or note here…"></textarea>
+      <div class="dl-compose-footer">
+        <button type="submit" class="dl-save-btn">Save Entry</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="dl-section">Today's Entries</div>
+
+  <div class="dl-list-card">
+    {% for log in logs %}
+    <div class="dl-log-item">
+      <div class="dl-log-top">
+        <div class="dl-log-class">{{ log.class_name }}</div>
+        <div class="dl-log-time">{{ log.created_at|time:"g:i A" }}</div>
+      </div>
+      <div class="dl-log-text">{{ log.note }}</div>
+      <span class="dl-log-tag {{ log.category }}">{{ log.get_category_display }}</span>
+    </div>
+    {% empty %}
+    <div class="dl-log-item">
+      <div class="dl-log-top">
+        <div class="dl-log-class">Class 8-A</div>
+        <div class="dl-log-time">9:15 AM</div>
+      </div>
+      <div class="dl-log-text">Completed Chapter 7 — Quadratic Equations. Students engaged well. Assigned practice problems 1–10.</div>
+      <span class="dl-log-tag teaching">Teaching Note</span>
+    </div>
+    <div class="dl-log-item">
+      <div class="dl-log-top">
+        <div class="dl-log-class">Class 7-B</div>
+        <div class="dl-log-time">10:10 AM</div>
+      </div>
+      <div class="dl-log-text">Rahul was disruptive during the lesson. Spoke to him after class. Parent to be informed if repeated.</div>
+      <span class="dl-log-tag behavior">Behavior</span>
+    </div>
+    <div class="dl-log-item">
+      <div class="dl-log-top">
+        <div class="dl-log-class">Class 9-A</div>
+        <div class="dl-log-time">11:05 AM</div>
+      </div>
+      <div class="dl-log-text">Revised for upcoming unit test. 5 students still need to submit homework from last week.</div>
+      <span class="dl-log-tag remark">Remark</span>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+
+<script>
+  document.querySelectorAll('.dl-date-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.dl-date-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,179 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Aldra Super Admin{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2d3148;
+      --text: #f1f5f9;
+      --muted: #8b90a8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --green: #22c55e;
+      --red: #ef4444;
+      --yellow: #f59e0b;
+      --blue: #3b82f6;
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; font-size: 14px; }
+
+    /* Sidebar */
+    .sa-sidebar { width: 220px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; padding: 24px 0; z-index: 100; }
+    .sa-brand { padding: 0 20px 24px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .sa-brand-title { font-size: 1.1rem; font-weight: 800; color: var(--text); }
+    .sa-brand-sub { font-size: .7rem; color: var(--accent); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-top: 2px; }
+    .sa-nav { flex: 1; padding: 0 12px; }
+    .sa-nav a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: .875rem; font-weight: 500; margin-bottom: 2px; transition: .15s; }
+    .sa-nav a:hover, .sa-nav a.active { background: var(--surface2); color: var(--text); }
+    .sa-nav a.active { color: var(--accent); }
+    .sa-nav svg { flex-shrink: 0; }
+    .sa-footer { padding: 16px 20px; border-top: 1px solid var(--border); font-size: .78rem; color: var(--muted); }
+    .sa-footer a { color: var(--red); text-decoration: none; }
+
+    /* Main */
+    .sa-main { margin-left: 220px; flex: 1; display: flex; flex-direction: column; }
+    .sa-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+    .sa-header-title { font-size: 1.1rem; font-weight: 700; }
+    .sa-header-right { display: flex; align-items: center; gap: 12px; font-size: .85rem; color: var(--muted); }
+    .sa-content { padding: 32px; flex: 1; }
+
+    /* Cards */
+    .sa-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+    .sa-card-sm { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+
+    /* Stats grid */
+    .sa-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .sa-stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .sa-stat .num { font-size: 2rem; font-weight: 800; line-height: 1; }
+    .sa-stat .num.green { color: var(--green); }
+    .sa-stat .num.red { color: var(--red); }
+    .sa-stat .num.yellow { color: var(--yellow); }
+    .sa-stat .num.blue { color: var(--blue); }
+    .sa-stat .num.accent { color: var(--accent); }
+    .sa-stat .lbl { font-size: .78rem; color: var(--muted); margin-top: 6px; }
+    .sa-stat .change { font-size: .72rem; color: var(--green); margin-top: 4px; }
+
+    /* Tables */
+    .sa-table-wrap { overflow-x: auto; }
+    .sa-table { width: 100%; border-collapse: collapse; }
+    .sa-table th { padding: 10px 14px; text-align: left; font-size: .75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid var(--border); background: var(--surface2); }
+    .sa-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: .875rem; vertical-align: middle; }
+    .sa-table tbody tr:hover { background: var(--surface2); }
+
+    /* Badges */
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: .72rem; font-weight: 600; }
+    .badge-green { background: #052e1615; color: var(--green); border: 1px solid #16a34a33; }
+    .badge-red { background: #45050515; color: var(--red); border: 1px solid #ef444433; }
+    .badge-yellow { background: #45300515; color: var(--yellow); border: 1px solid #f59e0b33; }
+    .badge-blue { background: #05204515; color: var(--blue); border: 1px solid #3b82f633; }
+    .badge-purple { background: #1e1b4b; color: var(--accent); border: 1px solid #6366f133; }
+    .badge-gray { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+
+    /* Buttons */
+    .sa-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; font-size: .875rem; font-weight: 600; cursor: pointer; border: none; transition: .15s; text-decoration: none; }
+    .sa-btn-primary { background: var(--accent); color: #fff; }
+    .sa-btn-primary:hover { background: var(--accent-hover); }
+    .sa-btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .sa-btn-outline:hover { background: var(--surface2); }
+    .sa-btn-danger { background: #7f1d1d30; color: var(--red); border: 1px solid #ef444433; }
+    .sa-btn-danger:hover { background: #7f1d1d50; }
+    .sa-btn-sm { padding: 5px 10px; font-size: .8rem; }
+
+    /* Forms */
+    .sa-form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+    .sa-form-group { display: flex; flex-direction: column; gap: 6px; }
+    .sa-form-group label { font-size: .78rem; font-weight: 600; color: var(--muted); }
+    .sa-form-group input, .sa-form-group select, .sa-form-group textarea { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; color: var(--text); font-size: .875rem; font-family: inherit; }
+    .sa-form-group input:focus, .sa-form-group select:focus { outline: none; border-color: var(--accent); }
+    .sa-form-group.full { grid-column: 1 / -1; }
+
+    /* Modal */
+    .sa-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 200; align-items: center; justify-content: center; }
+    .sa-modal-overlay.show { display: flex; }
+    .sa-modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; }
+    .sa-modal-header { padding: 20px 24px 0; display: flex; justify-content: space-between; align-items: center; }
+    .sa-modal-header h3 { font-size: 1.05rem; font-weight: 700; }
+    .sa-modal-body { padding: 20px 24px; }
+    .sa-modal-footer { padding: 0 24px 20px; display: flex; justify-content: flex-end; gap: 10px; }
+    .sa-close { background: none; border: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
+
+    /* Alerts */
+    .sa-alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: .875rem; }
+    .sa-alert-success { background: #052e1615; color: var(--green); border: 1px solid #16a34a33; }
+    .sa-alert-error { background: #45050515; color: var(--red); border: 1px solid #ef444433; }
+
+    /* Section title */
+    .sa-section-title { font-size: .85rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 14px; }
+
+    /* Two-col layout */
+    .sa-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media(max-width:900px){ .sa-two-col{ grid-template-columns:1fr; } }
+  </style>
+  {% block extra_style %}{% endblock %}
+</head>
+<body>
+
+<aside class="sa-sidebar">
+  <div class="sa-brand">
+    <div class="sa-brand-title">Aldra</div>
+    <div class="sa-brand-sub">Super Admin</div>
+  </div>
+  <nav class="sa-nav">
+    <a href="{% url 'superadmin_dashboard' %}" class="{% if request.resolver_match.url_name == 'superadmin_dashboard' %}active{% endif %}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a href="{% url 'superadmin_schools' %}" class="{% if 'schools' in request.path %}active{% endif %}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Schools
+    </a>
+    <a href="{% url 'superadmin_billing' %}" class="{% if 'billing' in request.path %}active{% endif %}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Billing
+    </a>
+    <a href="{% url 'superadmin_compare' %}" class="{% if 'compare' in request.path %}active{% endif %}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Compare
+    </a>
+    <a href="{% url 'superadmin_export' %}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export CSV
+    </a>
+  </nav>
+  <div class="sa-footer">
+    Logged in as <strong>{{ user.username }}</strong><br>
+    <a href="{% url 'superadmin_logout' %}">Sign out</a>
+  </div>
+</aside>
+
+<div class="sa-main">
+  <header class="sa-header">
+    <div class="sa-header-title">{% block header_title %}Super Admin{% endblock %}</div>
+    <div class="sa-header-right">
+      <span>{{ user.username }}</span>
+      <a href="{% url 'superadmin_logout' %}" class="sa-btn sa-btn-outline sa-btn-sm">Sign out</a>
+    </div>
+  </header>
+
+  <div class="sa-content">
+    {% if messages %}
+    {% for msg in messages %}
+    <div class="sa-alert {% if 'error' in msg.tags %}sa-alert-error{% else %}sa-alert-success{% endif %}">{{ msg }}</div>
+    {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

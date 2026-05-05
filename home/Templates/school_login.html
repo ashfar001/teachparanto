@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Aldra - School Login</title>
+  <link rel="stylesheet" href="{% static 'CSS/aldra-mobile.css' %}">
+</head>
+<body>
+  <main class="aldra-auth auth-role-login">
+    <div class="auth-stepbar">
+      <a href="{% url 'welcome' %}" class="aldra-round-btn" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div class="step-dots">
+        <span class="step-dot active"></span>
+        <span class="step-dot future"></span>
+        <span class="step-dot future"></span>
+      </div>
+    </div>
+
+    <section class="auth-flow-head">
+      <img class="auth-flow-logo" src="/media/Brand/logo%20png.png" alt="Aldra">
+      <h1 class="auth-flow-title">School sign in</h1>
+      <p class="auth-flow-sub">Enter your school code first. After this, you’ll choose Admin, Teacher, Parent, or Student.</p>
+    </section>
+
+    {% if error %}
+      <div class="m-alert m-alert-error" style="margin-top:22px;">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" id="school-login" class="auth-flow-form">
+      {% csrf_token %}
+      <label class="auth-flow-field">
+        <span>School Code</span>
+        <input class="aldra-input" type="text" name="school_code" placeholder="e.g. ALDRA001" autocomplete="organization" required>
+      </label>
+      <label class="auth-flow-field">
+        <span>School Password</span>
+        <input class="aldra-input" type="password" name="school_password" placeholder="Enter school password" autocomplete="current-password" required>
+      </label>
+      <div class="auth-flow-actions">
+        <button class="aldra-primary" type="submit">Continue</button>
+      </div>
+    </form>
+
+    <p class="welcome-footer auth-flow-footer">Built for <strong>Admins.</strong> Loved by Teachers.<br>Trusted by Parents.</p>
+  </main>
+</body>
+</html>

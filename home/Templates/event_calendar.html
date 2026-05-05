@@ -1,0 +1,286 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<title>Aldra — Event Calendar</title>
+<style>
+.ev-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ev-header { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+.ev-back-btn {
+  width: 40px; height: 40px; border-radius: 14px; background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; margin-top: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.ev-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.ev-header-text { flex: 1; min-width: 0; }
+.ev-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; line-height: 1.1; }
+.ev-subtitle { font-size: 13px; color: #7A7A7A; font-weight: 450; margin-top: 4px; max-width: 240px; line-height: 1.45; }
+.ev-fab {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00); border: none; color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 20px rgba(255,93,0,.28); cursor: pointer; flex-shrink: 0;
+}
+.ev-fab svg { width: 20px; height: 20px; stroke-width: 2.5; }
+
+.ev-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 18px 20px 0; }
+.ev-stat {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 14px 12px; display: flex; align-items: center; gap: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.ev-stat-icon { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ev-stat-icon.orange { background: #FFF0E6; color: #FF7A00; }
+.ev-stat-icon.blue   { background: #EEF3FF; color: #3B6DDB; }
+.ev-stat-icon.red    { background: #FFE4E4; color: #CC2B2B; }
+.ev-stat-icon svg { width: 15px; height: 15px; stroke-width: 2; }
+.ev-stat-num { font-size: 16px; font-weight: 800; color: #1A1A1A; line-height: 1; letter-spacing: -.3px; }
+.ev-stat-label { font-size: 10px; color: #7A7A7A; font-weight: 500; margin-top: 2px; line-height: 1; }
+
+/* Calendar strip */
+.ev-cal-card {
+  margin: 14px 20px 0; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 22px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.ev-cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.ev-cal-month { font-size: 16px; font-weight: 800; color: #1A1A1A; }
+.ev-cal-arrows { display: flex; gap: 4px; }
+.ev-cal-arrow {
+  width: 32px; height: 32px; border-radius: 10px; border: 1px solid #EAEAEA;
+  background: #F7F7F7; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #333;
+}
+.ev-cal-arrow svg { width: 16px; height: 16px; stroke-width: 2.5; }
+.ev-cal-dow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-bottom: 4px; }
+.ev-cal-dow span { font-size: 9px; font-weight: 700; color: #AAAAAA; text-align: center; text-transform: uppercase; letter-spacing: .5px; padding: 4px 0; }
+.ev-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.ev-day {
+  aspect-ratio: 1; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600; color: #555; cursor: pointer; position: relative; transition: all .15s;
+}
+.ev-day:hover { background: #F7F7F7; }
+.ev-day.other { color: #DDDDDD; }
+.ev-day.today { background: #1A1A1A; color: #FFF; font-weight: 800; }
+.ev-day.selected { background: #FF7A00; color: #FFF; font-weight: 800; }
+.ev-day.has-event::after {
+  content: ''; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
+  width: 4px; height: 4px; border-radius: 50%; background: #FF7A00;
+}
+.ev-day.today.has-event::after, .ev-day.selected.has-event::after { background: #FFF; }
+
+/* Type chips */
+.ev-chips { display: flex; gap: 8px; padding: 14px 20px 0; overflow-x: auto; scrollbar-width: none; }
+.ev-chips::-webkit-scrollbar { display: none; }
+.ev-chip {
+  flex-shrink: 0; padding: 6px 14px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; border: 1px solid #EAEAEA;
+  background: #FFF; color: #555; cursor: pointer; white-space: nowrap; transition: all .15s;
+}
+.ev-chip.active { background: #1A1A1A; color: #FFF; border-color: #1A1A1A; }
+
+.ev-section { padding: 18px 20px 8px; font-size: 11px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; }
+
+/* Event list */
+.ev-list { margin: 0 20px; display: flex; flex-direction: column; gap: 10px; }
+.ev-event {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05); transition: transform .15s;
+}
+.ev-event:active { transform: scale(.98); }
+.ev-event-date {
+  width: 46px; flex-shrink: 0; text-align: center;
+  background: #F7F7F7; border-radius: 12px; padding: 8px 0;
+}
+.ev-event-day { font-size: 20px; font-weight: 900; color: #1A1A1A; line-height: 1; }
+.ev-event-mon { font-size: 9px; font-weight: 700; color: #AAAAAA; text-transform: uppercase; letter-spacing: .4px; margin-top: 2px; }
+.ev-event-info { flex: 1; min-width: 0; }
+.ev-event-title { font-size: 14px; font-weight: 700; color: #1A1A1A; line-height: 1.3; }
+.ev-event-meta { font-size: 12px; color: #7A7A7A; margin-top: 4px; }
+.ev-event-right { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.ev-type-pill { padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.ev-type-pill.exam    { background: #FFE4E4; color: #CC2B2B; }
+.ev-type-pill.event   { background: #EEF3FF; color: #3B6DDB; }
+.ev-type-pill.holiday { background: #E8F9EF; color: #12994A; }
+.ev-type-pill.meeting { background: #FFF0E6; color: #FF7A00; }
+.ev-today-badge { padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 700; background: #1A1A1A; color: #FFF; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ev-page">
+
+  <header class="ev-header">
+    <a href="{% url 'home' %}" class="ev-back-btn" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </a>
+    <div class="ev-header-text">
+      <div class="ev-title">Calendar</div>
+      <div class="ev-subtitle">School events, exams, holidays and meetings</div>
+    </div>
+    <button class="ev-fab" aria-label="Add event">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+    </button>
+  </header>
+
+  <div class="ev-stats">
+    <div class="ev-stat">
+      <div class="ev-stat-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+      </div>
+      <div>
+        <div class="ev-stat-num">{{ events|length|default:"12" }}</div>
+        <div class="ev-stat-label">This Month</div>
+      </div>
+    </div>
+    <div class="ev-stat">
+      <div class="ev-stat-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+      </div>
+      <div>
+        <div class="ev-stat-num">{{ exam_count|default:"3" }}</div>
+        <div class="ev-stat-label">Exams</div>
+      </div>
+    </div>
+    <div class="ev-stat">
+      <div class="ev-stat-icon red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <div>
+        <div class="ev-stat-num">{{ holiday_count|default:"1" }}</div>
+        <div class="ev-stat-label">Holidays</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calendar -->
+  <div class="ev-cal-card">
+    <div class="ev-cal-nav">
+      <div class="ev-cal-month">May 2025</div>
+      <div class="ev-cal-arrows">
+        <button class="ev-cal-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="ev-cal-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="ev-cal-dow">
+      <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+    </div>
+    <div class="ev-cal-grid">
+      <div class="ev-day other">27</div><div class="ev-day other">28</div><div class="ev-day other">29</div><div class="ev-day other">30</div>
+      <div class="ev-day">1</div><div class="ev-day has-event">2</div><div class="ev-day">3</div>
+      <div class="ev-day">4</div><div class="ev-day today has-event">5</div><div class="ev-day">6</div>
+      <div class="ev-day has-event">7</div><div class="ev-day">8</div><div class="ev-day">9</div><div class="ev-day">10</div>
+      <div class="ev-day">11</div><div class="ev-day">12</div><div class="ev-day">13</div>
+      <div class="ev-day has-event">14</div><div class="ev-day selected has-event">15</div>
+      <div class="ev-day">16</div><div class="ev-day">17</div>
+      <div class="ev-day">18</div><div class="ev-day">19</div><div class="ev-day has-event">20</div>
+      <div class="ev-day">21</div><div class="ev-day has-event">22</div><div class="ev-day">23</div><div class="ev-day">24</div>
+      <div class="ev-day">25</div><div class="ev-day">26</div><div class="ev-day">27</div>
+      <div class="ev-day">28</div><div class="ev-day">29</div><div class="ev-day">30</div><div class="ev-day">31</div>
+    </div>
+  </div>
+
+  <div class="ev-chips">
+    <div class="ev-chip active">All</div>
+    <div class="ev-chip">Exams</div>
+    <div class="ev-chip">Events</div>
+    <div class="ev-chip">Holidays</div>
+    <div class="ev-chip">Meetings</div>
+  </div>
+
+  <div class="ev-section">Upcoming Events</div>
+
+  <div class="ev-list">
+    {% for event in events %}
+    <div class="ev-event">
+      <div class="ev-event-date">
+        <div class="ev-event-day">{{ event.date|date:"d" }}</div>
+        <div class="ev-event-mon">{{ event.date|date:"M" }}</div>
+      </div>
+      <div class="ev-event-info">
+        <div class="ev-event-title">{{ event.title }}</div>
+        <div class="ev-event-meta">{{ event.time|default:"All day" }} · {{ event.location|default:"School" }}</div>
+      </div>
+      <div class="ev-event-right">
+        <span class="ev-type-pill event">Event</span>
+      </div>
+    </div>
+    {% empty %}
+    <div class="ev-event">
+      <div class="ev-event-date"><div class="ev-event-day">5</div><div class="ev-event-mon">May</div></div>
+      <div class="ev-event-info">
+        <div class="ev-event-title">Mid-term Exams Begin</div>
+        <div class="ev-event-meta">9:00 AM · All classrooms</div>
+      </div>
+      <div class="ev-event-right"><span class="ev-type-pill exam">Exam</span><span class="ev-today-badge">Today</span></div>
+    </div>
+    <div class="ev-event">
+      <div class="ev-event-date"><div class="ev-event-day">15</div><div class="ev-event-mon">May</div></div>
+      <div class="ev-event-info">
+        <div class="ev-event-title">Parent-Teacher Meeting</div>
+        <div class="ev-event-meta">9:00 AM – 1:00 PM · Main Hall</div>
+      </div>
+      <div class="ev-event-right"><span class="ev-type-pill meeting">Meeting</span></div>
+    </div>
+    <div class="ev-event">
+      <div class="ev-event-date"><div class="ev-event-day">20</div><div class="ev-event-mon">May</div></div>
+      <div class="ev-event-info">
+        <div class="ev-event-title">Annual Sports Day</div>
+        <div class="ev-event-meta">8:30 AM · Sports Ground</div>
+      </div>
+      <div class="ev-event-right"><span class="ev-type-pill event">Event</span></div>
+    </div>
+    <div class="ev-event">
+      <div class="ev-event-date"><div class="ev-event-day">26</div><div class="ev-event-mon">May</div></div>
+      <div class="ev-event-info">
+        <div class="ev-event-title">Summer Vacation Begins</div>
+        <div class="ev-event-meta">All day · School closed</div>
+      </div>
+      <div class="ev-event-right"><span class="ev-type-pill holiday">Holiday</span></div>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+
+<script>
+  document.querySelectorAll('.ev-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.ev-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+  document.querySelectorAll('.ev-day:not(.other)').forEach(day => {
+    day.addEventListener('click', () => {
+      document.querySelectorAll('.ev-day').forEach(d => { if (!d.classList.contains('today')) d.classList.remove('selected'); });
+      day.classList.add('selected');
+    });
+  });
+</script>
+{% endblock %}

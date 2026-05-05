@@ -1,78 +1,367 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block style %}
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
-    <link rel="stylesheet" href="{% static 'CSS/parent_dashboard.css' %}">
+<title>Aldra — Dashboard</title>
+<style>
+.pd-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Standardized header ── */
+.pd-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 20px 14px; background: #FFF;
+  border-bottom: 1px solid #F0F0F0;
+}
+.pd-header-logo {
+  width: 40px; height: 40px; border-radius: 14px; overflow: hidden; flex-shrink: 0;
+  background: #FFF0E6; border: 1px solid #FFDDC0;
+}
+.pd-header-logo img { width: 40px; height: 40px; object-fit: cover; }
+.pd-header-text { flex: 1; }
+.pd-header-greeting { font-size: 11.5px; color: #AAAAAA; font-weight: 500; line-height: 1; }
+.pd-header-name { font-size: 16px; font-weight: 800; color: #1A1A1A; letter-spacing: -.3px; line-height: 1.2; margin-top: 2px; }
+.pd-header-bell {
+  width: 40px; height: 40px; border-radius: 14px; border: 1px solid #EAEAEA;
+  background: #FFF; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #555; text-decoration: none; position: relative;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.pd-header-bell svg { width: 18px; height: 18px; stroke-width: 2; }
+.pd-header-bell-dot {
+  position: absolute; top: 9px; right: 9px; width: 7px; height: 7px;
+  border-radius: 50%; background: #FF4D00; border: 1.5px solid #FFF;
+}
+
+/* ── Orange overview card ── */
+.pd-overview {
+  margin: 14px 20px 0; border-radius: 24px; padding: 18px 20px;
+  background: linear-gradient(135deg, #FF7A00 0%, #FF4D00 100%);
+  box-shadow: 0 4px 20px rgba(255,100,0,.22);
+  position: relative; overflow: hidden;
+}
+.pd-overview::before {
+  content: ''; position: absolute; top: -30px; right: -30px;
+  width: 120px; height: 120px; border-radius: 50%;
+  background: rgba(255,255,255,.1);
+}
+.pd-ov-name { font-size: 18px; font-weight: 800; color: #FFF; letter-spacing: -.3px; line-height: 1.1; }
+.pd-ov-class { font-size: 12px; color: rgba(255,255,255,.7); margin-top: 3px; }
+.pd-ov-pills { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.pd-ov-pill {
+  padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  background: rgba(255,255,255,.2); color: #FFF;
+}
+
+.pd-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 14px 20px 0; }
+.pd-stat {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 20px;
+  padding: 16px 14px; box-shadow: 0 1px 6px rgba(0,0,0,.05);
+}
+.pd-stat-icon { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+.pd-stat-icon.orange { background: #FFF0E6; }
+.pd-stat-icon.green  { background: #E8F9EF; }
+.pd-stat-icon.blue   { background: #EEF3FF; }
+.pd-stat-icon.red    { background: #FFE4E4; }
+.pd-stat-icon svg { width: 16px; height: 16px; stroke-width: 2; }
+.pd-stat-icon.orange svg { stroke: #FF7A00; }
+.pd-stat-icon.green  svg { stroke: #12994A; }
+.pd-stat-icon.blue   svg { stroke: #3B6DDB; }
+.pd-stat-icon.red    svg { stroke: #CC2B2B; }
+.pd-stat-num { font-size: 22px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; }
+.pd-stat-label { font-size: 11px; color: #7A7A7A; font-weight: 500; margin-top: 3px; }
+
+.pd-section { padding: 18px 20px 8px; font-size: 11px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; }
+
+.pd-quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 0 20px; }
+.pd-quick {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 14px 6px; text-decoration: none; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.pd-quick-icon { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+.pd-quick-icon.orange { background: #FFF0E6; }
+.pd-quick-icon.blue   { background: #EEF3FF; }
+.pd-quick-icon.green  { background: #E8F9EF; }
+.pd-quick-icon.purple { background: #F1EDFF; }
+.pd-quick-icon.red    { background: #FFE4E4; }
+.pd-quick-icon svg { width: 17px; height: 17px; stroke-width: 2; }
+.pd-quick-icon.orange svg { stroke: #FF7A00; }
+.pd-quick-icon.blue   svg { stroke: #3B6DDB; }
+.pd-quick-icon.green  svg { stroke: #12994A; }
+.pd-quick-icon.purple svg { stroke: #6B3BE8; }
+.pd-quick-icon.red    svg { stroke: #CC2B2B; }
+.pd-quick-label { font-size: 10px; font-weight: 600; color: #555; text-align: center; line-height: 1.3; }
+
+.pd-list-card {
+  margin: 0 20px; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 22px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.pd-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 16px; border-bottom: 1px solid #F5F5F5; text-decoration: none;
+}
+.pd-row:last-child { border-bottom: none; }
+.pd-row:active { background: #FAFAFA; }
+.pd-row-icon { width: 40px; height: 40px; border-radius: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pd-row-icon.orange { background: #FFF0E6; }
+.pd-row-icon.blue   { background: #EEF3FF; }
+.pd-row-icon.green  { background: #E8F9EF; }
+.pd-row-icon.red    { background: #FFE4E4; }
+.pd-row-icon svg { width: 18px; height: 18px; stroke-width: 2; }
+.pd-row-icon.orange svg { stroke: #FF7A00; }
+.pd-row-icon.blue   svg { stroke: #3B6DDB; }
+.pd-row-icon.green  svg { stroke: #12994A; }
+.pd-row-icon.red    svg { stroke: #CC2B2B; }
+.pd-row-info { flex: 1; }
+.pd-row-title { font-size: 13.5px; font-weight: 600; color: #1A1A1A; }
+.pd-row-sub { font-size: 12px; color: #7A7A7A; margin-top: 2px; }
+.pd-row-badge { font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; flex-shrink: 0; }
+.pd-row-badge.green  { background: #E8F9EF; color: #12994A; }
+.pd-row-badge.orange { background: #FFF0E6; color: #FF7A00; }
+.pd-row-badge.red    { background: #FFE4E4; color: #CC2B2B; }
+
+/* ── Performance Graph ── */
+.pd-graph-card {
+  margin: 14px 20px 0; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 24px; padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.05);
+}
+.pd-graph-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.pd-graph-title { font-size: 13.5px; font-weight: 700; color: #1A1A1A; }
+.pd-graph-pills { display: flex; gap: 6px; }
+.pd-gpill {
+  font-size: 11px; font-weight: 600; padding: 5px 11px; border-radius: 999px;
+  border: 1px solid #EAEAEA; background: #FAFAFA; color: #888; cursor: pointer;
+  font-family: inherit; transition: all .18s;
+}
+.pd-gpill.active { background: #FF7A00; color: #FFF; border-color: #FF7A00; }
+.pd-graph-wrap { position: relative; }
+#pd-chart { width: 100%; height: 120px; display: block; }
+.pd-graph-x {
+  display: flex; justify-content: space-between;
+  padding: 4px 0 0; font-size: 10px; color: #BBBBBB; font-weight: 500;
+}
+.pd-graph-legend { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+.pd-legend-item { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 500; color: #555; }
+.pd-legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.pd-legend-dot.orange { background: #FF7A00; }
+.pd-legend-dot.green  { background: #22C55E; }
+.pd-legend-badge {
+  margin-left: auto; font-size: 11px; font-weight: 700; color: #12994A;
+  background: #E8F9EF; padding: 4px 10px; border-radius: 999px;
+}
+.pd-graph-insight {
+  display: flex; align-items: flex-start; gap: 8px; margin-top: 12px;
+  padding: 10px 12px; background: #F9F9FB; border-radius: 14px;
+  font-size: 12px; color: #555; line-height: 1.5;
+}
+.pd-graph-insight svg { width: 15px; height: 15px; stroke: #AAAAAA; flex-shrink: 0; margin-top: 1px; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
 {% endblock %}
 
 {% block content %}
-<div class="page-container">
-    <div class="page-header">
-        <h1>Parent Dashboard</h1>
-        <p class="muted">Overview of your child(ren)'s recent performance and attendance.</p>
+<div class="pd-page">
+
+  <header class="pd-header">
+    <div class="pd-header-logo">
+      <img src="{% static 'images/aldra-logo.png' %}" alt="Aldra">
     </div>
+    <div class="pd-header-text">
+      <div class="pd-header-greeting">Good {{ time_of_day|default:"morning" }},</div>
+      <div class="pd-header-name">{{ student.name|default:student_name|default:"Student" }} 👋</div>
+    </div>
+    <a href="{% url 'notifications' %}" class="pd-header-bell" aria-label="Notifications">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.7 21a2 2 0 0 1-3.4 0"/>
+      </svg>
+      {% if unread_notifications %}<div class="pd-header-bell-dot"></div>{% endif %}
+    </a>
+  </header>
 
-    {% if not children %}
-        <div class="card">
-            <div class="card-body">
-                <p>No children are linked to your account yet. Please contact school administration to link your child.</p>
-            </div>
-        </div>
-    {% else %}
-        <div class="students-grid">
-            {% for s in student_summaries %}
-                <div class="student-card card">
-                    <div class="card-body">
-                        <div class="student-header">
-                            <h3>{{ s.student.name }}</h3>
-                            <small>{{ s.student.student_class.name }} • Roll: {{ s.student.roll_no }}</small>
-                        </div>
+  <div class="pd-overview">
+    <div class="pd-ov-name">{{ student.name|default:student_name|default:"Student" }}</div>
+    <div class="pd-ov-class">{{ student.assigned_class|default:"Class 8-A" }} · {{ school_name|default:"Aldra School" }}</div>
+    <div class="pd-ov-pills">
+      <span class="pd-ov-pill">{{ attendance_percent|default:"92" }}% Attendance</span>
+      <span class="pd-ov-pill">{{ pending_hw|default:"2" }} Homework Due</span>
+    </div>
+  </div>
 
-                        <div class="stats">
-                            <div class="stat">
-                                <div class="label">Attendance (30d)</div>
-                                <div class="value">{{ s.attendance_pct|default:'N/A' }}{% if s.attendance_pct %}%{% endif %}</div>
-                            </div>
-                            <div class="stat">
-                                <div class="label">Avg Marks</div>
-                                <div class="value">{{ s.avg_pct|default:'N/A' }}{% if s.avg_pct %}%{% endif %}</div>
-                            </div>
-                        </div>
+  <div class="pd-stats">
+    <div class="pd-stat">
+      <div class="pd-stat-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+      </div>
+      <div class="pd-stat-num">{{ attendance_percent|default:"92" }}%</div>
+      <div class="pd-stat-label">Attendance</div>
+    </div>
+    <div class="pd-stat">
+      <div class="pd-stat-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+      </div>
+      <div class="pd-stat-num">{{ avg_marks|default:"84" }}%</div>
+      <div class="pd-stat-label">Avg Marks</div>
+    </div>
+    <div class="pd-stat">
+      <div class="pd-stat-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+        </svg>
+      </div>
+      <div class="pd-stat-num">{{ pending_hw|default:"2" }}</div>
+      <div class="pd-stat-label">Pending HW</div>
+    </div>
+    <div class="pd-stat">
+      <div class="pd-stat-icon red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+      </div>
+      <div class="pd-stat-num">{{ fee_due|default:"0" }}</div>
+      <div class="pd-stat-label">Fee Due (₹)</div>
+    </div>
+  </div>
 
-                        <div class="recent-marks">
-                            <h4>Recent Marks</h4>
-                            {% if s.recent_marks %}
-                                <ul>
-                                    {% for m in s.recent_marks %}
-                                        <li>{{ m.subject.name }} — {{ m.marks_obtained }}/{{ m.total_marks }} ({{ m.exam_type }})</li>
-                                    {% endfor %}
-                                </ul>
-                            {% else %}
-                                <p class="muted">No marks available yet.</p>
-                            {% endif %}
-                        </div>
+  <!-- Performance Graph -->
+  <div class="pd-graph-card">
+    <div class="pd-graph-header">
+      <div class="pd-graph-title">Performance Overview</div>
+      <div class="pd-graph-pills">
+        <button class="pd-gpill active" onclick="switchPeriod(this,'weekly')">Weekly</button>
+        <button class="pd-gpill" onclick="switchPeriod(this,'monthly')">Monthly</button>
+        <button class="pd-gpill" onclick="switchPeriod(this,'term')">Term</button>
+      </div>
+    </div>
+    <div class="pd-graph-wrap">
+      <svg id="pd-chart" viewBox="0 0 320 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="pdMarksFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FF7A00" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#FF7A00" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="pdAttFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#22C55E" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#22C55E" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <!-- Grid lines -->
+        <line x1="0" y1="24" x2="320" y2="24" stroke="#F0F0F0" stroke-width="1"/>
+        <line x1="0" y1="60" x2="320" y2="60" stroke="#F0F0F0" stroke-width="1"/>
+        <line x1="0" y1="96" x2="320" y2="96" stroke="#F0F0F0" stroke-width="1"/>
+        <!-- Attendance area -->
+        <path id="pd-att-fill" d="M0,42 C40,38 80,32 120,28 C160,24 200,30 240,26 C280,22 310,20 320,18 L320,120 L0,120 Z" fill="url(#pdAttFill)"/>
+        <!-- Marks area -->
+        <path id="pd-marks-fill" d="M0,58 C40,52 80,48 120,44 C160,40 200,46 240,38 C280,30 310,28 320,24 L320,120 L0,120 Z" fill="url(#pdMarksFill)"/>
+        <!-- Attendance line -->
+        <path id="pd-att-line" d="M0,42 C40,38 80,32 120,28 C160,24 200,30 240,26 C280,22 310,20 320,18" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round"/>
+        <!-- Marks line -->
+        <path id="pd-marks-line" d="M0,58 C40,52 80,48 120,44 C160,40 200,46 240,38 C280,30 310,28 320,24" fill="none" stroke="#FF7A00" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div class="pd-graph-x">
+        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+      </div>
+    </div>
+    <div class="pd-graph-legend">
+      <div class="pd-legend-item"><span class="pd-legend-dot orange"></span>Marks</div>
+      <div class="pd-legend-item"><span class="pd-legend-dot green"></span>Attendance</div>
+      <div class="pd-legend-badge">↑ +6% vs last month</div>
+    </div>
+    <div class="pd-graph-insight">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      {{ ai_insight|default:"Performance improved by 6% compared to last month. Attendance has been consistent this week." }}
+    </div>
+  </div>
 
-                        <div class="actions">
-                            <a class="btn" href="{% url 'student_view' s.student.id %}">View profile</a>
-                            <a class="btn ghost" href="{% url 'parent_download_marksheet' s.student.id %}">Download PDF</a>
-                        </div>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
+  <div class="pd-section">Recent Activity</div>
 
-        <div class="announcements">
-            <h3>Recent Announcements</h3>
-            {% for a in announcements %}
-                <div class="announcement card">
-                    <div class="card-body">
-                        <h4>{{ a.title }}</h4>
-                        <p class="muted small">{{ a.created_at|date:"M d, Y" }}</p>
-                        <p>{{ a.message|truncatechars:180 }}</p>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
-    {% endif %}
+  <div class="pd-list-card">
+    <a href="{% url 'my_homework' %}" class="pd-row">
+      <div class="pd-row-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </div>
+      <div class="pd-row-info">
+        <div class="pd-row-title">Math homework due tomorrow</div>
+        <div class="pd-row-sub">Chapter 8 — Exercise 8.3</div>
+      </div>
+      <span class="pd-row-badge orange">Pending</span>
+    </a>
+    <a href="{% url 'exam_results' %}" class="pd-row">
+      <div class="pd-row-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+      </div>
+      <div class="pd-row-info">
+        <div class="pd-row-title">Unit Test 2 result out</div>
+        <div class="pd-row-sub">Science — scored 87/100</div>
+      </div>
+      <span class="pd-row-badge green">A Grade</span>
+    </a>
+    <a href="{% url 'announcements' %}" class="pd-row">
+      <div class="pd-row-icon red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>
+      </div>
+      <div class="pd-row-info">
+        <div class="pd-row-title">School closed on May 15</div>
+        <div class="pd-row-sub">PTA meeting for parents</div>
+      </div>
+      <span class="pd-row-badge orange">Notice</span>
+    </a>
+  </div>
+
 </div>
+<script>
+const chartData = {
+  weekly: {
+    marks:   'M0,58 C40,52 80,48 120,44 C160,40 200,46 240,38 C280,30 310,28 320,24',
+    att:     'M0,42 C40,38 80,32 120,28 C160,24 200,30 240,26 C280,22 310,20 320,18',
+    mFill:   'M0,58 C40,52 80,48 120,44 C160,40 200,46 240,38 C280,30 310,28 320,24 L320,120 L0,120 Z',
+    aFill:   'M0,42 C40,38 80,32 120,28 C160,24 200,30 240,26 C280,22 310,20 320,18 L320,120 L0,120 Z',
+    labels:  ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    badge:   '↑ +6% vs last week'
+  },
+  monthly: {
+    marks:   'M0,70 C40,60 80,54 120,46 C160,38 200,42 240,34 C280,26 310,22 320,18',
+    att:     'M0,50 C40,44 80,38 120,32 C160,26 200,30 240,22 C280,14 310,12 320,10',
+    mFill:   'M0,70 C40,60 80,54 120,46 C160,38 200,42 240,34 C280,26 310,22 320,18 L320,120 L0,120 Z',
+    aFill:   'M0,50 C40,44 80,38 120,32 C160,26 200,30 240,22 C280,14 310,12 320,10 L320,120 L0,120 Z',
+    labels:  ['W1','W2','W3','W4'],
+    badge:   '↑ +6% vs last month'
+  },
+  term: {
+    marks:   'M0,80 C60,68 100,60 160,48 C200,40 250,34 320,22',
+    att:     'M0,60 C60,50 100,42 160,34 C200,28 250,20 320,14',
+    mFill:   'M0,80 C60,68 100,60 160,48 C200,40 250,34 320,22 L320,120 L0,120 Z',
+    aFill:   'M0,60 C60,50 100,42 160,34 C200,28 250,20 320,14 L320,120 L0,120 Z',
+    labels:  ['Jan','Feb','Mar','Apr','May','Jun'],
+    badge:   '↑ +12% vs last term'
+  }
+};
+function switchPeriod(btn, period) {
+  document.querySelectorAll('.pd-gpill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const d = chartData[period];
+  document.getElementById('pd-marks-line').setAttribute('d', d.marks);
+  document.getElementById('pd-marks-fill').setAttribute('d', d.mFill);
+  document.getElementById('pd-att-line').setAttribute('d', d.att);
+  document.getElementById('pd-att-fill').setAttribute('d', d.aFill);
+  document.querySelector('.pd-legend-badge').textContent = d.badge;
+  const xEl = document.querySelector('.pd-graph-x');
+  xEl.innerHTML = d.labels.map(l => `<span>${l}</span>`).join('');
+}
+</script>
 {% endblock %}

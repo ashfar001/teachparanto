@@ -1,0 +1,295 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<title>Aldra — Documents</title>
+<style>
+.doc-page {
+  max-width: 430px; margin: 0 auto;
+  min-height: 100dvh; background: #FCFCFC;
+  padding: 0 0 120px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.doc-header { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+.doc-back-btn {
+  width: 40px; height: 40px; border-radius: 14px; background: #FFF; border: 1px solid #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: #333; text-decoration: none; margin-top: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.doc-back-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.doc-header-text { flex: 1; min-width: 0; }
+.doc-title { font-size: 26px; font-weight: 800; color: #1A1A1A; letter-spacing: -.5px; line-height: 1.1; }
+.doc-subtitle { font-size: 13px; color: #7A7A7A; font-weight: 450; margin-top: 4px; max-width: 240px; line-height: 1.45; }
+.doc-fab {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(135deg, #FF7A00, #FF4D00); border: none; color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 20px rgba(255,93,0,.28); cursor: pointer; flex-shrink: 0; text-decoration: none;
+}
+.doc-fab svg { width: 20px; height: 20px; stroke-width: 2.5; }
+
+.doc-search-row { display: flex; align-items: center; gap: 10px; padding: 18px 20px 0; }
+.doc-search {
+  flex: 1; display: flex; align-items: center; gap: 10px;
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 12px 16px; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.doc-search svg { width: 17px; height: 17px; stroke: #9A9A9A; stroke-width: 2; flex-shrink: 0; }
+.doc-search input { flex: 1; border: none; outline: none; background: transparent; font-family: inherit; font-size: 14px; color: #333; }
+.doc-search input::placeholder { color: #AAAAAA; }
+.doc-filter-btn {
+  width: 48px; height: 48px; border-radius: 16px; background: #FFF;
+  border: 1px solid #EAEAEA; display: inline-flex; align-items: center;
+  justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,.05); cursor: pointer; color: #333; flex-shrink: 0;
+}
+.doc-filter-btn svg { width: 18px; height: 18px; stroke-width: 2; }
+
+.doc-chips { display: flex; gap: 8px; padding: 14px 20px 0; overflow-x: auto; scrollbar-width: none; }
+.doc-chips::-webkit-scrollbar { display: none; }
+.doc-chip {
+  flex-shrink: 0; padding: 6px 14px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; border: 1px solid #EAEAEA;
+  background: #FFF; color: #555; cursor: pointer; white-space: nowrap; transition: all .15s;
+}
+.doc-chip.active { background: #1A1A1A; color: #FFF; border-color: #1A1A1A; }
+
+.doc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 14px 20px 0; }
+.doc-stat {
+  background: #FFF; border: 1px solid #EAEAEA; border-radius: 18px;
+  padding: 14px 12px; display: flex; align-items: center; gap: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.doc-stat-icon { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.doc-stat-icon.orange { background: #FFF0E6; color: #FF7A00; }
+.doc-stat-icon.blue   { background: #EEF3FF; color: #3B6DDB; }
+.doc-stat-icon.green  { background: #E8F9EF; color: #12994A; }
+.doc-stat-icon svg { width: 15px; height: 15px; stroke-width: 2; }
+.doc-stat-num { font-size: 16px; font-weight: 800; color: #1A1A1A; line-height: 1; letter-spacing: -.3px; }
+.doc-stat-label { font-size: 10px; color: #7A7A7A; font-weight: 500; margin-top: 2px; line-height: 1; }
+
+/* Upload zone */
+.doc-upload {
+  margin: 14px 20px 0; background: #FFF; border: 2px dashed #EAEAEA;
+  border-radius: 20px; padding: 24px 20px; text-align: center;
+  cursor: pointer; transition: all .2s; position: relative;
+}
+.doc-upload:hover { border-color: #FF7A00; background: #FFF7F0; }
+.doc-upload-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.doc-upload-icon { width: 48px; height: 48px; border-radius: 14px; background: #FFF0E6; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; }
+.doc-upload-icon svg { width: 22px; height: 22px; stroke: #FF7A00; stroke-width: 2; }
+.doc-upload-label { font-size: 14px; font-weight: 700; color: #1A1A1A; margin-bottom: 4px; }
+.doc-upload-hint { font-size: 12px; color: #AAAAAA; }
+
+.doc-section { padding: 18px 20px 8px; font-size: 11px; font-weight: 700; color: #AAAAAA; letter-spacing: .6px; text-transform: uppercase; }
+
+.doc-list-card {
+  margin: 0 20px; background: #FFF; border: 1px solid #EAEAEA;
+  border-radius: 22px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.doc-row {
+  display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-bottom: 1px solid #F5F5F5; transition: background .12s;
+}
+.doc-row:last-child { border-bottom: none; }
+.doc-row:active { background: #FAFAFA; }
+
+.doc-file-icon {
+  width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;
+}
+.doc-file-icon.pdf  { background: #FFE4E4; color: #CC2B2B; }
+.doc-file-icon.doc  { background: #EEF3FF; color: #3B6DDB; }
+.doc-file-icon.xls  { background: #E8F9EF; color: #12994A; }
+.doc-file-icon.img  { background: #F1EDFF; color: #6B3BE8; }
+.doc-file-icon.zip  { background: #FFF0E6; color: #FF7A00; }
+
+.doc-row-info { flex: 1; min-width: 0; }
+.doc-row-name { font-size: 13.5px; font-weight: 700; color: #1A1A1A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-row-meta { font-size: 11px; color: #7A7A7A; margin-top: 3px; }
+.doc-row-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.doc-size { font-size: 11px; font-weight: 600; color: #AAAAAA; }
+.doc-action { width: 30px; height: 30px; border-radius: 8px; border: 1px solid #EAEAEA; background: #FFF; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #555; transition: all .15s; }
+.doc-action:hover { background: #FF7A00; border-color: #FF7A00; color: #FFF; }
+.doc-action svg { width: 14px; height: 14px; stroke-width: 2; }
+
+.doc-empty { padding: 48px 20px; text-align: center; color: #9A9A9A; }
+.doc-empty-title { font-size: 15px; font-weight: 700; color: #333; margin-bottom: 6px; }
+.doc-empty-sub { font-size: 13px; }
+
+@media (max-width: 768px) {
+  .icon-rail, .topbar { display: none !important; }
+  .shell-main { margin-left: 0 !important; }
+  .page-content { padding: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="doc-page">
+
+  <header class="doc-header">
+    <a href="{% url 'home' %}" class="doc-back-btn" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </a>
+    <div class="doc-header-text">
+      <div class="doc-title">Documents</div>
+      <div class="doc-subtitle">Upload, organise and share school files</div>
+    </div>
+    <label class="doc-fab" aria-label="Upload file">
+      <input type="file" style="display:none" accept="*/*">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+    </label>
+  </header>
+
+  <div class="doc-search-row">
+    <label class="doc-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input id="docSearch" type="search" placeholder="Search files..." autocomplete="off">
+    </label>
+    <button class="doc-filter-btn" aria-label="Filter">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 6h16M7 12h10M10 18h4"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="doc-chips">
+    <div class="doc-chip active">All</div>
+    <div class="doc-chip">PDF</div>
+    <div class="doc-chip">Documents</div>
+    <div class="doc-chip">Images</div>
+    <div class="doc-chip">Spreadsheets</div>
+  </div>
+
+  <div class="doc-stats">
+    <div class="doc-stat">
+      <div class="doc-stat-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+      </div>
+      <div>
+        <div class="doc-stat-num">{{ documents|length|default:"42" }}</div>
+        <div class="doc-stat-label">Files</div>
+      </div>
+    </div>
+    <div class="doc-stat">
+      <div class="doc-stat-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <path d="M3 9h18M9 21V9"/>
+        </svg>
+      </div>
+      <div>
+        <div class="doc-stat-num">{{ categories|default:"8" }}</div>
+        <div class="doc-stat-label">Categories</div>
+      </div>
+    </div>
+    <div class="doc-stat">
+      <div class="doc-stat-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="doc-stat-num">{{ storage_used|default:"1.2 GB" }}</div>
+        <div class="doc-stat-label">Used</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload zone -->
+  <div class="doc-upload">
+    <input type="file" class="doc-upload-input" multiple>
+    <div class="doc-upload-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+    </div>
+    <div class="doc-upload-label">Drop files here or tap to upload</div>
+    <div class="doc-upload-hint">PDF, DOC, XLS, Images — Max 10MB each</div>
+  </div>
+
+  <div class="doc-section">Recent Files</div>
+
+  <div class="doc-list-card" id="docList">
+    {% for doc in documents %}
+    <div class="doc-row doc-item">
+      <div class="doc-file-icon pdf">PDF</div>
+      <div class="doc-row-info">
+        <div class="doc-row-name">{{ doc.name }}</div>
+        <div class="doc-row-meta">Uploaded {{ doc.uploaded_at|timesince }} ago · {{ doc.uploader }}</div>
+      </div>
+      <div class="doc-row-right">
+        <span class="doc-size">{{ doc.size }}</span>
+        <button class="doc-action" title="Download">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    {% empty %}
+    <div class="doc-row doc-item">
+      <div class="doc-file-icon pdf">PDF</div>
+      <div class="doc-row-info">
+        <div class="doc-row-name">Annual Report 2024-25.pdf</div>
+        <div class="doc-row-meta">2 days ago · Admin</div>
+      </div>
+      <div class="doc-row-right"><span class="doc-size">2.4 MB</span><button class="doc-action" title="Download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button></div>
+    </div>
+    <div class="doc-row doc-item">
+      <div class="doc-file-icon xls">XLS</div>
+      <div class="doc-row-info">
+        <div class="doc-row-name">Fee Collection May 2025.xlsx</div>
+        <div class="doc-row-meta">3 days ago · Accounts</div>
+      </div>
+      <div class="doc-row-right"><span class="doc-size">486 KB</span><button class="doc-action" title="Download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button></div>
+    </div>
+    <div class="doc-row doc-item">
+      <div class="doc-file-icon doc">DOC</div>
+      <div class="doc-row-info">
+        <div class="doc-row-name">Exam Timetable Term 2.docx</div>
+        <div class="doc-row-meta">1 week ago · Principal</div>
+      </div>
+      <div class="doc-row-right"><span class="doc-size">128 KB</span><button class="doc-action" title="Download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button></div>
+    </div>
+    <div class="doc-row doc-item">
+      <div class="doc-file-icon img">IMG</div>
+      <div class="doc-row-info">
+        <div class="doc-row-name">School Logo High Res.png</div>
+        <div class="doc-row-meta">2 weeks ago · Admin</div>
+      </div>
+      <div class="doc-row-right"><span class="doc-size">1.1 MB</span><button class="doc-action" title="Download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button></div>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+
+<script>
+  document.getElementById('docSearch')?.addEventListener('input', e => {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.doc-item').forEach(r => {
+      r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+  document.querySelectorAll('.doc-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.doc-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block style %}
+<title>Aldra — Online Exams</title>
+<style>
+.oe-page,.oe-page *{box-sizing:border-box}.oe-page{max-width:430px;margin:0 auto;min-height:100dvh;background:#FCFCFC;padding:20px 20px 120px;font-family:Inter,-apple-system,sans-serif;color:#222;overflow-x:hidden}
+.oe-head{display:flex;gap:14px;align-items:center}.oe-back{width:40px;height:40px;border-radius:14px;background:#fff;border:1px solid #EAEAEA;display:grid;place-items:center;color:#333;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.oe-title{font-size:25px;font-weight:800;letter-spacing:-.4px}.oe-sub{font-size:13px;color:#7A7A7A;margin-top:3px;line-height:1.35}
+.oe-hero{margin-top:18px;border-radius:24px;background:linear-gradient(135deg,#FF7A00,#FF4D00);padding:20px;color:#fff;box-shadow:0 14px 30px rgba(255,122,0,.18)}
+.oe-hero-k{font-size:11px;font-weight:800;opacity:.78;letter-spacing:.5px}.oe-hero-t{font-size:23px;font-weight:900;line-height:1.08;margin-top:8px}.oe-hero-p{font-size:13px;line-height:1.45;opacity:.84;margin-top:8px}
+.oe-card{margin-top:16px;background:#fff;border:1px solid #EAEAEA;border-radius:22px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.045);overflow:hidden}
+.oe-section{font-size:11px;font-weight:800;color:#AAA;letter-spacing:.6px;text-transform:uppercase;margin:18px 0 8px}
+.oe-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.oe-grid>div{min-width:0}.oe-full{grid-column:1/-1}
+.oe-input,.oe-text,.oe-select{display:block;width:100%;max-width:100%;min-width:0;border:1px solid #EAEAEA;border-radius:15px;background:#FAFAFA;padding:12px 13px;font:inherit;font-size:13px;color:#222;outline:none}
+.oe-input[type="datetime-local"]{font-size:12px;padding-left:11px;padding-right:8px}
+.oe-text{height:84px;resize:none}.oe-input:focus,.oe-text:focus,.oe-select:focus{border-color:#FFB47A;background:#fff;box-shadow:0 0 0 4px rgba(255,122,0,.08)}
+.oe-label{display:block;font-size:11px;font-weight:800;color:#777;text-transform:uppercase;letter-spacing:.5px;margin:12px 0 7px}
+.oe-q{padding:14px;border-radius:18px;background:#FCFCFC;border:1px solid #EAEAEA;margin-top:12px}.oe-q-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.oe-q-title{font-size:13px;font-weight:800}.oe-time{font-size:11px;font-weight:800;color:#FF7A00;background:#FFF4EA;border:1px solid #FFE0C2;border-radius:999px;padding:5px 9px}
+.oe-checks{display:grid;gap:9px;margin-top:12px}.oe-check{display:flex;gap:10px;align-items:center;border:1px solid #EAEAEA;background:#FAFAFA;border-radius:15px;padding:11px 12px;font-size:12px;font-weight:700;color:#444}.oe-check input{accent-color:#FF7A00}
+.oe-btn{width:100%;border:0;border-radius:16px;background:linear-gradient(135deg,#FF7A00,#FF4D00);color:#fff;font-weight:800;padding:14px;margin-top:14px;box-shadow:0 12px 24px rgba(255,122,0,.18)}
+.oe-list{overflow:hidden;padding:0}.oe-item{padding:15px 16px;border-bottom:1px solid #F5F5F5}.oe-item:last-child{border-bottom:0}.oe-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.oe-name{font-size:15px;font-weight:800}.oe-meta{font-size:12px;color:#777;margin-top:4px;line-height:1.35}.oe-pill{font-size:10.5px;font-weight:800;padding:5px 9px;border-radius:999px;background:#FFF4EA;color:#FF7A00;text-transform:capitalize;white-space:nowrap}.oe-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.oe-link{font-size:12px;font-weight:800;color:#FF7A00;text-decoration:none;background:#FFF4EA;border:1px solid #FFE0C2;border-radius:999px;padding:8px 11px}
+.oe-empty{font-size:13px;color:#777;line-height:1.45}
+@media(max-width:768px){html,body{overflow-x:hidden}.page-content{padding:0!important;overflow-x:hidden}.topbar,.icon-rail{display:none!important}.shell-main{margin-left:0!important;overflow-x:hidden}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="oe-page">
+  <div class="oe-head">
+    <a class="oe-back" href="{% if is_teacher %}{% url 'exam_applications' %}{% else %}{% url 'parent_dashboard' %}{% endif %}">‹</a>
+    <div><div class="oe-title">Online Exams</div><div class="oe-sub">{% if is_teacher %}Create timed in-app exams{% else %}Take assigned tests inside Aldra{% endif %}</div></div>
+  </div>
+
+  <div class="oe-hero">
+    <div class="oe-hero-k">IN-APP TESTING</div>
+    <div class="oe-hero-t">{% if is_teacher %}Build Google Forms-style exams{% else %}Your available exams{% endif %}</div>
+    <div class="oe-hero-p">{% if is_teacher %}Add MCQ or short-answer questions, set marks, and define time per question.{% else %}Open an exam, answer each question, and submit securely from mobile.{% endif %}</div>
+  </div>
+
+  {% if is_teacher %}
+  <div class="oe-section">Create Exam</div>
+  <form method="post" class="oe-card">
+    {% csrf_token %}
+    <div class="oe-grid">
+      <div class="oe-full"><label class="oe-label">Title</label><input class="oe-input" name="title" placeholder="Unit Exam - Mathematics" required></div>
+      <div class="oe-full"><label class="oe-label">Description</label><textarea class="oe-text" name="description" placeholder="Chapter 4 and 5, MCQ and short answers"></textarea></div>
+      <div class="oe-full"><label class="oe-label">Student Instructions</label><textarea class="oe-text" name="instructions" placeholder="Keep camera on, stay on this screen, and submit before time ends."></textarea></div>
+      <div><label class="oe-label">Class</label><select class="oe-select" name="class_id" required><option value="">Select</option>{% for class in classes %}<option value="{{ class.id }}">{{ class.name }}</option>{% endfor %}</select></div>
+      <div><label class="oe-label">Subject</label><select class="oe-select" name="subject_id"><option value="">None</option>{% for subject in subjects %}<option value="{{ subject.id }}">{{ subject.name }}</option>{% endfor %}</select></div>
+      <div><label class="oe-label">Start Time</label><input class="oe-input" name="starts_at" type="datetime-local"></div>
+      <div><label class="oe-label">End Time</label><input class="oe-input" name="ends_at" type="datetime-local"></div>
+      <div><label class="oe-label">Duration</label><input class="oe-input" name="duration_minutes" type="number" min="1" value="30"></div>
+      <div><label class="oe-label">Auto Submit</label><input class="oe-input" name="auto_submit_violations" type="number" min="1" value="3"></div>
+      <div class="oe-full"><label class="oe-label">Status</label><select class="oe-select" name="status"><option value="published">Publish now</option><option value="draft">Save draft</option></select></div>
+      <div class="oe-full">
+        <label class="oe-label">Exam Controls</label>
+        <div class="oe-checks">
+          <label class="oe-check"><input type="checkbox" name="one_question_at_time" checked> One question at a time</label>
+          <label class="oe-check"><input type="checkbox" name="shuffle_questions"> Shuffle question order</label>
+          <label class="oe-check"><input type="checkbox" name="require_fullscreen" checked> Require fullscreen and auto-submit after violations</label>
+          <label class="oe-check"><input type="checkbox" name="require_camera"> Require camera permission before starting</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="oe-section" style="margin-top:16px">Questions</div>
+    {% for n in "123456" %}
+    <div class="oe-q">
+      <div class="oe-q-top"><div class="oe-q-title">Question {{ n }}</div><div class="oe-time">Timer per question</div></div>
+      <label class="oe-label">Question</label><textarea class="oe-text" name="q_text_{{ n }}" placeholder="Type the question"></textarea>
+      <div class="oe-grid">
+        <div><label class="oe-label">Type</label><select class="oe-select" name="q_type_{{ n }}"><option value="mcq">MCQ</option><option value="short">Short answer</option></select></div>
+        <div><label class="oe-label">Seconds</label><input class="oe-input" name="q_time_{{ n }}" type="number" min="10" value="60"></div>
+        <div><label class="oe-label">Marks</label><input class="oe-input" name="q_marks_{{ n }}" type="number" min="1" value="1"></div>
+        <div><label class="oe-label">Correct answer</label><input class="oe-input" name="q_answer_{{ n }}" placeholder="Exact answer"></div>
+        <div class="oe-full"><label class="oe-label">MCQ options</label><textarea class="oe-text" name="q_options_{{ n }}" placeholder="One option per line"></textarea></div>
+      </div>
+    </div>
+    {% endfor %}
+    <button class="oe-btn">Create Online Exam</button>
+  </form>
+  {% endif %}
+
+  <div class="oe-section">{% if is_teacher %}Created Exams{% else %}Assigned Exams{% endif %}</div>
+  <div class="oe-card oe-list">
+    {% for exam in exams %}
+    <div class="oe-item">
+      <div class="oe-row">
+        <div>
+          <div class="oe-name">{{ exam.title }}</div>
+          <div class="oe-meta">{{ exam.student_class.name }}{% if exam.subject %} · {{ exam.subject.name }}{% endif %} · {{ exam.questions.count }} questions · {{ exam.total_marks }} marks · {{ exam.duration_minutes }} min</div>
+          <div class="oe-meta">{% if exam.require_camera %}Camera required · {% endif %}{% if exam.require_fullscreen %}Fullscreen monitored · {% endif %}Auto-submit after {{ exam.auto_submit_violations }} violations</div>
+        </div>
+        <span class="oe-pill">{{ exam.status }}</span>
+      </div>
+      <div class="oe-actions">
+        {% if is_teacher %}
+        <a class="oe-link" href="{% url 'online_exam_results' exam.id %}">Results</a>
+        {% else %}
+        <a class="oe-link" href="{% url 'take_online_exam' exam.id %}">Start exam</a>
+        {% endif %}
+      </div>
+    </div>
+    {% empty %}
+    <div class="oe-item"><div class="oe-empty">{% if is_teacher %}No online exams yet. Create the first one above.{% else %}No online exams are assigned to your class yet.{% endif %}</div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
